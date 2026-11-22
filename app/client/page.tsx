@@ -5,36 +5,24 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { CheckIcon, ChevronIcon, PhoneIcon, PinIcon } from "@/components/Icons";
 import { TopBar } from "@/components/TopBar";
-import { BottomNav, NavIcons, NAV_H, SettingsPanel } from "@/components/BottomNav";
 import { useT } from "@/components/LangProvider";
 import { AuthGate } from "@/components/AuthGate";
 import { LocationGate } from "@/components/LocationGate";
 import { ClientStars, RatingBadge, RatingBar, StarPicker } from "@/components/Rating";
-import { HowButton } from "@/components/HowItWorks";
 import { RideHistory } from "@/components/RideHistory";
+import { signOut } from "@/lib/auth";
 import { useAct, useApp } from "@/lib/useApp";
-import type { Profile } from "@/lib/auth";
 import { useRideAlerts } from "@/lib/useRideAlerts";
 import { claimPaid, commentRide, rateRide, requestRide, setRideStatus } from "@/lib/store";
-import { nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
+import { ZONES, nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
 import { etaMin, roadKm, type LatLng } from "@/lib/geo";
-import { DEFAULT_OFFER, fmtDateTime, fmtNum, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, WALLET_OPERATORS } from "@/lib/pricing";
+import { DEFAULT_OFFER, fmtNum, MAX_OFFER, MIN_OFFER, OFFER_STEP } from "@/lib/pricing";
 import type { Driver, Payment, Ride } from "@/lib/types";
 
 const TaxiMap = dynamic(() => import("@/components/TaxiMap"), {
   ssr: false,
   loading: () => <div className="h-full w-full bg-mist" />,
 });
-
-type WhenParts = { y: number; m: number; d: number; h: number; mi: number };
-const pad2 = (n: number) => String(n).padStart(2, "0");
-const daysIn = (y: number, m: number) => new Date(y, m, 0).getDate();
-/** Date proposée par défaut : dans deux heures, arrondie aux 5 minutes. */
-function defaultParts(base: number): WhenParts {
-  const x = new Date(base + 2 * 3600000);
-  x.setMinutes(Math.ceil(x.getMinutes() / 5) * 5, 0, 0);
-  return { y: x.getFullYear(), m: x.getMonth() + 1, d: x.getDate(), h: x.getHours(), mi: x.getMinutes() };
-}
 
 const tel = (p: string) => `tel:${p.replace(/\s/g, "")}`;
 const plain = (p: LatLng): LatLng => ({ lat: p.lat, lng: p.lng });
@@ -49,47 +37,27 @@ export default function ClientPage() {
   return (
     <LocationGate>
       <AuthGate title={t("client_title")} space="client" fullScreen methods={demo ? ["email", "phone"] : ["email"]}>
-        {(me) => <Client me={me} />}
+        {() => <Client />}
       </AuthGate>
     </LocationGate>
   );
 }
 
-function Client({ me }: { me: Profile }) {
-  const { t, lang } = useT();
+function Client() {
+  const { t } = useT();
   const app = useApp();
   const act = useAct();
   useRideAlerts("client");
 
   const [gps, setGps] = useState<LatLng | null>(null);
   const [gpsError, setGpsError] = useState(false);
-  // Lieux écrits par le client.
-  const [pickupText, setPickupText] = useState("");
-  const [destText, setDestText] = useState("");
-  const [placeError, setPlaceError] = useState(false);
+  const [pickupId, setPickupId] = useState<ZoneId | "gps">("centre");
+  const [destId, setDestId] = useState<ZoneId>("aeroport");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [payment, setPayment] = useState<Payment>("cash");
-  const [payOperator, setPayOperator] = useState(WALLET_OPERATORS[0]);
-  // Rendez-vous : « maintenant » ou une date et une heure choisies à l'avance.
-  const [when, setWhen] = useState<"now" | "later">("now");
-  const [wp, setWp] = useState<WhenParts | null>(null);
-  const whenText = wp ? `${wp.y}-${pad2(wp.m)}-${pad2(Math.min(wp.d, daysIn(wp.y, wp.m)))}T${pad2(wp.h)}:${pad2(wp.mi)}` : "";
-  const [whenError, setWhenError] = useState(false);
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNowMs(Date.now()), 60000);
-    return () => clearInterval(id);
-  }, []);
-  // Le client peut taper son prix librement ; la valeur envoyée reste bornée entre MIN_OFFER et MAX_OFFER.
-  const [priceText, setPriceText] = useState(String(DEFAULT_OFFER));
-  const typedPrice = parseInt(priceText.replace(/\D/g, ""), 10);
-  // Arrondi au multiple de 100 le plus proche : la base de données n'accepte que des pas de 100 FDJ.
-  const price = Number.isFinite(typedPrice)
-    ? Math.min(MAX_OFFER, Math.max(MIN_OFFER, Math.round(typedPrice / OFFER_STEP) * OFFER_STEP))
-    : MIN_OFFER;
-  const setPrice = (fn: (p: number) => number) => setPriceText(String(fn(price)));
+  const [price, setPrice] = useState(DEFAULT_OFFER);
   const [rideId, setRideId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"home" | "history" | "profile">("home");
+  const [showHistory, setShowHistory] = useState(false);
 
   const sheetRef = useRef<HTMLElement>(null);
   const [sheetH, setSheetH] = useState(320);
@@ -122,9 +90,9 @@ function Client({ me }: { me: Profile }) {
     }
   }
 
-  // La position GPS est obligatoire (LocationGate) : elle donne les coordonnées de départ.
-  const pos: LatLng = gps ?? zoneCoords("centre");
-  const pickupZone: ZoneId = gps ? nearestZone(gps) : "centre";
+  const usingGps = pickupId === "gps" && gps !== null;
+  const pos: LatLng = usingGps && gps ? gps : zoneCoords(pickupId === "gps" ? "centre" : pickupId);
+  const pickupZone: ZoneId = usingGps && gps ? nearestZone(gps) : pickupId === "gps" ? "centre" : pickupId;
 
   const nearby = useMemo(
     () =>
@@ -138,22 +106,10 @@ function Client({ me }: { me: Profile }) {
 
   const sel = nearby.find((n) => n.d.id === selectedId) ?? nearby[0];
 
-  // Un rendez-vous accepté devient « course en cours » une heure avant l'heure prévue.
-  const dueRide = app.rides.find(
-    (r) => r.scheduledAt !== null && ["accepted", "arrived", "started"].includes(r.status) && r.scheduledAt - nowMs < PLAN_WINDOW_MS,
-  );
-  useEffect(() => {
-    if (dueRide && !rideId) saveRideId(dueRide.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dueRide?.id]);
-  const planned = app.rides
-    .filter((r) => r.scheduledAt !== null && (r.status === "requested" || (r.status === "accepted" && r.id !== dueRide?.id)))
-    .sort((a, b) => (a.scheduledAt ?? 0) - (b.scheduledAt ?? 0));
-
   const ride = rideId ? app.rides.find((r) => r.id === rideId) : undefined;
   const rideActive = ride !== undefined && ride.status !== "cancelled";
   const rideDriver = ride ? app.drivers.find((d) => d.id === ride.driverId) : undefined;
-  const showRide = tab === "home" && rideActive && ride !== undefined && rideDriver !== undefined;
+  const showRide = rideActive && ride !== undefined && rideDriver !== undefined;
 
   function locate() {
     if (!("geolocation" in navigator)) {
@@ -163,6 +119,7 @@ function Client({ me }: { me: Profile }) {
     navigator.geolocation.getCurrentPosition(
       (p) => {
         setGps({ lat: p.coords.latitude, lng: p.coords.longitude });
+        setPickupId("gps");
         setGpsError(false);
       },
       () => setGpsError(true),
@@ -176,54 +133,17 @@ function Client({ me }: { me: Profile }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [booking, setBooking] = useState(false);
-
   function reserve() {
-    if (!sel || booking) return;
-    const from = pickupText.trim();
-    const to = destText.trim();
-    if (from.length < 2 || to.length < 2) {
-      setPlaceError(true);
-      // Montre et active tout de suite le premier champ à remplir.
-      const el = document.getElementById(from.length < 2 ? "pickup" : "dest") as HTMLInputElement | null;
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-        el.focus({ preventScroll: true });
-      }
-      return;
-    }
-    setPlaceError(false);
-    let scheduledAt: string | null = null;
-    if (when === "later") {
-      const ms = new Date(whenText).getTime();
-      if (!Number.isFinite(ms) || ms < Date.now() + MIN_LEAD_MS) {
-        setWhenError(true);
-        return;
-      }
-      scheduledAt = new Date(ms).toISOString();
-    }
-    setWhenError(false);
-    setBooking(true);
+    if (!sel) return;
     act(
       requestRide({
         driverId: sel.d.id,
         pickup: { lat: pos.lat, lng: pos.lng },
         pickupZone,
-        destZone: pickupZone,
-        pickupText: from,
-        destText: to,
+        destZone: destId,
         payment,
-        payOperator,
-        scheduledAt,
         price,
-      }).then((id) => {
-        if (scheduledAt) {
-          // Rendez-vous planifié : il apparaît dans « Historique » ; l'accueil reste libre.
-          setWhen("now");
-          setWp(null);
-          setTab("history");
-        } else saveRideId(id);
-      }).finally(() => setBooking(false)),
+      }).then(saveRideId),
     );
   }
 
@@ -233,8 +153,9 @@ function Client({ me }: { me: Profile }) {
       : nearby.map((n) => ({ id: n.d.id, lat: n.d.lat, lng: n.d.lng, label: n.d.name, selected: n.d.id === sel?.d.id }));
 
   const startPt: LatLng = showRide && ride ? ride.pickup : pos;
+  const destPt = zoneCoords(showRide && ride ? ride.destZone : destId);
   const focusDriver = showRide && rideDriver ? rideDriver : sel?.d;
-  const focus: LatLng[] = [plain(startPt), ...(focusDriver ? [plain(focusDriver)] : [])];
+  const focus: LatLng[] = [plain(startPt), plain(destPt), ...(focusDriver ? [plain(focusDriver)] : [])];
 
   return (
     <div className="relative h-dvh overflow-hidden">
@@ -242,62 +163,36 @@ function Client({ me }: { me: Profile }) {
         <TaxiMap
           focus={focus}
           user={startPt}
+          dest={destPt}
           userLabel={t("pickup")}
+          destLabel={t("destination")}
           drivers={mapDrivers}
           onSelect={showRide ? undefined : setSelectedId}
-          bottomPad={sheetH + 72}
+          bottomPad={sheetH}
         />
       </div>
 
       <div className="absolute inset-x-0 top-0 z-20">
-        <TopBar title={t("client_title")} right={<HowButton role="client" />} />
+        <TopBar title={t("client_title")} />
       </div>
 
       <main
         ref={sheetRef}
-        style={{ bottom: NAV_H }}
-        className="absolute inset-x-0 z-20 mx-auto max-h-[60dvh] max-w-xl overflow-y-auto rounded-t-3xl bg-white shadow-[0_-8px_30px_rgba(11,46,34,0.22)]"
+        className="absolute inset-x-0 bottom-0 z-20 mx-auto max-h-[66dvh] max-w-xl overflow-y-auto rounded-t-3xl bg-white shadow-[0_-8px_30px_rgba(11,46,34,0.22)]"
       >
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
 
         {showRide && ride && rideDriver ? (
           <RidePanel ride={ride} driver={rideDriver} onDone={() => saveRideId(null)} />
-        ) : tab === "history" ? (
+        ) : showHistory ? (
           <div className="grid gap-4 p-4">
-            <section className="grid gap-2" aria-label={t("sched_title")}>
-              <h2 className="text-lg font-bold">{t("sched_title")}</h2>
-              {planned.length === 0 ? (
-                <p className="rounded-2xl bg-mist p-3 text-sm text-ink/70">{t("sched_none")}</p>
-              ) : (
-                planned.map((r) => {
-                  const drv = app.drivers.find((d) => d.id === r.driverId);
-                  return (
-                    <div key={r.id} className="card grid gap-2 border-2 border-taxi p-3">
-                      <p className="font-bold">{t("sched_for", { date: fmtDateTime(r.scheduledAt ?? 0, lang) })}</p>
-                      <p className="text-sm">
-                        {r.pickupText || t(`zone_${r.pickupZone}`)} → {r.destText || t(`zone_${r.destZone}`)}
-                      </p>
-                      <p className="text-sm text-ink/70">
-                        {drv?.name} · {fmtNum(r.price)} {t("currency")}
-                      </p>
-                      <span className={`chip w-fit ${r.status === "accepted" ? "chip-ok" : "chip-warn"}`}>
-                        {t(r.status === "accepted" ? "sched_ok" : "sched_wait")}
-                      </span>
-                      <button type="button" className="btn btn-ghost btn-sm w-fit" onClick={() => act(setRideStatus(r.id, "cancelled"))}>
-                        {t("cancel_ride")}
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </section>
-            <h2 className="text-lg font-bold">{t("history_title")}</h2>
-            <RideHistory rides={app.rides.filter((r) => r.scheduledAt === null || !["requested", "accepted"].includes(r.status))} mode="client" />
-          </div>
-        ) : tab === "profile" ? (
-          <div className="grid gap-4 p-4">
-            <h2 className="text-lg font-bold">{t("nav_profile")}</h2>
-            <SettingsPanel who={{ name: me.full_name, phone: me.phone, email: me.email, role: t("role_client") }} />
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold">{t("history_title")}</h2>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHistory(false)}>
+                {t("history_back")}
+              </button>
+            </div>
+            <RideHistory rides={app.rides} mode="client" />
           </div>
         ) : (
           <>
@@ -306,30 +201,27 @@ function Client({ me }: { me: Profile }) {
                 <div className="flex items-center gap-3">
                   <span className="h-3 w-3 shrink-0 rounded-full bg-[#2563eb] ring-4 ring-[#2563eb]/20" aria-hidden="true" />
                   <label htmlFor="pickup" className="w-24 shrink-0 text-sm font-semibold">{t("pickup")}</label>
-                  <input
+                  <select
                     id="pickup"
-                    className={`field ${placeError && pickupText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`}
-                    value={pickupText}
-                    maxLength={80}
-                    placeholder={t("place_pickup_ph")}
-                    autoComplete="off"
-                    onChange={(e) => setPickupText(e.target.value)}
-                  />
+                    className="field"
+                    value={pickupId}
+                    onChange={(e) => setPickupId(e.target.value as ZoneId | "gps")}
+                  >
+                    {gps && <option value="gps">{t("pickup_gps")}</option>}
+                    {ZONES.map((z) => (
+                      <option key={z.id} value={z.id}>{t(`zone_${z.id}`)}</option>
+                    ))}
+                  </select>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="h-3 w-3 shrink-0 rotate-45 rounded-[2px] bg-bad" aria-hidden="true" />
                   <label htmlFor="dest" className="w-24 shrink-0 text-sm font-semibold">{t("destination")}</label>
-                  <input
-                    id="dest"
-                    className={`field ${placeError && destText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`}
-                    value={destText}
-                    maxLength={80}
-                    placeholder={t("place_dest_ph")}
-                    autoComplete="off"
-                    onChange={(e) => setDestText(e.target.value)}
-                  />
+                  <select id="dest" className="field" value={destId} onChange={(e) => setDestId(e.target.value as ZoneId)}>
+                    {ZONES.map((z) => (
+                      <option key={z.id} value={z.id}>{t(`zone_${z.id}`)}</option>
+                    ))}
+                  </select>
                 </div>
-                {placeError && <p className="text-sm text-bad">{t("place_need")}</p>}
                 <button type="button" onClick={locate} className="btn btn-ghost btn-sm w-fit">
                   <PinIcon className="h-4 w-4" />
                   {t("use_gps")}
@@ -382,6 +274,7 @@ function Client({ me }: { me: Profile }) {
                     })}
                   </ul>
                 )}
+                {sel && <RatingDetails driver={sel.d} />}
               </section>
 
               {sel && (
@@ -398,21 +291,9 @@ function Client({ me }: { me: Profile }) {
                       >
                         −
                       </button>
-                      <div className="flex flex-1 items-center justify-center gap-2" dir="ltr">
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          pattern="[0-9]*"
-                          enterKeyHint="done"
-                          className="w-28 rounded-xl border border-line bg-white px-2 py-2 text-center text-2xl font-bold tabular-nums outline-none focus:border-brand"
-                          aria-label={t("offer_label")}
-                          value={priceText}
-                          onFocus={(e) => e.currentTarget.select()}
-                          onChange={(e) => setPriceText(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                          onBlur={() => setPriceText(String(price))}
-                        />
-                        <span className="text-lg font-bold">{t("currency")}</span>
-                      </div>
+                      <p className="flex-1 text-center text-2xl font-bold tabular-nums" dir="ltr" aria-live="polite">
+                        {fmtNum(price)} {t("currency")}
+                      </p>
                       <button
                         type="button"
                         className="btn btn-ghost h-12 w-12 shrink-0 text-xl"
@@ -424,70 +305,6 @@ function Client({ me }: { me: Profile }) {
                       </button>
                     </div>
                     <p className="mt-2 text-center text-xs text-ink/60">{t("offer_hint")}</p>
-                  </section>
-
-                  <section aria-label={t("when_label")}>
-                    <span className="label">{t("when_label")}</span>
-                    <div className="grid grid-cols-2 gap-2" role="group">
-                      {(["now", "later"] as const).map((w) => (
-                        <button
-                          key={w}
-                          type="button"
-                          aria-pressed={when === w}
-                          onClick={() => {
-                            setWhen(w);
-                            if (w === "later") setWp((p) => p ?? defaultParts(Date.now()));
-                          }}
-                          className={`btn btn-sm border ${
-                            when === w ? "border-green bg-green-soft font-extrabold text-green-dark ring-2 ring-green" : "border-line bg-white font-normal"
-                          }`}
-                        >
-                          {t(w === "now" ? "when_now" : "when_later")}
-                        </button>
-                      ))}
-                    </div>
-                    {when === "later" && (
-                      <div className="mt-2">
-                        {wp && (
-                          <div className="grid grid-cols-3 gap-2">
-                            {(
-                              [
-                                { k: "d", label: "when_day", opts: Array.from({ length: daysIn(wp.y, wp.m) }, (_, i) => ({ v: i + 1, l: pad2(i + 1) })) },
-                                {
-                                  k: "m",
-                                  label: "when_month",
-                                  opts: Array.from({ length: 12 }, (_, i) => ({
-                                    v: i + 1,
-                                    l: new Date(2000, i, 1).toLocaleDateString(lang === "ar" ? "ar" : "fr-FR", { month: "long" }),
-                                  })),
-                                },
-                                { k: "y", label: "when_year", opts: [0, 1].map((i) => ({ v: new Date().getFullYear() + i, l: String(new Date().getFullYear() + i) })) },
-                                { k: "h", label: "when_hour", opts: Array.from({ length: 24 }, (_, i) => ({ v: i, l: pad2(i) })) },
-                                { k: "mi", label: "when_minute", opts: Array.from({ length: 12 }, (_, i) => ({ v: i * 5, l: pad2(i * 5) })) },
-                              ] as const
-                            ).map((f) => (
-                              <div key={f.k}>
-                                <label className="mb-1 block text-sm font-extrabold" htmlFor={`when-${f.k}`}>{t(f.label)}</label>
-                                <select
-                                  id={`when-${f.k}`}
-                                  className="field font-bold"
-                                  value={wp[f.k]}
-                                  onChange={(e) => {
-                                    const v = Number(e.target.value);
-                                    setWp((p) => (p ? { ...p, [f.k]: v } : p));
-                                  }}
-                                >
-                                  {f.opts.map((o) => (
-                                    <option key={o.v} value={o.v}>{o.l}</option>
-                                  ))}
-                                </select>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {whenError && <p className="mt-1 text-sm text-bad">{t("sched_bad")}</p>}
-                      </div>
-                    )}
                   </section>
 
                   <section aria-label={t("pay_method")}>
@@ -507,23 +324,19 @@ function Client({ me }: { me: Profile }) {
                         </button>
                       ))}
                     </div>
-                    {payment === "mobile" && (
-                      <div className="mt-2">
-                        <label className="label" htmlFor="pay-op">{t("pay_with")}</label>
-                        <select id="pay-op" className="field" value={payOperator} onChange={(e) => setPayOperator(e.target.value)}>
-                          {WALLET_OPERATORS.map((o) => (
-                            <option key={o}>{o}</option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
                   </section>
 
-                  {/* Avis et commentaires en bas : le prix proposé reste visible sans faire défiler. */}
-                  <RatingDetails driver={sel.d} />
                 </>
               )}
 
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHistory(true)}>
+                  {t("history_open")}
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => void signOut()}>
+                  {t("auth_logout")}
+                </button>
+              </div>
             </div>
 
             {sel && (
@@ -531,24 +344,15 @@ function Client({ me }: { me: Profile }) {
                 <a className="btn btn-ghost" href={tel(sel.d.phone)} aria-label={`${t("call")} ${sel.d.name}`}>
                   <PhoneIcon className="h-5 w-5" />
                 </a>
-                <button type="button" className="btn btn-taxi flex-1 justify-between disabled:opacity-70" disabled={booking} onClick={reserve}>
-                  <span className="w-full text-center">{booking ? t("sending") : t(when === "later" ? "sched_book" : "book")}</span>
+                <button type="button" className="btn btn-taxi flex-1 justify-between" onClick={reserve}>
+                  <span>{t("book")}</span>
+                  <span className="tabular-nums">{fmtNum(price)} {t("currency")}</span>
                 </button>
               </div>
             )}
           </>
         )}
       </main>
-
-      <BottomNav
-        active={tab}
-        onChange={setTab}
-        tabs={[
-          { id: "home", label: t("nav_home"), icon: NavIcons.home },
-          { id: "history", label: t("nav_history"), icon: NavIcons.history },
-          { id: "profile", label: t("nav_profile"), icon: NavIcons.profile },
-        ]}
-      />
     </div>
   );
 }
@@ -592,9 +396,9 @@ function RidePanel({ ride, driver, onDone }: { ride: Ride; driver: Driver; onDon
 
   const trip = (
     <p className="flex flex-wrap items-center gap-x-2 rounded-2xl bg-mist p-3 text-sm">
-      <strong>{ride.pickupText || t(`zone_${ride.pickupZone}`)}</strong>
+      <strong>{t(`zone_${ride.pickupZone}`)}</strong>
       <ChevronIcon className="h-4 w-4 text-ink/50 rtl:-scale-x-100" />
-      <strong>{ride.destText || t(`zone_${ride.destZone}`)}</strong>
+      <strong>{t(`zone_${ride.destZone}`)}</strong>
       <span className="ms-auto font-bold tabular-nums">{priceTxt} {t("currency")}</span>
     </p>
   );
@@ -650,7 +454,7 @@ function RidePanel({ ride, driver, onDone }: { ride: Ride; driver: Driver; onDon
           <p className="text-sm text-ink/70" dir="auto">{sub}</p>
         </div>
         {trip}
-        <p className="text-sm text-ink/70">{t(ride.payment === "cash" ? "pay_cash" : "pay_mobile")}{ride.payOperator ? ` · ${ride.payOperator}` : ""}</p>
+        <p className="text-sm text-ink/70">{t(ride.payment === "cash" ? "pay_cash" : "pay_mobile")}</p>
         {ride.status !== "started" && cancel}
       </div>
     );

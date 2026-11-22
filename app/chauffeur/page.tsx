@@ -5,19 +5,17 @@ import { Avatar } from "@/components/Avatar";
 import { DriverForm } from "@/components/DriverForm";
 import { ChevronIcon, PhoneIcon } from "@/components/Icons";
 import { ClientStars } from "@/components/Rating";
-import { HowButton } from "@/components/HowItWorks";
 import { RideHistory } from "@/components/RideHistory";
 import { useT } from "@/components/LangProvider";
 import { TopBar } from "@/components/TopBar";
-import { BottomNav, NavIcons, NAV_H, SettingsPanel } from "@/components/BottomNav";
 import { AuthGate } from "@/components/AuthGate";
 import { LocationGate } from "@/components/LocationGate";
 import { signOut } from "@/lib/auth";
 import { confirmPaid, patchDriver, registerDriver, setRideStatus } from "@/lib/store";
 import { useAct, useApp } from "@/lib/useApp";
 import { useRideAlerts } from "@/lib/useRideAlerts";
-import { fmtDateTime, fmtNum, PLAN_WINDOW_MS } from "@/lib/pricing";
-import { zoneCoords } from "@/lib/zones";
+import { fmtNum } from "@/lib/pricing";
+import { ZONES, zoneCoords, type ZoneId } from "@/lib/zones";
 import type { Driver, Ride } from "@/lib/types";
 
 const isToday = (ts: number) => new Date(ts).toDateString() === new Date().toDateString();
@@ -33,30 +31,30 @@ export default function ChauffeurPage() {
   return (
     <LocationGate>
       <AuthGate title={t("driver_title")} space="driver" methods={demo ? ["email", "phone"] : ["email"]}>
-        {(me) => <Inner meId={me.id} name={me.full_name ?? ""} phone={me.phone ?? ""} />}
+        {(me) => <Inner meId={me.id} />}
       </AuthGate>
     </LocationGate>
   );
 }
 
-function Inner({ meId, name, phone }: { meId: string; name: string; phone: string }) {
+function Inner({ meId }: { meId: string }) {
   const { t } = useT();
   const app = useApp();
   const driver = app.drivers.find((d) => d.id === meId);
 
   return (
-    <div className="min-h-dvh" style={{ paddingBottom: NAV_H }}>
-      <TopBar title={t("driver_title")} right={<HowButton role="driver" />} />
+    <div className="min-h-dvh">
+      <TopBar title={t("driver_title")} />
       <main className="mx-auto grid max-w-xl gap-4 p-4">
         {!app.ready ? (
           <p>{t("loading")}</p>
         ) : driver ? (
-          <Dashboard driver={driver} />
+          <Dashboard driver={driver} onLogout={() => void signOut()} />
         ) : (
           <section className="card grid gap-3 p-4">
             <h2 className="text-lg font-bold">{t("register")}</h2>
             <p className="text-sm text-ink/70">{t("register_note")}</p>
-            <DriverForm submitKey="register_btn" onSubmit={registerDriver} initial={{ name, phone }} />
+            <DriverForm submitKey="register_btn" onSubmit={registerDriver} />
             <button type="button" className="btn btn-ghost btn-sm w-fit" onClick={() => void signOut()}>
               {t("auth_logout")}
             </button>
@@ -68,33 +66,27 @@ function Inner({ meId, name, phone }: { meId: string; name: string; phone: strin
 }
 
 function RideLine({ ride }: { ride: Ride }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   return (
     <p className="flex flex-wrap items-center gap-x-2 rounded-2xl bg-mist p-3 text-sm">
-      {ride.scheduledAt !== null && (
-        <span className="w-full rounded-lg bg-taxi px-2 py-1 text-sm font-bold text-ink">{t("sched_for", { date: fmtDateTime(ride.scheduledAt, lang) })}</span>
-      )}
-      <strong>{ride.pickupText || t(`zone_${ride.pickupZone}`)}</strong>
+      <strong>{t(`zone_${ride.pickupZone}`)}</strong>
       <ChevronIcon className="h-4 w-4 text-ink/50 rtl:-scale-x-100" />
-      <strong>{ride.destText || t(`zone_${ride.destZone}`)}</strong>
+      <strong>{t(`zone_${ride.destZone}`)}</strong>
       <span className="ms-auto text-base font-bold tabular-nums">
         {fmtNum(ride.price)} {t("currency")}
       </span>
-      <span className="chip w-full sm:w-auto">{t(ride.payment === "cash" ? "pay_cash" : "pay_mobile")}{ride.payOperator ? ` · ${ride.payOperator}` : ""}</span>
+      <span className="chip w-full sm:w-auto">{t(ride.payment === "cash" ? "pay_cash" : "pay_mobile")}</span>
       <span className="w-full text-xs text-ink/60">{t("offer_from_client")}</span>
     </p>
   );
 }
 
-type Dest = { lat: number; lng: number } | string;
-const mapsDir = (from: { lat: number; lng: number } | null, to: Dest) =>
-  `https://www.google.com/maps/dir/?api=1${from ? `&origin=${from.lat},${from.lng}` : ""}&destination=${
-    typeof to === "string" ? encodeURIComponent(`${to}, Djibouti`) : `${to.lat},${to.lng}`
-  }&travelmode=driving`;
+const mapsDir = (from: { lat: number; lng: number } | null, to: { lat: number; lng: number }) =>
+  `https://www.google.com/maps/dir/?api=1${from ? `&origin=${from.lat},${from.lng}` : ""}&destination=${to.lat},${to.lng}&travelmode=driving`;
 
 function RouteLinks({ ride }: { ride: Ride }) {
   const { t } = useT();
-  const dest: Dest = ride.destText || zoneCoords(ride.destZone);
+  const dest = zoneCoords(ride.destZone);
   return (
     <div className="grid grid-cols-2 gap-2">
       <a className="btn btn-ghost btn-sm" href={mapsDir(null, ride.pickup)} target="_blank" rel="noopener noreferrer">
@@ -107,25 +99,17 @@ function RouteLinks({ ride }: { ride: Ride }) {
   );
 }
 
-function Dashboard({ driver }: { driver: Driver }) {
+function Dashboard({ driver, onLogout }: { driver: Driver; onLogout: () => void }) {
   const { t } = useT();
   const app = useApp();
   const act = useAct();
-  const [tab, setTab] = useState<"rides" | "history" | "profile">("rides");
+  const [showHistory, setShowHistory] = useState(false);
   useRideAlerts("driver", driver.id);
 
   const canWork = driver.verified && !driver.suspended;
   const mine = app.rides.filter((r) => r.driverId === driver.id);
   const requests = mine.filter((r) => r.status === "requested");
-  // Un rendez-vous accepté reste « planifié » jusqu'à une heure avant l'heure prévue.
-  const [nowMs, setNowMs] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNowMs(Date.now()), 60000);
-    return () => clearInterval(id);
-  }, []);
-  const isPlanned = (r: Ride) => r.scheduledAt !== null && r.status === "accepted" && r.scheduledAt - nowMs >= PLAN_WINDOW_MS;
-  const planned = mine.filter(isPlanned).sort((a, b) => (a.scheduledAt ?? 0) - (b.scheduledAt ?? 0));
-  const active = mine.find((r) => (r.status === "accepted" || r.status === "arrived" || r.status === "started") && !isPlanned(r));
+  const active = mine.find((r) => r.status === "accepted" || r.status === "arrived" || r.status === "started");
   const doneToday = mine.filter((r) => r.status === "completed" && isToday(r.updatedAt));
   const earnings = doneToday.reduce((sum, r) => sum + r.price, 0);
   const toConfirm = mine.filter((r) => r.status === "completed" && r.payment === "mobile" && r.payStatus !== "confirmed");
@@ -148,45 +132,12 @@ function Dashboard({ driver }: { driver: Driver }) {
     return () => navigator.geolocation.clearWatch(watch);
   }, [driver.id, tracking]);
 
+  function setZone(id: ZoneId) {
+    const c = zoneCoords(id);
+    act(patchDriver(driver.id, { lat: c.lat, lng: c.lng }));
+  }
+
   const toggleDisabled = !canWork || Boolean(active);
-
-  const nav = (
-    <BottomNav
-      active={tab}
-      onChange={setTab}
-      tabs={[
-        { id: "rides", label: t("nav_rides"), icon: NavIcons.car },
-        { id: "history", label: t("nav_history"), icon: NavIcons.history },
-        { id: "profile", label: t("nav_profile"), icon: NavIcons.profile },
-      ]}
-    />
-  );
-
-  if (tab === "history")
-    return (
-      <>
-        <h2 className="text-lg font-bold">{t("history_title")}</h2>
-        <RideHistory rides={mine} mode="driver" />
-        {nav}
-      </>
-    );
-
-  if (tab === "profile")
-    return (
-      <>
-        <section className="card flex items-center gap-3 p-4">
-          <Avatar name={driver.name} size={52} />
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-lg font-bold">{driver.name}</h2>
-            <p className="chip chip-ok w-fit">{t("role_driver")}</p>
-            <p className="truncate text-sm text-ink/70" dir="ltr">{driver.vehicle} · {driver.plate}</p>
-            <ClientStars rating={driver.clientRating} count={driver.clientRatings} />
-          </div>
-        </section>
-        <SettingsPanel />
-        {nav}
-      </>
-    );
 
   return (
     <>
@@ -197,6 +148,9 @@ function Dashboard({ driver }: { driver: Driver }) {
             <h2 className="truncate text-lg font-bold">{driver.name}</h2>
             <p className="truncate text-sm text-ink/70" dir="ltr">{driver.vehicle} · {driver.plate}</p>
           </div>
+          <button type="button" className="btn btn-ghost btn-sm shrink-0" onClick={onLogout}>
+            {t("logout")}
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -327,21 +281,6 @@ function Dashboard({ driver }: { driver: Driver }) {
         )}
       </section>
 
-      {planned.length > 0 && (
-        <section className="grid gap-2">
-          <h2 className="text-sm font-bold">{t("sched_title")}</h2>
-          {planned.map((r) => (
-            <div key={r.id} className="card grid gap-3 border-2 border-taxi p-4">
-              <p className="font-semibold">{r.clientName}</p>
-              <RideLine ride={r} />
-              <button type="button" className="btn btn-danger btn-sm" onClick={() => act(setRideStatus(r.id, "cancelled"))}>
-                {t("cancel_ride")}
-              </button>
-            </div>
-          ))}
-        </section>
-      )}
-
       {toConfirm.length > 0 && (
         <section className="grid gap-2">
           <h2 className="text-sm font-bold">{t("to_confirm")}</h2>
@@ -359,7 +298,28 @@ function Dashboard({ driver }: { driver: Driver }) {
         </section>
       )}
 
-      {nav}
+      <section className="card grid gap-3 p-4">
+        <button
+          type="button"
+          className="flex w-full items-center justify-between gap-3 text-start font-bold"
+          aria-expanded={showHistory}
+          onClick={() => setShowHistory((v) => !v)}
+        >
+          {t("history_title")}
+          <ChevronIcon className={`h-4 w-4 transition ${showHistory ? "rotate-90" : "rtl:-scale-x-100"}`} />
+        </button>
+        {showHistory && <RideHistory rides={mine} mode="driver" />}
+      </section>
+
+      <section className="card p-4">
+        <label className="label" htmlFor="zone">{t("my_zone")}</label>
+        <select id="zone" className="field" defaultValue="" onChange={(e) => e.target.value && setZone(e.target.value as ZoneId)}>
+          <option value="" />
+          {ZONES.map((z) => (
+            <option key={z.id} value={z.id}>{t(`zone_${z.id}`)}</option>
+          ))}
+        </select>
+      </section>
     </>
   );
 }
