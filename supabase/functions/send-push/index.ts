@@ -1,11 +1,11 @@
-// Fonction Supabase « send-push » : envoie une notification push (Firebase FCM)
-// quand une course est créée ou change de statut, et quand un chauffeur demande à s'inscrire
-// (l'administrateur est alors prévenu).
-// Appelée par un Database Webhook sur public.rides (INSERT et UPDATE) et public.drivers (INSERT).
+// Fonction Supabase " send-push " : envoie une notification push (Firebase FCM)
+// quand une course est creee ou change de statut, et quand un chauffeur demande a s'inscrire
+// (l'administrateur est alors prevenu).
+// Appelee par un Database Webhook sur public.rides (INSERT et UPDATE) et public.drivers (INSERT).
 //
-// Secrets à définir (Supabase > Edge Functions > Secrets) :
-//   FCM_SERVICE_ACCOUNT : contenu complet du fichier JSON « compte de service » Firebase
-//   WEBHOOK_SECRET      : mot de passe de ton choix, le même que dans l'en-tête du webhook
+// Secrets a definir (Supabase > Edge Functions > Secrets) :
+//   FCM_SERVICE_ACCOUNT : contenu complet du fichier JSON " compte de service " Firebase
+//   WEBHOOK_SECRET      : mot de passe de ton choix, le meme que dans l'en-tete du webhook
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -20,11 +20,11 @@ type Ride = {
 };
 
 const TEXTS: Record<string, string> = {
-  accepted: "Course acceptée",
-  arrived: "Votre taxi est arrivé",
-  started: "Course commencée",
-  completed: "Course terminée",
-  declined: "Course refusée",
+  accepted: "Course accept\u00e9e",
+  arrived: "Votre taxi est arriv\u00e9",
+  started: "Course commenc\u00e9e",
+  completed: "Course termin\u00e9e",
+  declined: "Course refus\u00e9e",
 };
 
 const b64url = (data: ArrayBuffer | string) => {
@@ -63,7 +63,7 @@ async function accessToken(sa: { client_email: string; private_key: string }) {
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: jwt }),
   });
   const json = await res.json();
-  if (!json.access_token) throw new Error("Jeton Google refusé : " + JSON.stringify(json));
+  if (!json.access_token) throw new Error("Jeton Google refus\u00e9 : " + JSON.stringify(json));
   return json.access_token as string;
 }
 
@@ -79,14 +79,17 @@ Deno.serve(async (req) => {
   let body = "";
   let rideId = "";
 
-  if (payload.table === "drivers") {
-    // Nouveau chauffeur à valider : on prévient tous les administrateurs.
+  // Le branchement existant n'envoie pas le nom de la table : on reconnait un chauffeur a sa forme.
+  const isDriver =
+    payload.table === "drivers" || (payload.record && "plate" in payload.record && "full_name" in payload.record);
+  if (isDriver) {
+    // Nouveau chauffeur a valider : on previent tous les administrateurs.
     const drv = payload.record as { full_name?: string; plate?: string; status?: string } | undefined;
-    if (payload.type !== "INSERT" || !drv || drv.status !== "pending") return new Response("rien à envoyer");
+    if (payload.type !== "INSERT" || !drv || drv.status !== "pending") return new Response("rien \u00e0 envoyer");
     const { data: admins } = await db.from("profiles").select("id").eq("role", "union");
     userIds = (admins ?? []).map((a: { id: string }) => a.id);
-    title = "Nouveau chauffeur à valider";
-    body = `${drv.full_name ?? "Un chauffeur"}${drv.plate ? " · " + drv.plate : ""}`;
+    title = "Nouveau chauffeur \u00e0 valider";
+    body = `${drv.full_name ?? "Un chauffeur"}${drv.plate ? " \u00b7 " + drv.plate : ""}`;
   } else {
   const ride = payload.record as Ride | undefined;
   const old = payload.old_record as Ride | null | undefined;
@@ -96,11 +99,11 @@ Deno.serve(async (req) => {
   if (payload.type === "INSERT" && ride.status === "requested") {
     userId = ride.driver_id;
     title = "Nouvelle demande de course";
-    body = `${ride.client_name} · ${ride.price} FDJ`;
+    body = `${ride.client_name} \u00b7 ${ride.price} FDJ`;
   } else if (payload.type === "UPDATE" && old && old.status !== ride.status) {
     if (ride.status === "cancelled") {
       userId = ride.driver_id;
-      title = "Course annulée";
+      title = "Course annul\u00e9e";
       body = ride.client_name;
     } else if (TEXTS[ride.status]) {
       userId = ride.client_id;
@@ -110,7 +113,7 @@ Deno.serve(async (req) => {
   }
   if (userId) userIds = [userId];
   }
-  if (!userIds.length) return new Response("rien à envoyer");
+  if (!userIds.length) return new Response("rien \u00e0 envoyer");
 
   const { data: tokens } = await db.from("push_tokens").select("token").in("user_id", userIds);
   if (!tokens?.length) return new Response("aucun appareil");
@@ -128,7 +131,7 @@ Deno.serve(async (req) => {
           token,
           notification: { title, body },
           data: { rideId },
-          android: { priority: "HIGH", notification: { channel_id: "taxibell-rides", sound: "default" } },
+          android: { priority: "HIGH", notification: { channel_id: "taxibell-rides-v2", sound: "default", icon: "ic_stat_taxibell", color: "#1fa65b" } },
         },
       }),
     });
@@ -139,5 +142,5 @@ Deno.serve(async (req) => {
       }
     }
   }
-  return new Response("envoyé");
+  return new Response("envoy\u00e9");
 });

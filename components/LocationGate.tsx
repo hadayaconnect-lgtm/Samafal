@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { LangSwitcher } from "./TopBar";
 import { LogoMark } from "./Logo";
 import { useT } from "./LangProvider";
+import { askNotificationPermission } from "@/lib/push";
 
 type State = "checking" | "ok" | "denied" | "unavailable";
 
@@ -15,17 +16,62 @@ export function LocationGate({ children }: { children: ReactNode }) {
   const { t } = useT();
   const [state, setState] = useState<State>("checking");
 
+  // Numéro de la vérification en cours : une vérification plus récente annule les anciennes.
+  const run = useRef(0);
+
   const check = useCallback(() => {
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       setState("unavailable");
       return;
     }
+    const id = ++run.current;
     setState((s) => (s === "ok" ? s : "checking"));
-    navigator.geolocation.getCurrentPosition(
-      () => setState("ok"),
-      (err) => setState(err.code === 1 ? "denied" : "unavailable"),
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 },
-    );
+    // Déjà autorisée : on entre tout de suite, sans attendre le premier point GPS.
+    try {
+      void navigator.permissions
+        ?.query({ name: "geolocation" })
+        .then((p) => {
+          if (id === run.current && p.state === "granted") setState("ok");
+        })
+        .catch(() => {});
+    } catch {
+      /* API indisponible */
+    }
+
+    // Juste après « Autoriser », le premier essai échoue souvent (le téléphone n'a pas encore
+    // de position) : on réessaie plusieurs fois avant d'afficher « activez la localisation ».
+    const MAX = 5;
+    const attempt = (n: number) => {
+      navigator.geolocation.getCurrentPosition(
+        () => {
+          if (id === run.current) setState("ok");
+        },
+        (err) => {
+          if (id !== run.current) return;
+          const finish = (denied: boolean) => setState(denied ? "denied" : "unavailable");
+          const retry = () => {
+            if (n < MAX) setTimeout(() => id === run.current && attempt(n + 1), 1500);
+            else finish(err.code === 1);
+          };
+          if (err.code === 1) {
+            // « Refusé » : on vérifie la vraie permission avant de conclure.
+            try {
+              void navigator.permissions
+                ?.query({ name: "geolocation" })
+                .then((p) => (p.state === "denied" ? finish(true) : retry()))
+                .catch(retry);
+              if (!navigator.permissions) retry();
+            } catch {
+              retry();
+            }
+          } else {
+            retry();
+          }
+        },
+        { enableHighAccuracy: n >= 3, timeout: 10000, maximumAge: 60000 },
+      );
+    };
+    attempt(1);
   }, []);
 
   useEffect(() => {
@@ -62,13 +108,36 @@ export function LocationGate({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [check]);
 
+  // Tant que l'écran de blocage est affiché, on revérifie en silence : dès que la position
+  // devient disponible (GPS activé, autorisation donnée), l'application s'ouvre toute seule.
+  useEffect(() => {
+    if (state === "ok") void askNotificationPermission();
+  }, [state]);
+
+  useEffect(() => {
+    if (state !== "denied" && state !== "unavailable") return;
+    const timer = setInterval(() => {
+      if (!("geolocation" in navigator)) return;
+      navigator.geolocation.getCurrentPosition(
+        () => setState("ok"),
+        () => {},
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
+      );
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [state]);
+
   if (state === "ok") return <>{children}</>;
 
   if (state === "checking") {
     return (
-      <main className="grid min-h-dvh place-items-center bg-ink p-6 text-white">
-        <p className="text-sm text-white/80">{t("loc_checking")}</p>
-      </main>
+      <div className="relative grid min-h-dvh place-items-center bg-ink" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon-192.png" alt="" width={96} height={96} className="rounded-3xl" />
+        <p className="absolute inset-x-0 bottom-10 text-center text-xs tracking-wide text-white/60">
+          Powered by <span className="font-semibold text-white/85">Hadaya Connect</span>
+        </p>
+      </div>
     );
   }
 

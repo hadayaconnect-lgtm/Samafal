@@ -43,6 +43,18 @@ export async function registerPush() {
   }
 }
 
+/** Demande l'autorisation de notifier dès l'ouverture (avec celle de la position), pas en pleine utilisation. */
+export async function askNotificationPermission() {
+  if (!isNativeApp()) return;
+  try {
+    const { PushNotifications } = await import("@capacitor/push-notifications");
+    const cur = await PushNotifications.checkPermissions();
+    if (cur.receive === "prompt" || cur.receive === "prompt-with-rationale") await PushNotifications.requestPermissions();
+  } catch {
+    /* indisponible */
+  }
+}
+
 /** À appeler à la déconnexion : cet appareil ne doit plus recevoir les alertes de l'ancien compte. */
 export async function forgetPush() {
   try {
