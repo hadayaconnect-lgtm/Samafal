@@ -36,6 +36,7 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
+  const [calOpen, setCalOpen] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const rideDay = (r: Ride) => new Date(r.scheduledAt ?? r.createdAt).toDateString();
   const counts = new Map<string, number>();
@@ -94,7 +95,10 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
               key={i}
               type="button"
               disabled={n === 0}
-              onClick={() => setPicked(on ? null : key)}
+              onClick={() => {
+                setPicked(on ? null : key);
+                if (!on) setCalOpen(false);
+              }}
               className={`mx-auto flex h-9 w-9 flex-col items-center justify-center rounded-full tabular-nums ${
                 on ? "bg-green font-bold text-white" : n > 0 ? "font-bold text-ink" : "text-ink/30"
               }`}
@@ -115,10 +119,22 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
 
   return (
     <div className="grid gap-2">
-      <p className="text-sm font-semibold text-green-dark tabular-nums">
-        {t("history_total", { n: done.length, sum: fmtNum(sum), cur: t("currency") })}
-      </p>
-      {calendar}
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-green-dark tabular-nums">
+          {t("history_total", { n: done.length, sum: fmtNum(sum), cur: t("currency") })}
+        </p>
+        <button
+          type="button"
+          aria-expanded={calOpen}
+          aria-label="calendrier"
+          onClick={() => setCalOpen((v) => !v)}
+          className={`btn btn-sm shrink-0 gap-1 ${calOpen || picked ? "btn-primary" : "btn-ghost"}`}
+        >
+          <span aria-hidden="true">📅</span>
+          {picked && <span className="text-xs">{new Date(picked).toLocaleDateString(locale, { day: "numeric", month: "short" })}</span>}
+        </button>
+      </div>
+      {calOpen && calendar}
       {days.map((d) => (
         <section key={d.key} className="grid gap-2">
           <h3 className="mt-2 flex items-baseline justify-between gap-2 border-b border-line pb-1 text-sm font-bold">
