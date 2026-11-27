@@ -15,6 +15,8 @@ type State = "checking" | "ok" | "denied" | "unavailable";
 export function LocationGate({ children }: { children: ReactNode }) {
   const { t } = useT();
   const [state, setState] = useState<State>("checking");
+  // Code technique de la dernière erreur de position (affiché en petit pour le diagnostic).
+  const [dbg, setDbg] = useState("");
 
   // Numéro de la vérification en cours : une vérification plus récente annule les anciennes.
   const run = useRef(0);
@@ -57,6 +59,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
         (err) => {
           if (id !== run.current) return;
           const finish = (denied: boolean) => {
+            setDbg(`E${err.code} · essai ${n}/${MAX}`);
             // Déjà entré avec la permission accordée : un simple retard du GPS ne ramène pas l'écran de blocage.
             if (!denied && entered.current) return;
             // Permission accordée mais position lente (délai dépassé) : on entre, l'accueil réessaie lui-même.
@@ -184,6 +187,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
           <button type="button" className="btn btn-primary" onClick={check}>
             {t("loc_retry")}
           </button>
+          {dbg && <p className="text-center text-[11px] text-ink/40" dir="ltr">{dbg}</p>}
         </div>
       </div>
     </main>
