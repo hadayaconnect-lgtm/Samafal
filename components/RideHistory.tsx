@@ -53,7 +53,7 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
               </p>
               <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-ink/70">
                 <span dir="auto">
-                  {who} · {new Date(r.createdAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" })}
+                  {who} · {new Date(r.scheduledAt ?? r.createdAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" })}
                 </span>
                 <span className={r.status === "completed" ? "font-semibold text-green-dark" : "font-semibold text-bad"}>
                   {t(STATUS_KEY[r.status])}

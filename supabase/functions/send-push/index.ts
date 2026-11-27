@@ -17,7 +17,12 @@ type Ride = {
   client_name: string;
   price: number;
   status: string;
+  scheduled_at?: string | null;
 };
+
+/** Date et heure du rendez-vous (heure de Djibouti), vide si la course est imm\u00e9diate. */
+const when = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleString("fr-FR", { timeZone: "Africa/Djibouti", dateStyle: "medium", timeStyle: "short" }) : "";
 
 const TEXTS: Record<string, string> = {
   accepted: "Course accept\u00e9e",
@@ -98,17 +103,17 @@ Deno.serve(async (req) => {
   let userId: string | null = null;
   if (payload.type === "INSERT" && ride.status === "requested") {
     userId = ride.driver_id;
-    title = "Nouvelle demande de course";
-    body = `${ride.client_name} \u00b7 ${ride.price} FDJ`;
+    title = ride.scheduled_at ? "Nouvelle r\u00e9servation" : "Nouvelle demande de course";
+    body = `${ride.client_name} \u00b7 ${ride.price} FDJ${ride.scheduled_at ? " \u00b7 " + when(ride.scheduled_at) : ""}`;
   } else if (payload.type === "UPDATE" && old && old.status !== ride.status) {
     if (ride.status === "cancelled") {
       userId = ride.driver_id;
       title = "Course annul\u00e9e";
-      body = ride.client_name;
+      body = ride.scheduled_at ? `${ride.client_name} \u00b7 ${when(ride.scheduled_at)}` : ride.client_name;
     } else if (TEXTS[ride.status]) {
       userId = ride.client_id;
       title = "Votre course";
-      body = TEXTS[ride.status];
+      body = ride.scheduled_at ? `${TEXTS[ride.status]} \u00b7 ${when(ride.scheduled_at)}` : TEXTS[ride.status];
     }
   }
   if (userId) userIds = [userId];

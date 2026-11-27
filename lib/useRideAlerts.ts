@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useT } from "@/components/LangProvider";
 import { useApp } from "./useApp";
 import { alertUser, prepareNotifications } from "./notify";
-import { fmtNum } from "./pricing";
+import { fmtDateTime, fmtNum } from "./pricing";
 import type { RideStatus } from "./types";
 
 /**
@@ -14,7 +14,7 @@ import type { RideStatus } from "./types";
  * Les courses déjà présentes à l'ouverture ne déclenchent rien.
  */
 export function useRideAlerts(role: "client" | "driver", meId?: string) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const app = useApp();
   const seen = useRef<Map<string, RideStatus> | null>(null);
 
@@ -34,15 +34,15 @@ export function useRideAlerts(role: "client" | "driver", meId?: string) {
       if (before === r.status) continue;
       if (role === "driver") {
         if (r.status === "requested" && before === undefined) {
-          void alertUser(t("notif_new_request"), `${r.clientName} · ${fmtNum(r.price)} ${t("currency")}`);
+          void alertUser(t("notif_new_request"), `${r.clientName} · ${fmtNum(r.price)} ${t("currency")}${r.scheduledAt !== null ? " · " + fmtDateTime(r.scheduledAt, lang) : ""}`);
         } else if (r.status === "cancelled" && before !== "cancelled") {
           void alertUser(t("notif_ride_cancelled"), r.clientName);
         }
       } else if (["accepted", "arrived", "started", "completed", "declined"].includes(r.status)) {
         const name = app.drivers.find((d) => d.id === r.driverId)?.name ?? "";
         const label = t(`ride_${r.status as "accepted" | "arrived" | "started" | "completed" | "declined"}`);
-        void alertUser(t("notif_ride_title"), `${label} · ${name}`);
+        void alertUser(t("notif_ride_title"), `${label} · ${name}${r.scheduledAt !== null ? " · " + fmtDateTime(r.scheduledAt, lang) : ""}`);
       }
     }
-  }, [app.ready, app.rides, app.drivers, role, meId, t]);
+  }, [app.ready, app.rides, app.drivers, role, meId, t, lang]);
 }
