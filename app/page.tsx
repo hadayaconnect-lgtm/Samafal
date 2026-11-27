@@ -112,10 +112,10 @@ function HomeScreen() {
     return (
       <div className="relative grid min-h-dvh place-items-center bg-ink" aria-hidden="true">
         <div className="relative grid place-items-center">
-          <span className="tb-ring absolute h-24 w-24 rounded-3xl border-2 border-taxi" />
-          <span className="tb-ring tb-ring-2 absolute h-24 w-24 rounded-3xl border-2 border-taxi" />
+          <span className="tb-ring absolute h-48 w-48 rounded-[2.5rem] border-2 border-taxi" />
+          <span className="tb-ring tb-ring-2 absolute h-48 w-48 rounded-[2.5rem] border-2 border-taxi" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icon-192.png" alt="" width={96} height={96} className="tb-logo-in relative rounded-3xl" />
+          <img src="/icon-512.png" alt="" width={192} height={192} className="tb-logo-in relative h-48 w-48 rounded-[2.5rem]" />
         </div>
         <p className="tb-fade-in absolute inset-x-0 bottom-10 text-center text-xs tracking-wide text-white/60">
           Powered by <span className="font-semibold text-white/85">Hadaya Connect</span>
