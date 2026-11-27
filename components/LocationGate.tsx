@@ -18,6 +18,8 @@ export function LocationGate({ children }: { children: ReactNode }) {
 
   // Numéro de la vérification en cours : une vérification plus récente annule les anciennes.
   const run = useRef(0);
+  // Vrai dès que l'application est entrée : une panne GPS passagère ne doit pas la bloquer ensuite.
+  const entered = useRef(false);
 
   const check = useCallback(() => {
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
@@ -31,7 +33,10 @@ export function LocationGate({ children }: { children: ReactNode }) {
       void navigator.permissions
         ?.query({ name: "geolocation" })
         .then((p) => {
-          if (id === run.current && p.state === "granted") setState("ok");
+          if (id === run.current && p.state === "granted") {
+            entered.current = true;
+            setState("ok");
+          }
         })
         .catch(() => {});
     } catch {
@@ -44,11 +49,24 @@ export function LocationGate({ children }: { children: ReactNode }) {
     const attempt = (n: number) => {
       navigator.geolocation.getCurrentPosition(
         () => {
-          if (id === run.current) setState("ok");
+          if (id === run.current) {
+            entered.current = true;
+            setState("ok");
+          }
         },
         (err) => {
           if (id !== run.current) return;
-          const finish = (denied: boolean) => setState(denied ? "denied" : "unavailable");
+          const finish = (denied: boolean) => {
+            // Déjà entré avec la permission accordée : un simple retard du GPS ne ramène pas l'écran de blocage.
+            if (!denied && entered.current) return;
+            // Permission accordée mais position lente (délai dépassé) : on entre, l'accueil réessaie lui-même.
+            if (!denied && err.code === 3) {
+              entered.current = true;
+              setState("ok");
+              return;
+            }
+            setState(denied ? "denied" : "unavailable");
+          };
           const retry = () => {
             if (n < MAX) setTimeout(() => id === run.current && attempt(n + 1), 1500);
             else finish(err.code === 1);
@@ -68,7 +86,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
             retry();
           }
         },
-        { enableHighAccuracy: n >= 3, timeout: 10000, maximumAge: 60000 },
+        { enableHighAccuracy: n >= 3, timeout: n >= 3 ? 15000 : 8000, maximumAge: 120000 },
       );
     };
     attempt(1);
@@ -119,7 +137,10 @@ export function LocationGate({ children }: { children: ReactNode }) {
     const timer = setInterval(() => {
       if (!("geolocation" in navigator)) return;
       navigator.geolocation.getCurrentPosition(
-        () => setState("ok"),
+        () => {
+          entered.current = true;
+          setState("ok");
+        },
         () => {},
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
       );
