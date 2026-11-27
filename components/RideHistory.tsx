@@ -33,13 +33,40 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
 
   if (past.length === 0) return <p className="rounded-2xl bg-mist p-4 text-sm">{t("history_empty")}</p>;
 
+  const shown = past.slice(0, limit);
+  const dayKey = (r: Ride) => new Date(r.scheduledAt ?? r.createdAt).toDateString();
+  const days: { key: string; ms: number; items: Ride[] }[] = [];
+  for (const r of shown) {
+    const k = dayKey(r);
+    const last = days[days.length - 1];
+    if (last && last.key === k) last.items.push(r);
+    else days.push({ key: k, ms: r.scheduledAt ?? r.createdAt, items: [r] });
+  }
+  const startOf = (ms: number) => new Date(new Date(ms).toDateString()).getTime();
+  const dayLabel = (ms: number) => {
+    const diff = Math.round((startOf(Date.now()) - startOf(ms)) / 86400000);
+    if (diff <= 1 && diff >= 0 && lang !== "so") {
+      const w = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-diff, "day");
+      return w.charAt(0).toLocaleUpperCase(locale) + w.slice(1);
+    }
+    return new Date(ms).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  };
+
   return (
     <div className="grid gap-2">
       <p className="text-sm font-semibold text-green-dark tabular-nums">
         {t("history_total", { n: done.length, sum: fmtNum(sum), cur: t("currency") })}
       </p>
+      {days.map((d) => (
+        <section key={d.key} className="grid gap-2">
+          <h3 className="mt-2 flex items-baseline justify-between gap-2 border-b border-line pb-1 text-sm font-bold">
+            <span>{dayLabel(d.ms)}</span>
+            <span className="text-xs font-semibold tabular-nums text-ink/60">
+              {fmtNum(d.items.filter((r) => r.status === "completed").reduce((x, r) => x + r.price, 0))} {t("currency")}
+            </span>
+          </h3>
       <ul className="grid gap-2">
-        {past.slice(0, limit).map((r) => {
+        {d.items.map((r) => {
           const who = mode === "client" ? app.drivers.find((d) => d.id === r.driverId)?.name ?? "" : r.clientName;
           return (
             <li key={r.id} className="card grid gap-1 p-3 text-sm">
@@ -53,7 +80,7 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
               </p>
               <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-ink/70">
                 <span dir="auto">
-                  {who} · {new Date(r.scheduledAt ?? r.createdAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" })}
+                  {who} · {new Date(r.scheduledAt ?? r.createdAt).toLocaleTimeString(locale, { timeStyle: "short" })}
                 </span>
                 <span className={r.status === "completed" ? "font-semibold text-green-dark" : "font-semibold text-bad"}>
                   {t(STATUS_KEY[r.status])}
@@ -69,6 +96,8 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
           );
         })}
       </ul>
+        </section>
+      ))}
     </div>
   );
 }
