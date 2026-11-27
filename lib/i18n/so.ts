@@ -37,7 +37,7 @@ export const so: Partial<Record<Key, string>> = {
   pickup: "Meesha laga bilaabayo",
   use_gps: "Isticmaal meesha aan joogo",
   pickup_gps: "Meesha aan joogo (GPS)",
-  gps_error: "Goobta lama helin. Dooro aag laga bilaabayo.",
+  gps_error: "Goobta lama helin. Daar GPS-ka oo mar kale isku day.",
   destination: "Meesha aad u socoto",
   taxis_nearby: "Taksiyada diyaarka ah ee kuu dhow",
   no_taxi: "Taksi diyaar ah ma jiro hadda.",

@@ -37,7 +37,7 @@ export const ar: Partial<Record<Key, string>> = {
   pickup: "نقطة الانطلاق",
   use_gps: "استخدم موقعي",
   pickup_gps: "موقعي (GPS)",
-  gps_error: "تعذّر تحديد الموقع. اختر منطقة الانطلاق.",
+  gps_error: "تعذّر تحديد الموقع. فعّل الموقع ثم أعد المحاولة.",
   destination: "الوجهة",
   taxis_nearby: "سيارات الأجرة المتاحة بالقرب منك",
   no_taxi: "لا توجد سيارات أجرة متاحة حاليًا.",

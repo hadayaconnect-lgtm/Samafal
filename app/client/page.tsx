@@ -64,7 +64,6 @@ function Client({ me }: { me: Profile }) {
   const [gps, setGps] = useState<LatLng | null>(null);
   const [gpsError, setGpsError] = useState(false);
   // Lieux écrits par le client.
-  const [pickupText, setPickupText] = useState("");
   const [destText, setDestText] = useState("");
   const [placeError, setPlaceError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -191,12 +190,12 @@ function Client({ me }: { me: Profile }) {
 
   function reserve() {
     if (!sel || booking) return;
-    const from = pickupText.trim();
+    const from = t("pickup_gps");
     const to = destText.trim();
-    if (from.length < 2 || to.length < 2) {
+    if (gpsError || to.length < 2) {
       setPlaceError(true);
       // Montre et active tout de suite le premier champ à remplir.
-      const el = document.getElementById(from.length < 2 ? "pickup" : "dest") as HTMLInputElement | null;
+      const el = document.getElementById(gpsError ? "pickup" : "dest") as HTMLInputElement | null;
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
         el.focus({ preventScroll: true });
@@ -317,15 +316,10 @@ function Client({ me }: { me: Profile }) {
                 <div className="flex items-center gap-3">
                   <span className="h-3 w-3 shrink-0 rounded-full bg-[#2563eb] ring-4 ring-[#2563eb]/20" aria-hidden="true" />
                   <label htmlFor="pickup" className="w-24 shrink-0 text-sm font-semibold">{t("pickup")}</label>
-                  <input
-                    id="pickup"
-                    className={`field ${placeError && pickupText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`}
-                    value={pickupText}
-                    maxLength={80}
-                    placeholder={t("place_pickup_ph")}
-                    autoComplete="off"
-                    onChange={(e) => setPickupText(e.target.value)}
-                  />
+                  <div id="pickup" className="field flex items-center gap-2 bg-mist text-ink/80">
+                    <PinIcon className="h-4 w-4 shrink-0 text-green-dark" />
+                    <span className="truncate">{gpsError ? t("gps_error") : t("pickup_gps")}</span>
+                  </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="h-3 w-3 shrink-0 rotate-45 rounded-[2px] bg-bad" aria-hidden="true" />
@@ -341,11 +335,6 @@ function Client({ me }: { me: Profile }) {
                   />
                 </div>
                 {placeError && <p className="text-sm text-bad">{t("place_need")}</p>}
-                <button type="button" onClick={locate} className="btn btn-ghost btn-sm w-fit">
-                  <PinIcon className="h-4 w-4" />
-                  {t("use_gps")}
-                </button>
-                {gpsError && <p className="text-sm text-bad">{t("gps_error")}</p>}
               </section>
 
               <section>

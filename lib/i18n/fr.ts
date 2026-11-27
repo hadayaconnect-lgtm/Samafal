@@ -113,7 +113,7 @@ export const fr = {
   pickup: "Départ",
   use_gps: "Utiliser ma position",
   pickup_gps: "Ma position (GPS)",
-  gps_error: "Position introuvable. Choisissez une zone de départ.",
+  gps_error: "Position introuvable. Activez la localisation puis réessayez.",
   destination: "Destination",
   taxis_nearby: "Taxis disponibles près de vous",
   no_taxi: "Aucun taxi disponible pour le moment.",

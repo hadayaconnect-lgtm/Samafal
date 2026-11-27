@@ -95,8 +95,15 @@ export function LocationGate({ children }: { children: ReactNode }) {
     attempt(1);
   }, []);
 
+  // Tout premier écran : on demande d'abord l'autorisation des notifications, puis la position.
   useEffect(() => {
-    check();
+    let off = false;
+    void askNotificationPermission().finally(() => {
+      if (!off) check();
+    });
+    return () => {
+      off = true;
+    };
   }, [check]);
 
   // Si l'autorisation change pendant l'utilisation (réglages du téléphone), l'écran s'adapte aussitôt.
