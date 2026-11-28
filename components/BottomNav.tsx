@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { LANGS, type Lang } from "@/lib/i18n";
 import { signOut } from "@/lib/auth";
 import { useT } from "./LangProvider";
@@ -53,6 +53,7 @@ export const NavIcons = {
 /** Langue + déconnexion : contenu des onglets « Profil » et « Réglages ». */
 export function SettingsPanel({ who }: { who?: { name: string | null; phone: string | null; email: string | null; role: string } }) {
   const { lang, setLang, t } = useT();
+  const [ask, setAsk] = useState(false);
   return (
     <div className="grid gap-3">
       {who && (
@@ -76,9 +77,19 @@ export function SettingsPanel({ who }: { who?: { name: string | null; phone: str
           ))}
         </select>
       </div>
-      <button type="button" className="btn btn-ghost" onClick={() => void signOut()}>
-        {t("auth_logout")}
-      </button>
+      {ask ? (
+        <div className="card grid gap-2 p-4">
+          <p className="text-sm">{t("switch_confirm")}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className="btn btn-ghost" onClick={() => setAsk(false)}>{t("switch_no")}</button>
+            <button type="button" className="btn btn-ghost text-bad" onClick={() => void signOut()}>{t("switch_yes")}</button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="mx-auto mt-6 p-2 text-xs text-ink/50 underline" onClick={() => setAsk(true)}>
+          {t("switch_account")}
+        </button>
+      )}
     </div>
   );
 }

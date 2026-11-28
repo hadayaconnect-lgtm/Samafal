@@ -55,6 +55,9 @@ export default function ClientPage() {
   );
 }
 
+/** Passer à true après avoir lancé supabase/migration-sambil.sql : affiche le choix Taxi / Sambil. */
+const SAMBIL_ON = false;
+
 function Client({ me }: { me: Profile }) {
   const { t, lang } = useT();
   const app = useApp();
@@ -318,6 +321,7 @@ function Client({ me }: { me: Profile }) {
         ) : (
           <>
             <div className="grid gap-4 p-4">
+              {SAMBIL_ON && (
               <div className="grid grid-cols-2 gap-1 rounded-2xl bg-mist p-1" role="tablist">
                 {(["taxi", "sambil"] as const).map((m) => (
                   <button
@@ -332,6 +336,7 @@ function Client({ me }: { me: Profile }) {
                   </button>
                 ))}
               </div>
+              )}
               <section className="grid gap-2" aria-label={t("pickup")}>
                 {mode === "sambil" && (
                   <div className="flex items-center gap-3">
