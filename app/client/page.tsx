@@ -65,6 +65,10 @@ function Client({ me }: { me: Profile }) {
   const [gpsError, setGpsError] = useState(false);
   // Lieux écrits par le client.
   const [destText, setDestText] = useState("");
+  // Sambil : livraison d'un colis avec les mêmes chauffeurs.
+  const [mode, setMode] = useState<"taxi" | "sambil">("taxi");
+  const [parcel, setParcel] = useState("");
+  const [fromText, setFromText] = useState("");
   const [placeError, setPlaceError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [payment, setPayment] = useState<Payment>("cash");
@@ -190,12 +194,12 @@ function Client({ me }: { me: Profile }) {
 
   function reserve() {
     if (!sel || booking) return;
-    const from = t("pickup_gps");
+    const from = mode === "sambil" ? fromText.trim() : t("pickup_gps");
     const to = destText.trim();
-    if (gpsError || to.length < 2) {
+    if (mode === "sambil" ? parcel.trim().length < 2 || from.length < 2 || to.length < 2 : gpsError || to.length < 2) {
       setPlaceError(true);
       // Montre et active tout de suite le premier champ à remplir.
-      const el = document.getElementById(gpsError ? "pickup" : "dest") as HTMLInputElement | null;
+      const el = document.getElementById(mode === "sambil" ? (parcel.trim().length < 2 ? "parcel" : from.length < 2 ? "pickup" : "dest") : gpsError ? "pickup" : "dest") as HTMLInputElement | null;
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
         el.focus({ preventScroll: true });
@@ -225,6 +229,8 @@ function Client({ me }: { me: Profile }) {
         payment,
         payOperator,
         scheduledAt,
+        kind: mode,
+        parcel: parcel.trim(),
         price,
       }).then((id) => {
         if (scheduledAt) {
@@ -312,29 +318,70 @@ function Client({ me }: { me: Profile }) {
         ) : (
           <>
             <div className="grid gap-4 p-4">
+              <div className="grid grid-cols-2 gap-1 rounded-2xl bg-mist p-1" role="tablist">
+                {(["taxi", "sambil"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === m}
+                    onClick={() => { setMode(m); setPlaceError(false); }}
+                    className={`h-11 rounded-xl text-sm font-bold ${mode === m ? "bg-green text-white shadow-sm" : "text-ink/70"}`}
+                  >
+                    {m === "taxi" ? "🚕 " + t("mode_taxi") : "📦 " + t("mode_sambil")}
+                  </button>
+                ))}
+              </div>
               <section className="grid gap-2" aria-label={t("pickup")}>
+                {mode === "sambil" && (
+                  <div className="flex items-center gap-3">
+                    <span className="h-3 w-3 shrink-0 rounded-[3px] bg-taxi ring-4 ring-taxi/30" aria-hidden="true" />
+                    <label htmlFor="parcel" className="w-24 shrink-0 text-sm font-semibold">{t("sambil_item")}</label>
+                    <input
+                      id="parcel"
+                      className={`field ${placeError && parcel.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`}
+                      value={parcel}
+                      maxLength={80}
+                      placeholder={t("sambil_item_ph")}
+                      autoComplete="off"
+                      onChange={(e) => setParcel(e.target.value)}
+                    />
+                  </div>
+                )}
                 <div className="flex items-center gap-3">
                   <span className="h-3 w-3 shrink-0 rounded-full bg-[#2563eb] ring-4 ring-[#2563eb]/20" aria-hidden="true" />
-                  <label htmlFor="pickup" className="w-24 shrink-0 text-sm font-semibold">{t("pickup")}</label>
-                  <div id="pickup" className="field flex items-center gap-2 bg-mist text-ink/80">
-                    <PinIcon className="h-4 w-4 shrink-0 text-green-dark" />
-                    <span className="truncate">{gpsError ? t("gps_error") : t("pickup_gps")}</span>
-                  </div>
+                  <label htmlFor="pickup" className="w-24 shrink-0 text-sm font-semibold">{mode === "sambil" ? t("sambil_from") : t("pickup")}</label>
+                  {mode === "sambil" ? (
+                    <input
+                      id="pickup"
+                      className={`field ${placeError && fromText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`}
+                      value={fromText}
+                      maxLength={80}
+                      placeholder={t("sambil_from_ph")}
+                      autoComplete="off"
+                      onChange={(e) => setFromText(e.target.value)}
+                    />
+                  ) : (
+                    <div id="pickup" className="field flex items-center gap-2 bg-mist text-ink/80">
+                      <PinIcon className="h-4 w-4 shrink-0 text-green-dark" />
+                      <span className="truncate">{gpsError ? t("gps_error") : t("pickup_gps")}</span>
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="h-3 w-3 shrink-0 rotate-45 rounded-[2px] bg-bad" aria-hidden="true" />
-                  <label htmlFor="dest" className="w-24 shrink-0 text-sm font-semibold">{t("destination")}</label>
+                  <label htmlFor="dest" className="w-24 shrink-0 text-sm font-semibold">{mode === "sambil" ? t("sambil_to") : t("destination")}</label>
                   <input
                     id="dest"
                     className={`field ${placeError && destText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`}
                     value={destText}
                     maxLength={80}
-                    placeholder={t("place_dest_ph")}
+                    placeholder={mode === "sambil" ? t("sambil_to_ph") : t("place_dest_ph")}
                     autoComplete="off"
                     onChange={(e) => setDestText(e.target.value)}
                   />
                 </div>
-                {placeError && <p className="text-sm text-bad">{t("place_need")}</p>}
+                {placeError && <p className="text-sm text-bad">{t(mode === "sambil" ? "sambil_need" : "place_need")}</p>}
               </section>
 
               <section>
@@ -594,6 +641,9 @@ function RidePanel({ ride, driver, onDone }: { ride: Ride; driver: Driver; onDon
     <p className="flex flex-wrap items-center gap-x-2 rounded-2xl bg-mist p-3 text-sm">
       {ride.scheduledAt !== null && (
         <span className="w-full rounded-lg bg-taxi px-2 py-1 text-sm font-bold text-ink">{t("sched_for", { date: fmtDateTime(ride.scheduledAt, lang) })}</span>
+      )}
+      {ride.kind === "sambil" && (
+        <span className="w-full rounded-lg bg-green-soft px-2 py-1 text-sm font-bold text-green-dark">📦 {t("sambil_tag")} · {ride.parcel}</span>
       )}
       <strong>{ride.pickupText || t(`zone_${ride.pickupZone}`)}</strong>
       <ChevronIcon className="h-4 w-4 text-ink/50 rtl:-scale-x-100" />

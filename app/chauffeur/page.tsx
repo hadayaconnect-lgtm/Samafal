@@ -90,6 +90,9 @@ function RideLine({ ride }: { ride: Ride }) {
       {ride.scheduledAt !== null && (
         <span className="w-full rounded-lg bg-taxi px-2 py-1 text-sm font-bold text-ink">{t("sched_for", { date: fmtDateTime(ride.scheduledAt, lang) })}</span>
       )}
+      {ride.kind === "sambil" && (
+        <span className="w-full rounded-lg bg-green-soft px-2 py-1 text-sm font-bold text-green-dark">📦 {t("sambil_tag")} · {ride.parcel}</span>
+      )}
       <strong>{ride.pickupText || t(`zone_${ride.pickupZone}`)}</strong>
       <ChevronIcon className="h-4 w-4 text-ink/50 rtl:-scale-x-100" />
       <strong>{ride.destText || t(`zone_${ride.destZone}`)}</strong>

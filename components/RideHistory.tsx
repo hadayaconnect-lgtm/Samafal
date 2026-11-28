@@ -73,11 +73,11 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
   const calendar = (
     <section className="card grid gap-1 p-3" aria-label="calendrier">
       <div className="flex items-center justify-between">
-        <button type="button" className="btn btn-ghost btn-sm h-9 w-9 p-0" aria-label="‹" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
+        <button type="button" className="btn btn-ghost btn-sm h-11 w-11 p-0" aria-label="‹" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>
           <ChevronIcon className="h-4 w-4 -scale-x-100 rtl:scale-x-100" />
         </button>
         <span className="text-sm font-bold capitalize">{month.toLocaleDateString(locale, { month: "long", year: "numeric" })}</span>
-        <button type="button" className="btn btn-ghost btn-sm h-9 w-9 p-0" aria-label="›" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
+        <button type="button" className="btn btn-ghost btn-sm h-11 w-11 p-0" aria-label="›" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}>
           <ChevronIcon className="h-4 w-4 rtl:-scale-x-100" />
         </button>
       </div>
@@ -99,7 +99,7 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
                 setPicked(on ? null : key);
                 if (!on) setCalOpen(false);
               }}
-              className={`mx-auto flex h-9 w-9 flex-col items-center justify-center rounded-full tabular-nums ${
+              className={`mx-auto flex h-11 w-11 flex-col items-center justify-center rounded-full tabular-nums ${
                 on ? "bg-green font-bold text-white" : n > 0 ? "font-bold text-ink" : "text-ink/30"
               }`}
             >
@@ -126,12 +126,14 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
         <button
           type="button"
           aria-expanded={calOpen}
-          aria-label="calendrier"
           onClick={() => setCalOpen((v) => !v)}
-          className={`btn btn-sm shrink-0 gap-1 ${calOpen || picked ? "btn-primary" : "btn-ghost"}`}
+          className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-green px-4 text-sm font-bold text-white shadow-sm active:scale-95"
         >
-          <span aria-hidden="true">📅</span>
-          {picked && <span className="text-xs">{new Date(picked).toLocaleDateString(locale, { day: "numeric", month: "short" })}</span>}
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="4.5" width="18" height="16" rx="3" />
+            <path d="M3 9.5h18M8 2.5v4M16 2.5v4" />
+          </svg>
+          {picked ? new Date(picked).toLocaleDateString(locale, { day: "numeric", month: "short" }) : t("hist_calendar")}
         </button>
       </div>
       {calOpen && calendar}
@@ -148,6 +150,7 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
           const who = mode === "client" ? app.drivers.find((d) => d.id === r.driverId)?.name ?? "" : r.clientName;
           return (
             <li key={r.id} className="card grid gap-1 p-3 text-sm">
+              {r.kind === "sambil" && <p className="text-xs font-bold text-green-dark">📦 {t("sambil_tag")} · {r.parcel}</p>}
               <p className="flex flex-wrap items-center gap-x-2">
                 <strong>{r.pickupText || t(`zone_${r.pickupZone}`)}</strong>
                 <ChevronIcon className="h-3.5 w-3.5 text-ink/50 rtl:-scale-x-100" />

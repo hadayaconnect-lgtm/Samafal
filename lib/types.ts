@@ -46,6 +46,10 @@ export type Ride = {
   payOperator: string | null;
   /** Heure du rendez-vous si la course est planifiée à l'avance (null = course immédiate). */
   scheduledAt: number | null;
+  /** « sambil » = livraison d'un colis ; « taxi » = course de personne. */
+  kind: "taxi" | "sambil";
+  /** Ce qu'il faut livrer (Sambil). */
+  parcel: string;
   payStatus: PayStatus;
   status: RideStatus;
   createdAt: number;
