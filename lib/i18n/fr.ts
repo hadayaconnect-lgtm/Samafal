@@ -39,7 +39,6 @@ export const fr = {
   place_dest_ph: "Où allez-vous ? Ex. Aéroport",
   place_need: "Écrivez votre point de départ et votre destination.",
   pickup_ph: "Où êtes-vous ? Ex. Quartier 4",
-  pickup_use_gps: "Utiliser ma position",
   loc_checking: "Vérification de la localisation…",
   loc_denied_title: "La localisation est obligatoire",
   loc_off_title: "Activez la localisation de votre téléphone",

@@ -214,7 +214,6 @@ export const so: Partial<Record<Key, string>> = {
   place_dest_ph: "Xagee u socotaa? Tusaale: Garoonka",
   place_need: "Qor meesha aad ka bilaabayso iyo meesha aad u socoto.",
   pickup_ph: "Xagee joogtaa? Tusaale: Xaafadda 4",
-  pickup_use_gps: "Isticmaal goobtayda",
   loc_checking: "Waa la hubinayaa goobta…",
   loc_denied_title: "Goobta waa khasab",
   loc_off_title: "Daar goobta (GPS) telefoonkaaga",

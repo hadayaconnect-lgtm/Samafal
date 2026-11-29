@@ -223,7 +223,6 @@ export const ar: Partial<Record<Key, string>> = {
   place_dest_ph: "إلى أين تذهب؟ مثال: المطار",
   place_need: "اكتب نقطة الانطلاق والوجهة.",
   pickup_ph: "أين أنت؟ مثال: الحي 4",
-  pickup_use_gps: "استخدم موقعي",
   loc_checking: "جارٍ التحقق من الموقع…",
   loc_denied_title: "تحديد الموقع إلزامي",
   loc_off_title: "فعّل تحديد الموقع (GPS) في هاتفك",

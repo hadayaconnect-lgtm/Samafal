@@ -377,15 +377,6 @@ function Client({ me }: { me: Profile }) {
                         autoComplete="off"
                         onChange={(e) => setFromText(e.target.value)}
                       />
-                      <button
-                        type="button"
-                        aria-label={t("pickup_use_gps")}
-                        title={t("pickup_use_gps")}
-                        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-mist text-green-dark"
-                        onClick={() => setFromText(t("pickup_gps"))}
-                      >
-                        <PinIcon className="h-5 w-5" />
-                      </button>
                     </div>
                   )}
                 </div>
