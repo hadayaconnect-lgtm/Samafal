@@ -197,12 +197,12 @@ function Client({ me }: { me: Profile }) {
 
   function reserve() {
     if (!sel || booking) return;
-    const from = mode === "sambil" ? fromText.trim() : t("pickup_gps");
+    const from = fromText.trim();
     const to = destText.trim();
-    if (mode === "sambil" ? parcel.trim().length < 2 || from.length < 2 || to.length < 2 : gpsError || to.length < 2) {
+    if (mode === "sambil" ? parcel.trim().length < 2 || from.length < 2 || to.length < 2 : gpsError || from.length < 2 || to.length < 2) {
       setPlaceError(true);
       // Montre et active tout de suite le premier champ à remplir.
-      const el = document.getElementById(mode === "sambil" ? (parcel.trim().length < 2 ? "parcel" : from.length < 2 ? "pickup" : "dest") : gpsError ? "pickup" : "dest") as HTMLInputElement | null;
+      const el = document.getElementById(mode === "sambil" ? (parcel.trim().length < 2 ? "parcel" : from.length < 2 ? "pickup" : "dest") : gpsError || from.length < 2 ? "pickup" : "dest") as HTMLInputElement | null;
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
         el.focus({ preventScroll: true });
@@ -367,9 +367,25 @@ function Client({ me }: { me: Profile }) {
                       onChange={(e) => setFromText(e.target.value)}
                     />
                   ) : (
-                    <div id="pickup" className="field flex items-center gap-2 bg-mist text-ink/80">
-                      <PinIcon className="h-4 w-4 shrink-0 text-green-dark" />
-                      <span className="truncate">{gpsError ? t("gps_error") : t("pickup_gps")}</span>
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <input
+                        id="pickup"
+                        className={`field min-w-0 flex-1 ${placeError && fromText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`}
+                        value={fromText}
+                        maxLength={80}
+                        placeholder={t("pickup_ph")}
+                        autoComplete="off"
+                        onChange={(e) => setFromText(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        aria-label={t("pickup_use_gps")}
+                        title={t("pickup_use_gps")}
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-mist text-green-dark"
+                        onClick={() => setFromText(t("pickup_gps"))}
+                      >
+                        <PinIcon className="h-5 w-5" />
+                      </button>
                     </div>
                   )}
                 </div>
@@ -386,6 +402,7 @@ function Client({ me }: { me: Profile }) {
                     onChange={(e) => setDestText(e.target.value)}
                   />
                 </div>
+                {mode !== "sambil" && gpsError && <p className="text-sm text-bad">{t("gps_error")}</p>}
                 {placeError && <p className="text-sm text-bad">{t(mode === "sambil" ? "sambil_need" : "place_need")}</p>}
               </section>
 
