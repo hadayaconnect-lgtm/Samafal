@@ -23,7 +23,7 @@ export default function Privacy() {
           <li>Votre nom, votre numéro de téléphone et, pour les clients, votre adresse e-mail.</li>
           <li>Votre position, lorsque vous utilisez « Ma position » (client) ou lorsque vous êtes disponible (chauffeur).</li>
           <li>Vos courses : départ, destination, prix proposé, statut et mode de paiement.</li>
-          <li>Pour les chauffeurs : plaque, véhicule, numéro de portefeuille mobile, notes d’inspection.</li>
+          <li>Pour les chauffeurs : plaque, véhicule, photo du taxi (visible par les clients), numéro de portefeuille mobile, notes d’inspection.</li>
           <li>Les commentaires que les clients laissent après une course (affichés avec le seul prénom).</li>
         </ul>
       </section>
@@ -64,7 +64,8 @@ export default function Privacy() {
       <section id="suppression" className="grid gap-2">
         <h2 className="text-lg font-bold">Supprimer mon compte et mes données</h2>
         <p>
-          Pour supprimer votre compte TaxiBell et les données associées, envoyez un e-mail à {CONTACT_EMAIL} avec pour objet
+          Dans l’application : Profil, puis « Supprimer mon compte ». Le compte est fermé immédiatement et vos données personnelles sont effacées.
+          Vous pouvez aussi, sans ouvrir l’application, envoyer un e-mail à {CONTACT_EMAIL} avec pour objet
           « Suppression de compte TaxiBell », depuis l’adresse e-mail de votre compte ou en indiquant le numéro de téléphone
           utilisé pour vous connecter. Nous traitons la demande sous 30 jours.
         </p>

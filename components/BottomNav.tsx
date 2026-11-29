@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { LANGS, type Lang } from "@/lib/i18n";
 import { signOut } from "@/lib/auth";
+import { deleteMyAccount } from "@/lib/store";
+import { HELP_PHONE, HELP_PHONE_LABEL } from "@/lib/config";
 import { useT } from "./LangProvider";
 
 export type NavTab<T extends string> = { id: T; label: string; icon: ReactNode };
@@ -51,9 +53,12 @@ export const NavIcons = {
 };
 
 /** Langue + déconnexion : contenu des onglets « Profil » et « Réglages ». */
-export function SettingsPanel({ who }: { who?: { name: string | null; phone: string | null; email: string | null; role: string } }) {
+export function SettingsPanel({ who, hideDelete }: { who?: { name: string | null; phone: string | null; email: string | null; role: string }; hideDelete?: boolean }) {
   const { lang, setLang, t } = useT();
   const [ask, setAsk] = useState(false);
+  const [askDel, setAskDel] = useState(false);
+  const [delBusy, setDelBusy] = useState(false);
+  const [delErr, setDelErr] = useState(false);
   return (
     <div className="grid gap-3">
       {who && (
@@ -77,6 +82,66 @@ export function SettingsPanel({ who }: { who?: { name: string | null; phone: str
           ))}
         </select>
       </div>
+      <div className="card px-4 py-2">
+        <p className="pt-2 text-xs font-bold uppercase tracking-wide text-ink/60">{t("help_title")}</p>
+          <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={`https://wa.me/${HELP_PHONE.replace("+", "")}`} target="_blank" rel="noopener noreferrer">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft" aria-hidden="true">💬</span>
+            <span className="flex-1 font-semibold">{t("help_whatsapp")}</span>
+            <span className="text-ink/40" aria-hidden="true">›</span>
+          </a>
+          <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={`tel:${HELP_PHONE}`}>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft" aria-hidden="true">📞</span>
+            <span className="flex-1 font-semibold">{`${t("help_call")} · ${HELP_PHONE_LABEL}`}</span>
+            <span className="text-ink/40" aria-hidden="true">›</span>
+          </a>
+      </div>
+      <div className="card px-4 py-2">
+        <p className="pt-2 text-xs font-bold uppercase tracking-wide text-ink/60">{t("about_title")}</p>
+          <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={"/conditions"} target="_blank" rel="noopener noreferrer">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft" aria-hidden="true">📄</span>
+            <span className="flex-1 font-semibold">{t("about_terms")}</span>
+            <span className="text-ink/40" aria-hidden="true">›</span>
+          </a>
+          <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={"/confidentialite"} target="_blank" rel="noopener noreferrer">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft" aria-hidden="true">🔒</span>
+            <span className="flex-1 font-semibold">{t("about_privacy")}</span>
+            <span className="text-ink/40" aria-hidden="true">›</span>
+          </a>
+        <p className="border-t border-line py-3 text-sm text-ink/60">TaxiBell · {t("about_version")} 2.4</p>
+      </div>
+      {!hideDelete &&
+        (askDel ? (
+          <div className="card grid gap-2 border-2 border-bad p-4">
+            <p className="font-bold text-bad">{t("del_title")}</p>
+            <p className="text-sm">{t("del_text")}</p>
+            {delErr && <p className="text-sm text-bad">{t("register_error")}</p>}
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" className="btn btn-ghost" onClick={() => setAskDel(false)} disabled={delBusy}>{t("switch_no")}</button>
+              <button
+                type="button"
+                className="btn bg-bad text-white"
+                disabled={delBusy}
+                onClick={async () => {
+                  setDelBusy(true);
+                  setDelErr(false);
+                  try {
+                    await deleteMyAccount();
+                    await signOut();
+                  } catch {
+                    setDelErr(true);
+                    setDelBusy(false);
+                  }
+                }}
+              >
+                {t("del_yes")}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="btn btn-ghost text-bad" onClick={() => setAskDel(true)}>
+            🗑 {t("del_account")}
+          </button>
+        ))}
       {ask ? (
         <div className="card grid gap-2 p-4">
           <p className="text-sm">{t("switch_confirm")}</p>

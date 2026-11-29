@@ -21,6 +21,8 @@ export type Driver = {
   joinedAt: number;
   walletOperator: string;
   walletNumber: string;
+  /** Photo du taxi (null si pas encore ajoutée). */
+  photoUrl: string | null;
   /** Dernière inspection du syndicat (null si jamais inspecté). */
   inspection: { car: number; clean: number; ac: number; at: number } | null;
 };

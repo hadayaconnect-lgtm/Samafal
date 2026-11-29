@@ -253,3 +253,17 @@ a:focus-visible {
   .tb-logo-in, .tb-ring, .tb-fade-in { animation: none; opacity: 1; }
   .tb-ring { opacity: 0; }
 }
+
+/* Repère de taxi avec sa photo sur la carte */
+.tx-pin--photo {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  overflow: hidden;
+}
+.tx-pin--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

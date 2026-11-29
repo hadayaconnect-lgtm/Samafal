@@ -1,5 +1,9 @@
-/** Pastille avec les initiales d'une personne. */
-export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+/** Pastille avec les initiales d'une personne, ou la photo (du taxi) si elle existe. */
+export function Avatar({ name, size = 40, src }: { name: string; size?: number; src?: string | null }) {
+  if (src) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt="" width={size} height={size} style={{ width: size, height: size }} className="shrink-0 rounded-full border-2 border-green bg-green-soft object-cover" />;
+  }
   const initials = name
     .split(/\s+/)
     .filter(Boolean)

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { DriverForm } from "@/components/DriverForm";
+import { PhotoPicker } from "@/components/PhotoPicker";
 import { ChevronIcon, PhoneIcon } from "@/components/Icons";
 import { ClientStars } from "@/components/Rating";
 import { HowButton } from "@/components/HowItWorks";
@@ -13,7 +14,7 @@ import { BottomNav, NavIcons, NAV_H, SettingsPanel } from "@/components/BottomNa
 import { AuthGate } from "@/components/AuthGate";
 import { LocationGate } from "@/components/LocationGate";
 import { signOut } from "@/lib/auth";
-import { confirmPaid, patchDriver, registerDriver, setRideStatus } from "@/lib/store";
+import { confirmPaid, patchDriver, registerDriver, setRideStatus, setTaxiPhoto, uploadTaxiPhoto } from "@/lib/store";
 import { useAct, useApp } from "@/lib/useApp";
 import { useRideAlerts } from "@/lib/useRideAlerts";
 import { fmtDateTime, fmtNum, PLAN_WINDOW_MS } from "@/lib/pricing";
@@ -52,7 +53,7 @@ function Inner({ meId, name, phone }: { meId: string; name: string; phone: strin
         {!app.ready ? (
           <p>{t("loading")}</p>
         ) : driver ? (
-          <Dashboard driver={driver} />
+          driver.photoUrl ? <Dashboard driver={driver} /> : <PhotoStep driver={driver} />
         ) : regTab === "profile" ? (
           <>
             <h2 className="text-lg font-bold">{t("nav_profile")}</h2>
@@ -80,6 +81,44 @@ function Inner({ meId, name, phone }: { meId: string; name: string; phone: strin
         />
       )}
     </div>
+  );
+}
+
+/** Ajout ou changement de la photo du taxi (obligatoire pour continuer si elle manque). */
+function PhotoStep({ driver, onDone }: { driver: Driver; onDone?: () => void }) {
+  const { t } = useT();
+  const [blob, setBlob] = useState<Blob | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  return (
+    <section className="card grid gap-3 p-4">
+      <PhotoPicker blob={blob} onChange={setBlob} />
+      {error && <p className="text-sm text-bad">{t("register_error")}</p>}
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={!blob || busy}
+        onClick={async () => {
+          if (!blob) return;
+          setBusy(true);
+          setError(false);
+          try {
+            await setTaxiPhoto(driver.id, await uploadTaxiPhoto(blob));
+            onDone?.();
+          } catch {
+            setError(true);
+          }
+          setBusy(false);
+        }}
+      >
+        {t("taxi_photo_save")}
+      </button>
+      {onDone ? (
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onDone}>{t("switch_no")}</button>
+      ) : (
+        <button type="button" className="btn btn-ghost btn-sm w-fit justify-self-center" onClick={() => void signOut()}>{t("switch_account")}</button>
+      )}
+    </section>
   );
 }
 
@@ -169,6 +208,7 @@ function Dashboard({ driver }: { driver: Driver }) {
 
   const toggleDisabled = !canWork || Boolean(active);
 
+  const [changePhoto, setChangePhoto] = useState(false);
   const nav = (
     <BottomNav
       active={tab}
@@ -194,7 +234,7 @@ function Dashboard({ driver }: { driver: Driver }) {
     return (
       <>
         <section className="card flex items-center gap-3 p-4">
-          <Avatar name={driver.name} size={52} />
+          <Avatar name={driver.name} size={64} src={driver.photoUrl} />
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-lg font-bold">{driver.name}</h2>
             <p className="chip chip-ok w-fit">{t("role_driver")}</p>
@@ -202,6 +242,13 @@ function Dashboard({ driver }: { driver: Driver }) {
             <ClientStars rating={driver.clientRating} count={driver.clientRatings} />
           </div>
         </section>
+        {changePhoto ? (
+          <PhotoStep driver={driver} onDone={() => setChangePhoto(false)} />
+        ) : (
+          <button type="button" className="btn btn-ghost" onClick={() => setChangePhoto(true)}>
+            📷 {t("taxi_photo_change")}
+          </button>
+        )}
         <SettingsPanel />
         {nav}
       </>
@@ -211,7 +258,7 @@ function Dashboard({ driver }: { driver: Driver }) {
     <>
       <section className="card grid gap-4 p-4">
         <div className="flex items-center gap-3">
-          <Avatar name={driver.name} size={52} />
+          <Avatar name={driver.name} size={52} src={driver.photoUrl} />
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-lg font-bold">{driver.name}</h2>
             <p className="truncate text-sm text-ink/70" dir="ltr">{driver.vehicle} · {driver.plate}</p>

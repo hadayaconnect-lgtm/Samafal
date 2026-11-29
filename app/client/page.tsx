@@ -248,8 +248,8 @@ function Client({ me }: { me: Profile }) {
 
   const mapDrivers =
     showRide && rideDriver
-      ? [{ id: rideDriver.id, lat: rideDriver.lat, lng: rideDriver.lng, label: rideDriver.name, selected: true }]
-      : nearby.map((n) => ({ id: n.d.id, lat: n.d.lat, lng: n.d.lng, label: n.d.name, selected: n.d.id === sel?.d.id }));
+      ? [{ id: rideDriver.id, lat: rideDriver.lat, lng: rideDriver.lng, label: rideDriver.name, selected: true, photo: rideDriver.photoUrl }]
+      : nearby.map((n) => ({ id: n.d.id, lat: n.d.lat, lng: n.d.lng, label: n.d.name, selected: n.d.id === sel?.d.id, photo: n.d.photoUrl }));
 
   const startPt: LatLng = showRide && ride ? ride.pickup : pos;
   const focusDriver = showRide && rideDriver ? rideDriver : sel?.d;
@@ -407,7 +407,7 @@ function Client({ me }: { me: Profile }) {
                               on ? "border-green bg-green-soft ring-2 ring-green" : "border-line bg-white"
                             }`}
                           >
-                            <Avatar name={d.name} />
+                            <Avatar name={d.name} src={d.photoUrl} />
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-semibold">{d.name}</span>
                               <span className="block truncate text-sm text-ink/70" dir="ltr">
@@ -630,7 +630,7 @@ function RidePanel({ ride, driver, onDone }: { ride: Ride; driver: Driver; onDon
 
   const header = (
     <div className="flex items-center gap-3">
-      <Avatar name={driver.name} size={48} />
+      <Avatar name={driver.name} size={48} src={driver.photoUrl} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-lg font-bold">{driver.name}</p>
         <p className="truncate text-sm text-ink/70" dir="ltr">{driver.vehicle} · {driver.plate}</p>

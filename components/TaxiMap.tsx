@@ -5,7 +5,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { LatLng } from "@/lib/geo";
 
-export type MapDriver = { id: string; lat: number; lng: number; label: string; selected?: boolean };
+export type MapDriver = { id: string; lat: number; lng: number; label: string; selected?: boolean; photo?: string | null };
 
 type Props = {
   /** Points à garder visibles (départ, destination, taxi choisi). */
@@ -97,9 +97,11 @@ export default function TaxiMap({ focus, user, dest, userLabel, destLabel, drive
       const marker = L.marker([d.lat, d.lng], {
         icon: L.divIcon({
           className: "",
-          html: `<div class="tx-pin ${d.selected ? "tx-pin--on" : ""}">${CAR_SVG}</div>`,
-          iconSize: [34, 34],
-          iconAnchor: [17, 17],
+          html: d.photo
+            ? `<div class="tx-pin tx-pin--photo ${d.selected ? "tx-pin--on" : ""}"><img src="${esc(d.photo)}" alt="" /></div>`
+            : `<div class="tx-pin ${d.selected ? "tx-pin--on" : ""}">${CAR_SVG}</div>`,
+          iconSize: d.photo ? [44, 44] : [34, 34],
+          iconAnchor: d.photo ? [22, 22] : [17, 17],
         }),
         keyboard: false,
         zIndexOffset: d.selected ? 1000 : 0,

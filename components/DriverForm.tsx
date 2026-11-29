@@ -2,7 +2,8 @@
 
 import { useId, useState, type ChangeEvent } from "react";
 import type { Key } from "@/lib/i18n";
-import type { NewDriver } from "@/lib/store";
+import { uploadTaxiPhoto, type NewDriver } from "@/lib/store";
+import { PhotoPicker } from "./PhotoPicker";
 import { WALLET_OPERATORS } from "@/lib/pricing";
 import { useT } from "./LangProvider";
 
@@ -35,11 +36,12 @@ export function DriverForm({
   }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [photo, setPhoto] = useState<Blob | null>(null);
 
   const set = (k: keyof NewDriver) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setF((p) => ({ ...p, [k]: e.target.value }));
 
-  const ok = f.name.trim().length > 1 && f.phone.trim().length > 5 && f.plate.trim().length > 0;
+  const ok = f.name.trim().length > 1 && f.phone.trim().length > 5 && f.plate.trim().length > 0 && photo !== null;
 
   return (
     <form
@@ -50,6 +52,7 @@ export function DriverForm({
         setBusy(true);
         setError(false);
         try {
+          const photoUrl = await uploadTaxiPhoto(photo!);
           await onSubmit({
           name: f.name.trim(),
           phone: f.phone.trim(),
@@ -57,14 +60,17 @@ export function DriverForm({
           vehicle: f.vehicle.trim(),
           walletOperator: f.walletOperator,
           walletNumber: f.walletNumber.trim(),
+          photoUrl,
           });
           setF(EMPTY);
+          setPhoto(null);
         } catch {
           setError(true);
         }
         setBusy(false);
       }}
     >
+      <PhotoPicker blob={photo} onChange={setPhoto} />
       <div>
         <label className="label" htmlFor={`${uid}-name`}>{t("full_name")}</label>
         <input id={`${uid}-name`} className="field" value={f.name} onChange={set("name")} autoComplete="name" />

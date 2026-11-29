@@ -121,7 +121,7 @@ function Dashboard() {
   if (tab === "settings")
     return (
       <>
-        <SettingsPanel />
+        <SettingsPanel hideDelete />
         {nav}
       </>
     );
@@ -235,7 +235,7 @@ function Dashboard() {
         <div className="grid gap-2">
           {shown.map((d) => (
             <div key={d.id} className="card flex flex-wrap items-center gap-3 p-3">
-              <Avatar name={d.name} size={44} />
+              <Avatar name={d.name} size={44} src={d.photoUrl} />
               <div className="min-w-0 flex-1 basis-40">
                 <p className="truncate font-semibold">{d.name}</p>
                 <p className="truncate text-sm text-ink/70" dir="ltr">

@@ -52,6 +52,7 @@ function rebuild() {
       joinedAt: new Date(r.created_at as string).getTime(),
       walletOperator: w?.operator ?? "",
       walletNumber: w?.number ?? "",
+      photoUrl: (r.photo_url as string | null) ?? null,
       inspection:
         r.inspected_at != null
           ? {
@@ -208,7 +209,34 @@ export type NewDriver = {
   vehicle: string;
   walletOperator: string;
   walletNumber: string;
+  /** Adresse de la photo du taxi, déjà envoyée. */
+  photoUrl?: string;
 };
+
+/** Envoie la photo du taxi (déjà réduite) et renvoie son adresse publique. */
+export async function uploadTaxiPhoto(blob: Blob): Promise<string> {
+  const { data } = await supabase.auth.getUser();
+  const id = data.user?.id;
+  if (!id) throw new Error("Non connecté");
+  const path = `${id}/taxi-${Date.now()}.jpg`;
+  const { error } = await supabase.storage.from("taxi-photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
+  fail(error);
+  return supabase.storage.from("taxi-photos").getPublicUrl(path).data.publicUrl;
+}
+
+/** Le chauffeur change la photo de son taxi. */
+export async function setTaxiPhoto(id: string, url: string) {
+  const { error } = await supabase.from("drivers").update({ photo_url: url }).eq("id", id);
+  fail(error);
+  await loadDrivers();
+  rebuild();
+}
+
+/** Supprime le compte de la personne connectée (client ou chauffeur). */
+export async function deleteMyAccount() {
+  const { error } = await supabase.rpc("delete_my_account");
+  fail(error);
+}
 
 /** Le chauffeur crée sa propre fiche (en attente de validation par le syndicat). */
 export async function registerDriver(input: NewDriver): Promise<void> {
@@ -221,6 +249,7 @@ export async function registerDriver(input: NewDriver): Promise<void> {
     phone: input.phone,
     plate: input.plate,
     vehicle: input.vehicle,
+    ...(input.photoUrl ? { photo_url: input.photoUrl } : {}),
   });
   fail(error);
   const { error: e2 } = await supabase.from("driver_wallets").insert({
