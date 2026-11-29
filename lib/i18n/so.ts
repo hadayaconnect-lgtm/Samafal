@@ -220,7 +220,7 @@ export const so: Partial<Record<Key, string>> = {
   loc_step_settings: "Fur dejinta telefoonka, kadibna Apps, TaxiBell, Ogolaanshaha (Permissions).",
   loc_step_allow: "Dooro Goobta (Location), kadibna « Ogow » (haddii ay suurtagal tahay, goob sax ah).",
   loc_step_gps: "Daar goobta (GPS) dejinta degdegga ah ee telefoonkaaga.",
-  loc_step_back: "Ku noqo TaxiBell oo taabo « Isku day mar kale ».",
+  loc_step_back: "Gabi TaxiBell gabi ahaanba (ka saar apps-kii dhawaa), kadibna dib u fur.",
   loc_retry: "Isku day mar kale",
   auth_admin_code_sub: "Geli koodkaaga sirta ah. Qalabkani wuu xusuusan doonaa.",
   auth_admin_code_label: "Koodka sirta ah",
