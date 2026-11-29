@@ -33,8 +33,13 @@ export function PhotoPicker({ blob, onChange }: { blob: Blob | null; onChange: (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={preview} alt="" className="h-40 w-full max-w-xs rounded-2xl border-2 border-green object-cover" />
       ) : (
-        <div className="grid h-40 w-full max-w-xs place-items-center rounded-2xl border-2 border-dashed border-line bg-mist text-4xl" aria-hidden="true">
-          🚕
+        <div className="grid h-40 w-full max-w-xs place-items-center rounded-2xl border-2 border-[#bfe6cf] bg-green-soft" aria-hidden="true">
+          <span className="grid h-[74px] w-[74px] place-items-center rounded-full bg-white text-green shadow-sm">
+            <svg viewBox="0 0 24 24" className="h-10 w-10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+          </span>
         </div>
       )}
       <p className="font-bold">{t("taxi_photo_title")}</p>
