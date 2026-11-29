@@ -73,13 +73,11 @@ export function LocationGate({ children }: { children: ReactNode }) {
       }, to + 2500);
       navigator.geolocation.getCurrentPosition(
         () => {
-          if (settled) return;
-          settled = true;
           clearTimeout(watchdog);
-          if (id === run.current) {
-            entered.current = true;
-            setState("ok");
-          }
+          if (settled && id !== run.current) return;
+          settled = true;
+          entered.current = true;
+          setState("ok");
         },
         (err) => {
           if (settled) return;
@@ -182,7 +180,16 @@ export function LocationGate({ children }: { children: ReactNode }) {
   // Quand l'utilisateur revient des réglages, on revérifie.
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === "visible") check();
+      if (document.visibilityState !== "visible") return;
+      if (stateRef.current === "unavailable" || stateRef.current === "denied") {
+        try {
+          window.location.reload();
+          return;
+        } catch {
+          /* on revérifie simplement */
+        }
+      }
+      check();
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
@@ -244,7 +251,18 @@ export function LocationGate({ children }: { children: ReactNode }) {
             {denied && <li>{t("loc_step_allow")}</li>}
             <li>{t("loc_step_back")}</li>
           </ol>
-          <button type="button" className="btn btn-primary" onClick={check}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              // Recharger la page = même effet que rouvrir l'app (le moteur web garde sinon une demande bloquée).
+              try {
+                window.location.reload();
+              } catch {
+                check();
+              }
+            }}
+          >
             {t("loc_retry")}
           </button>
           {dbg && <p className="text-center text-[11px] text-ink/40" dir="ltr">{dbg}</p>}
