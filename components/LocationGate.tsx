@@ -60,11 +60,10 @@ export function LocationGate({ children }: { children: ReactNode }) {
       const watchdog = setTimeout(() => {
         if (settled || id !== run.current) return;
         settled = true;
-        if (n < MAX) attempt(n + 1);
-        else {
-          setDbg(`délai dépassé · essai ${n}/${MAX}`);
-          setState(entered.current ? "ok" : "unavailable");
-        }
+        // Aucune réponse du téléphone (typiquement : GPS éteint) : on affiche tout de suite l'aide.
+        // Le sondage de l'écran d'aide ouvre l'app tout seul dès que la position devient disponible.
+        setDbg(`aucune réponse · essai ${n}/${MAX}`);
+        setState(entered.current ? "ok" : "unavailable");
       }, to + 2500);
       navigator.geolocation.getCurrentPosition(
         () => {
