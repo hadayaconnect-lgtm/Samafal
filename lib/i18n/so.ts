@@ -222,6 +222,7 @@ export const so: Partial<Record<Key, string>> = {
   loc_step_gps: "Daar goobta (GPS) dejinta degdegga ah ee telefoonkaaga.",
   loc_step_back: "Sug dhowr ilbiriqsi: abka ayaa naftiisa u furmi doona. Haddii kale, gabi TaxiBell gabi ahaanba (apps-kii dhawaa) kadibna dib u fur.",
   loc_retry: "Isku day mar kale",
+  loc_open_settings: "Fur dejinta",
   auth_admin_code_sub: "Geli koodkaaga sirta ah. Qalabkani wuu xusuusan doonaa.",
   auth_admin_code_label: "Koodka sirta ah",
   auth_admin_enter: "Gal",

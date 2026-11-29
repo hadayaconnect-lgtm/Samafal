@@ -231,6 +231,7 @@ export const ar: Partial<Record<Key, string>> = {
   loc_step_gps: "فعّل الموقع (GPS) من الإعدادات السريعة في هاتفك.",
   loc_step_back: "انتظر بضع ثوانٍ: سيُفتح التطبيق تلقائيًا. وإلا فأغلق TaxiBell تمامًا (التطبيقات الأخيرة) ثم افتحه من جديد.",
   loc_retry: "إعادة المحاولة",
+  loc_open_settings: "فتح الإعدادات",
   auth_admin_code_sub: "أدخل رمزك السري. سيتذكره هذا الجهاز.",
   auth_admin_code_label: "الرمز السري",
   auth_admin_enter: "دخول",

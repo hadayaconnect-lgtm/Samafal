@@ -5,6 +5,7 @@ import { LangSwitcher } from "./TopBar";
 import { LogoMark } from "./Logo";
 import { useT } from "./LangProvider";
 import { askNotificationPermission } from "@/lib/push";
+import { hasNativeGeo, nativeGeoCheck, openLocationSettings } from "@/lib/geo-native";
 
 type State = "checking" | "ok" | "denied" | "unavailable";
 
@@ -30,6 +31,20 @@ export function LocationGate({ children }: { children: ReactNode }) {
   const entered = useRef(false);
 
   const check = useCallback(() => {
+    // Application Android récente : la position est demandée directement à Android (aucun blocage possible).
+    if (hasNativeGeo()) {
+      const nid = ++run.current;
+      setStep("position (native)");
+      setState((s) => (s === "ok" || s === "unavailable" || s === "denied" ? s : "checking"));
+      void nativeGeoCheck().then((r) => {
+        if (nid !== run.current) return;
+        if (r === "ok") {
+          entered.current = true;
+          setState("ok");
+        } else setState(r === "denied" ? "denied" : "unavailable");
+      });
+      return;
+    }
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       setState("unavailable");
       return;
@@ -181,7 +196,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
-      if (stateRef.current === "unavailable" || stateRef.current === "denied") {
+      if (!hasNativeGeo() && (stateRef.current === "unavailable" || stateRef.current === "denied")) {
         try {
           window.location.reload();
           return;
@@ -203,7 +218,23 @@ export function LocationGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (state !== "denied" && state !== "unavailable") return;
+    let busy = false;
     const timer = setInterval(() => {
+      if (hasNativeGeo()) {
+        if (busy) return;
+        busy = true;
+        void nativeGeoCheck()
+          .then((r) => {
+            if (r === "ok") {
+              entered.current = true;
+              setState("ok");
+            }
+          })
+          .finally(() => {
+            busy = false;
+          });
+        return;
+      }
       if (!("geolocation" in navigator)) return;
       navigator.geolocation.getCurrentPosition(
         () => {
@@ -255,6 +286,10 @@ export function LocationGate({ children }: { children: ReactNode }) {
             className="btn btn-primary"
             onClick={() => {
               // Recharger la page = même effet que rouvrir l'app (le moteur web garde sinon une demande bloquée).
+              if (hasNativeGeo()) {
+                check();
+                return;
+              }
               try {
                 window.location.reload();
               } catch {
@@ -264,6 +299,11 @@ export function LocationGate({ children }: { children: ReactNode }) {
           >
             {t("loc_retry")}
           </button>
+          {hasNativeGeo() && (
+            <button type="button" className="btn btn-ghost" onClick={() => void openLocationSettings(denied)}>
+              {t("loc_open_settings")}
+            </button>
+          )}
         </div>
       </div>
     </main>
