@@ -13,6 +13,8 @@ const config: CapacitorConfig = {
     url: "https://taxibell.vercel.app",
     cleartext: false,
     androidScheme: "https",
+    // Écran affiché par la coque quand le site ne peut pas se charger (pas d'Internet).
+    errorPath: "offline.html",
   },
   // Le site reconnaît la version de la coque (TaxiBell/5) pour activer le son personnalisé.
   android: { backgroundColor: "#0b2e22", appendUserAgent: "TaxiBell/5" },
