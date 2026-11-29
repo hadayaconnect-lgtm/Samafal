@@ -19,6 +19,10 @@ export function LocationGate({ children }: { children: ReactNode }) {
   const [dbg, setDbg] = useState("");
   // Étape en cours pendant l'écran du logo (petit texte de diagnostic).
   const [step, setStep] = useState("démarrage");
+  const [sec, setSec] = useState(0);
+  const [calls, setCalls] = useState(0);
+  const stateRef = useRef<State>("checking");
+  stateRef.current = state;
 
   // Numéro de la vérification en cours : une vérification plus récente annule les anciennes.
   const run = useRef(0);
@@ -32,7 +36,9 @@ export function LocationGate({ children }: { children: ReactNode }) {
     }
     const id = ++run.current;
     setStep("position");
-    setState((s) => (s === "ok" ? s : "checking"));
+    setCalls((c) => c + 1);
+    // Une fois l'aide affichée, les nouvelles vérifications se font en silence (pas de retour au logo).
+    setState((s) => (s === "ok" || s === "unavailable" || s === "denied" ? s : "checking"));
     // Déjà autorisée : on entre tout de suite, sans attendre le premier point GPS.
     try {
       void navigator.permissions
@@ -137,6 +143,21 @@ export function LocationGate({ children }: { children: ReactNode }) {
     };
   }, [check]);
 
+  // Garde-fou global : l'écran du logo ne dure jamais plus de 14 secondes, quoi qu'il arrive.
+  useEffect(() => {
+    const tick = setInterval(() => setSec((x) => x + 1), 1000);
+    const cap = setTimeout(() => {
+      if (stateRef.current === "checking") {
+        setDbg("délai global 14 s");
+        setState("unavailable");
+      }
+    }, 14000);
+    return () => {
+      clearInterval(tick);
+      clearTimeout(cap);
+    };
+  }, []);
+
   // Si l'autorisation change pendant l'utilisation (réglages du téléphone), l'écran s'adapte aussitôt.
   useEffect(() => {
     let status: PermissionStatus | null = null;
@@ -199,7 +220,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
         <p className="absolute inset-x-0 bottom-10 text-center text-xs tracking-wide text-white/60">
           Powered by <span className="font-semibold text-white/85">Hadaya Connect</span>
         </p>
-        <p className="absolute inset-x-0 bottom-4 text-center text-[10px] text-white/30" dir="ltr">{step}</p>
+        <p className="absolute inset-x-0 bottom-4 text-center text-[10px] text-white/30" dir="ltr">{step} · {sec}s · c{calls}</p>
       </div>
     );
   }
