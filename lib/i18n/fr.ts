@@ -45,7 +45,7 @@ export const fr = {
   loc_step_settings: "Ouvrez les réglages du téléphone, puis Applications, puis TaxiBell, puis Autorisations.",
   loc_step_allow: "Choisissez Position, puis « Autoriser » (de préférence avec la position précise).",
   loc_step_gps: "Activez la localisation (GPS) dans les réglages rapides de votre téléphone.",
-  loc_step_back: "Fermez complètement TaxiBell (retirez-le des applications récentes), puis rouvrez-le.",
+  loc_step_back: "Patientez quelques secondes : l'application s'ouvre toute seule. Sinon, fermez TaxiBell complètement (applications récentes), puis rouvrez-le.",
   loc_retry: "Réessayer",
   auth_admin_code_sub: "Saisissez votre code secret. Cet appareil s'en souviendra.",
   auth_admin_code_label: "Code secret",

@@ -16,11 +16,11 @@ export function LocationGate({ children }: { children: ReactNode }) {
   const { t } = useT();
   const [state, setState] = useState<State>("checking");
   // Code technique de la dernière erreur de position (affiché en petit pour le diagnostic).
-  const [dbg, setDbg] = useState("");
+  const [, setDbg] = useState("");
   // Étape en cours pendant l'écran du logo (petit texte de diagnostic).
-  const [step, setStep] = useState("démarrage");
-  const [sec, setSec] = useState(0);
-  const [calls, setCalls] = useState(0);
+  const [, setStep] = useState("");
+  const [, setSec] = useState(0);
+  const [, setCalls] = useState(0);
   const stateRef = useRef<State>("checking");
   stateRef.current = state;
 
@@ -227,7 +227,6 @@ export function LocationGate({ children }: { children: ReactNode }) {
         <p className="absolute inset-x-0 bottom-10 text-center text-xs tracking-wide text-white/60">
           Powered by <span className="font-semibold text-white/85">Hadaya Connect</span>
         </p>
-        <p className="absolute inset-x-0 bottom-4 text-center text-[10px] text-white/30" dir="ltr">{step} · {sec}s · c{calls}</p>
       </div>
     );
   }
@@ -265,7 +264,6 @@ export function LocationGate({ children }: { children: ReactNode }) {
           >
             {t("loc_retry")}
           </button>
-          {dbg && <p className="text-center text-[11px] text-ink/40" dir="ltr">{dbg}</p>}
         </div>
       </div>
     </main>
