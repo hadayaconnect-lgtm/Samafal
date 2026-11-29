@@ -86,7 +86,8 @@ export function SettingsPanel({ who, hideDelete }: { who?: { name: string | null
       <div className="card px-4 py-2">
         <p className="pt-2 text-xs font-bold uppercase tracking-wide text-ink/60">{t("help_title")}</p>
           <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={`https://wa.me/${HELP_PHONE.replace("+", "")}`} target="_blank" rel="noopener noreferrer">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft" aria-hidden="true">💬</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/whatsapp.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-lg" aria-hidden="true" />
             <span className="flex-1 font-semibold">{t("help_whatsapp")}</span>
             <span className="text-ink/40" aria-hidden="true">›</span>
           </a>
