@@ -49,14 +49,33 @@ export function LocationGate({ children }: { children: ReactNode }) {
     // de position) : on réessaie plusieurs fois avant d'afficher « activez la localisation ».
     const MAX = 5;
     const attempt = (n: number) => {
+      const to = n >= 3 ? 15000 : 8000;
+      // Garde-fou : certains téléphones ne répondent jamais (ni succès ni erreur). Sans cela, l'écran
+      // du logo resterait affiché indéfiniment. Passé le délai, on réessaie, puis on affiche l'aide.
+      let settled = false;
+      const watchdog = setTimeout(() => {
+        if (settled || id !== run.current) return;
+        settled = true;
+        if (n < MAX) attempt(n + 1);
+        else {
+          setDbg(`délai dépassé · essai ${n}/${MAX}`);
+          setState(entered.current ? "ok" : "unavailable");
+        }
+      }, to + 2500);
       navigator.geolocation.getCurrentPosition(
         () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(watchdog);
           if (id === run.current) {
             entered.current = true;
             setState("ok");
           }
         },
         (err) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(watchdog);
           if (id !== run.current) return;
           const finish = (denied: boolean) => {
             setDbg(`E${err.code} · essai ${n}/${MAX}`);
@@ -89,7 +108,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
             retry();
           }
         },
-        { enableHighAccuracy: n >= 3, timeout: n >= 3 ? 15000 : 8000, maximumAge: 120000 },
+        { enableHighAccuracy: n >= 3, timeout: to, maximumAge: 120000 },
       );
     };
     attempt(1);
