@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { LangProvider } from "@/components/LangProvider";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://taxibell.vercel.app"),
   title: "TaxiBell",
   description: "Le taxi le plus proche, en un instant. Djibouti.",
 };

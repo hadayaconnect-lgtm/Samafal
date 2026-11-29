@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ComponentType } from "react";
 import { ChevronIcon, PinIcon, WheelIcon } from "@/components/Icons";
 import { LangSwitcher } from "@/components/TopBar";
@@ -47,10 +47,37 @@ function HomeScreen() {
   // Une personne déjà connectée retrouve directement son espace (client ou chauffeur).
   // Le bouton « retour » des pages ouvre l'accueil avec ?home=1 pour pouvoir le revoir.
   const [checking, setChecking] = useState(true);
+  // Le logo animé reste visible un court instant à l'ouverture de l'application (une fois par session).
+  const [introDone, setIntroDone] = useState(false);
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("tb:intro") === "1";
+      sessionStorage.setItem("tb:intro", "1");
+    } catch {
+      /* stockage indisponible */
+    }
+    if (seen) {
+      setIntroDone(true);
+      return;
+    }
+    const id = setTimeout(() => setIntroDone(true), 1600);
+    return () => clearTimeout(id);
+  }, []);
   // Espace enregistré dans le compte (client ou chauffeur) : il est verrouillé, on ne propose que celui-là.
   const [locked, setLocked] = useState<"client" | "driver" | null>(null);
   // Nom enregistré : affiché à la place de « Je suis chauffeur / client ».
   const [myName, setMyName] = useState<string | null>(null);
+  // Accès administrateur caché : 5 touches rapprochées sur « Powered by Hadaya Connect ».
+  const taps = useRef({ n: 0, t: 0 });
+  function secretTap() {
+    const now = Date.now();
+    taps.current = { n: now - taps.current.t > 3000 ? 1 : taps.current.n + 1, t: now };
+    if (taps.current.n >= 5) {
+      taps.current = { n: 0, t: 0 };
+      router.push("/admin");
+    }
+  }
   useEffect(() => {
     let remembered: string | null = null;
     let wantHome = false;
@@ -65,8 +92,13 @@ function HomeScreen() {
         setChecking(false);
         return;
       }
-      const { data: p } = await supabase.from("profiles").select("space, full_name").eq("id", data.session.user.id).maybeSingle();
-      const row = p as { space?: "client" | "driver" | null; full_name?: string | null } | null;
+      const { data: p } = await supabase.from("profiles").select("space, full_name, role").eq("id", data.session.user.id).maybeSingle();
+      const row = p as { space?: "client" | "driver" | null; full_name?: string | null; role?: string | null } | null;
+      // L'administrateur retrouve directement son tableau de bord.
+      if (row?.role === "union" && !wantHome) {
+        router.replace("/admin");
+        return;
+      }
       const s = row?.space ?? null;
       if (s) setLocked(s);
       if (row?.full_name) setMyName(row.full_name);
@@ -76,12 +108,16 @@ function HomeScreen() {
     });
   }, [router]);
 
-  if (checking)
+  if (checking || !introDone)
     return (
       <div className="relative grid min-h-dvh place-items-center bg-ink" aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon-192.png" alt="" width={96} height={96} className="rounded-3xl" />
-        <p className="absolute inset-x-0 bottom-10 text-center text-xs tracking-wide text-white/60">
+        <div className="relative grid place-items-center">
+          <span className="tb-ring absolute h-48 w-48 rounded-[2.5rem] border-2 border-taxi" />
+          <span className="tb-ring tb-ring-2 absolute h-48 w-48 rounded-[2.5rem] border-2 border-taxi" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon-512.png" alt="" width={192} height={192} className="tb-logo-in relative h-48 w-48 rounded-[2.5rem]" />
+        </div>
+        <p className="tb-fade-in absolute inset-x-0 bottom-10 text-center text-xs tracking-wide text-white/60">
           Powered by <span className="font-semibold text-white/85">Hadaya Connect</span>
         </p>
       </div>
@@ -142,23 +178,9 @@ function HomeScreen() {
           ))}
         </nav>
 
-        <section className="card mt-2 grid gap-3 p-5" aria-labelledby="how-title">
-          <h2 id="how-title" className="text-lg font-bold">{t("how_title")}</h2>
-          <ol className="grid gap-3">
-            {(["how_1", "how_2", "how_3"] as const).map((k, i) => (
-              <li key={k} className="flex items-center gap-3">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-taxi font-bold text-ink">
-                  {i + 1}
-                </span>
-                <span className="text-sm">{t(k)}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         <div className="mt-auto grid gap-3 pt-6 text-sm text-ink/70">
           <p>{t("live_note")}</p>
-          <p className="text-center text-xs text-ink/50">
+          <p className="select-none text-center text-xs text-ink/50" onClick={secretTap}>
             Powered by <span className="font-semibold text-ink/70">Hadaya Connect</span>
           </p>
         </div>
