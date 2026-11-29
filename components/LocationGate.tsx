@@ -17,6 +17,8 @@ export function LocationGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>("checking");
   // Code technique de la dernière erreur de position (affiché en petit pour le diagnostic).
   const [dbg, setDbg] = useState("");
+  // Étape en cours pendant l'écran du logo (petit texte de diagnostic).
+  const [step, setStep] = useState("démarrage");
 
   // Numéro de la vérification en cours : une vérification plus récente annule les anciennes.
   const run = useRef(0);
@@ -29,6 +31,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
       return;
     }
     const id = ++run.current;
+    setStep("position");
     setState((s) => (s === "ok" ? s : "checking"));
     // Déjà autorisée : on entre tout de suite, sans attendre le premier point GPS.
     try {
@@ -49,6 +52,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
     // de position) : on réessaie plusieurs fois avant d'afficher « activez la localisation ».
     const MAX = 5;
     const attempt = (n: number) => {
+      setStep(`position ${n}/${MAX}`);
       const to = n >= 3 ? 15000 : 8000;
       // Garde-fou : certains téléphones ne répondent jamais (ni succès ni erreur). Sans cela, l'écran
       // du logo resterait affiché indéfiniment. Passé le délai, on réessaie, puis on affiche l'aide.
@@ -122,8 +126,10 @@ export function LocationGate({ children }: { children: ReactNode }) {
     const next = () => {
       if (done || off) return;
       done = true;
+      setStep("notifications terminées");
       check();
     };
+    setStep("notifications");
     const timer = setTimeout(next, 3000);
     void askNotificationPermission().then(next, next);
     return () => {
@@ -194,6 +200,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
         <p className="absolute inset-x-0 bottom-10 text-center text-xs tracking-wide text-white/60">
           Powered by <span className="font-semibold text-white/85">Hadaya Connect</span>
         </p>
+        <p className="absolute inset-x-0 bottom-4 text-center text-[10px] text-white/30" dir="ltr">{step}</p>
       </div>
     );
   }
