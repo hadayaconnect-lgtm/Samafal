@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { LangSwitcher } from "./TopBar";
 import { LogoMark } from "./Logo";
 import { useT } from "./LangProvider";
-import { askNotificationPermission } from "@/lib/push";
 
 type State = "checking" | "ok" | "denied" | "unavailable";
 
@@ -15,95 +14,33 @@ type State = "checking" | "ok" | "denied" | "unavailable";
 export function LocationGate({ children }: { children: ReactNode }) {
   const { t } = useT();
   const [state, setState] = useState<State>("checking");
-  // Code technique de la dernière erreur de position (affiché en petit pour le diagnostic).
-  const [dbg, setDbg] = useState("");
-
-  // Numéro de la vérification en cours : une vérification plus récente annule les anciennes.
-  const run = useRef(0);
-  // Vrai dès que l'application est entrée : une panne GPS passagère ne doit pas la bloquer ensuite.
-  const entered = useRef(false);
 
   const check = useCallback(() => {
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       setState("unavailable");
       return;
     }
-    const id = ++run.current;
     setState((s) => (s === "ok" ? s : "checking"));
     // Déjà autorisée : on entre tout de suite, sans attendre le premier point GPS.
     try {
       void navigator.permissions
         ?.query({ name: "geolocation" })
         .then((p) => {
-          if (id === run.current && p.state === "granted") {
-            entered.current = true;
-            setState("ok");
-          }
+          if (p.state === "granted") setState("ok");
         })
         .catch(() => {});
     } catch {
       /* API indisponible */
     }
-
-    // Juste après « Autoriser », le premier essai échoue souvent (le téléphone n'a pas encore
-    // de position) : on réessaie plusieurs fois avant d'afficher « activez la localisation ».
-    const MAX = 5;
-    const attempt = (n: number) => {
-      navigator.geolocation.getCurrentPosition(
-        () => {
-          if (id === run.current) {
-            entered.current = true;
-            setState("ok");
-          }
-        },
-        (err) => {
-          if (id !== run.current) return;
-          const finish = (denied: boolean) => {
-            setDbg(`E${err.code} · essai ${n}/${MAX}`);
-            // Déjà entré avec la permission accordée : un simple retard du GPS ne ramène pas l'écran de blocage.
-            if (!denied && entered.current) return;
-            // Permission accordée mais position lente (délai dépassé) : on entre, l'accueil réessaie lui-même.
-            if (!denied && err.code === 3) {
-              entered.current = true;
-              setState("ok");
-              return;
-            }
-            setState(denied ? "denied" : "unavailable");
-          };
-          const retry = () => {
-            if (n < MAX) setTimeout(() => id === run.current && attempt(n + 1), 1500);
-            else finish(err.code === 1);
-          };
-          if (err.code === 1) {
-            // « Refusé » : on vérifie la vraie permission avant de conclure.
-            try {
-              void navigator.permissions
-                ?.query({ name: "geolocation" })
-                .then((p) => (p.state === "denied" ? finish(true) : retry()))
-                .catch(retry);
-              if (!navigator.permissions) retry();
-            } catch {
-              retry();
-            }
-          } else {
-            retry();
-          }
-        },
-        { enableHighAccuracy: n >= 3, timeout: n >= 3 ? 15000 : 8000, maximumAge: 120000 },
-      );
-    };
-    attempt(1);
+    navigator.geolocation.getCurrentPosition(
+      () => setState("ok"),
+      (err) => setState(err.code === 1 ? "denied" : "unavailable"),
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 },
+    );
   }, []);
 
-  // Tout premier écran : on demande d'abord l'autorisation des notifications, puis la position.
   useEffect(() => {
-    let off = false;
-    void askNotificationPermission().finally(() => {
-      if (!off) check();
-    });
-    return () => {
-      off = true;
-    };
+    check();
   }, [check]);
 
   // Si l'autorisation change pendant l'utilisation (réglages du téléphone), l'écran s'adapte aussitôt.
@@ -136,35 +73,13 @@ export function LocationGate({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [check]);
 
-  // Tant que l'écran de blocage est affiché, on revérifie en silence : dès que la position
-  // devient disponible (GPS activé, autorisation donnée), l'application s'ouvre toute seule.
-  useEffect(() => {
-    if (state === "ok") void askNotificationPermission();
-  }, [state]);
-
-  useEffect(() => {
-    if (state !== "denied" && state !== "unavailable") return;
-    const timer = setInterval(() => {
-      if (!("geolocation" in navigator)) return;
-      navigator.geolocation.getCurrentPosition(
-        () => {
-          entered.current = true;
-          setState("ok");
-        },
-        () => {},
-        { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
-      );
-    }, 3000);
-    return () => clearInterval(timer);
-  }, [state]);
-
   if (state === "ok") return <>{children}</>;
 
   if (state === "checking") {
     return (
       <div className="relative grid min-h-dvh place-items-center bg-ink" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon-512.png" alt="" width={192} height={192} className="h-48 w-48 rounded-[2.5rem]" />
+        <img src="/icon-192.png" alt="" width={96} height={96} className="rounded-3xl" />
         <p className="absolute inset-x-0 bottom-10 text-center text-xs tracking-wide text-white/60">
           Powered by <span className="font-semibold text-white/85">Hadaya Connect</span>
         </p>
@@ -194,7 +109,6 @@ export function LocationGate({ children }: { children: ReactNode }) {
           <button type="button" className="btn btn-primary" onClick={check}>
             {t("loc_retry")}
           </button>
-          {dbg && <p className="text-center text-[11px] text-ink/40" dir="ltr">{dbg}</p>}
         </div>
       </div>
     </main>
