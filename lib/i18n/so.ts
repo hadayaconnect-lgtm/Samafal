@@ -343,4 +343,6 @@ export const so: Partial<Record<Key, string>> = {
   addr_name_ph: "Magac (tus. Guriga hooyo)",
   addr_text_ph: "Cinwaan (tus. Xaafadda 7 bis, Balbala)",
   addr_save: "Keydi",
+  client_at: "Macmiilka {d} ka fog",
+  drv_my_taxi: "Taksigayga",
 };

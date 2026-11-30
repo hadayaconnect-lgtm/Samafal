@@ -19,6 +19,7 @@ export const PI = {
   doc: mk(<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" />),
   lock: mk(<path d="M6 11h12v10H6zM8 11V8a4 4 0 018 0v3" />),
   trash: mk(<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" />),
+  camera: mk(<><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>),
   close: mk(<path d="M6 6l12 12M18 6L6 18" />),
 };
 

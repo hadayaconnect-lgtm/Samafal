@@ -342,4 +342,6 @@ export const ar: Partial<Record<Key, string>> = {
   addr_name_ph: "الاسم (مثال: بيت أمي)",
   addr_text_ph: "العنوان (مثال: الحي 7 مكرر، بلبلة)",
   addr_save: "حفظ",
+  client_at: "العميل على بعد {d}",
+  drv_my_taxi: "سيارتي",
 };

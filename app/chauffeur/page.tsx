@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { DriverForm } from "@/components/DriverForm";
 import { PhotoPicker } from "@/components/PhotoPicker";
 import { ChevronIcon, PhoneIcon } from "@/components/Icons";
+import { PI } from "@/components/ProfileIcons";
 import { ClientStars } from "@/components/Rating";
 import { HowButton } from "@/components/HowItWorks";
 import { RideHistory } from "@/components/RideHistory";
@@ -20,6 +21,7 @@ import { useAct, useApp } from "@/lib/useApp";
 import { useRideAlerts } from "@/lib/useRideAlerts";
 import { fmtDateTime, fmtNum, PLAN_WINDOW_MS } from "@/lib/pricing";
 import { zoneCoords } from "@/lib/zones";
+import { roadKm } from "@/lib/geo";
 import type { Driver, Ride } from "@/lib/types";
 
 const TaxiMap = dynamic(() => import("@/components/TaxiMap"), {
@@ -172,7 +174,7 @@ function RouteLinks({ ride }: { ride: Ride }) {
 }
 
 function Dashboard({ driver }: { driver: Driver }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const app = useApp();
   const act = useAct();
   const [tab, setTab] = useState<"rides" | "history" | "profile">("rides");
@@ -256,21 +258,34 @@ function Dashboard({ driver }: { driver: Driver }) {
   if (tab === "profile")
     return (
       <>
-        <section className="card flex items-center gap-3 p-4">
-          <Avatar name={driver.name} size={64} src={driver.photoUrl} />
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate text-lg font-bold">{driver.name}</h2>
-            <p className="chip chip-ok w-fit">{t("role_driver")}</p>
-            <p className="truncate text-sm text-ink/70" dir="ltr">{driver.vehicle} · {driver.plate}</p>
-            <ClientStars rating={driver.clientRating} count={driver.clientRatings} />
+        <div className="grid justify-items-center gap-1 py-2 text-center">
+          <div className="relative">
+            <Avatar name={driver.name} size={96} src={driver.photoUrl} />
+            <button
+              type="button"
+              aria-label={t("taxi_photo_change")}
+              onClick={() => setChangePhoto(true)}
+              className="absolute -bottom-1 -end-1 grid h-9 w-9 place-items-center rounded-full border-4 border-white bg-green text-white"
+            >
+              <PI.camera className="h-4 w-4" />
+            </button>
           </div>
-        </section>
+          <h2 className="mt-1 max-w-full truncate text-2xl font-extrabold">{driver.name}</h2>
+          <p className="chip chip-ok w-fit">{driver.verified ? t("status_verified") : t("role_driver")}</p>
+          <p className="max-w-full truncate text-sm text-ink/70" dir="ltr">{driver.vehicle} · {driver.plate}</p>
+          <ClientStars rating={driver.clientRating} count={driver.clientRatings} />
+        </div>
         {changePhoto ? (
           <PhotoStep driver={driver} onDone={() => setChangePhoto(false)} />
         ) : (
-          <button type="button" className="btn btn-ghost" onClick={() => setChangePhoto(true)}>
-            📷 {t("taxi_photo_change")}
-          </button>
+          <section className="grid gap-2" aria-label={t("drv_my_taxi")}>
+            <h2 className="text-sm font-extrabold">{t("drv_my_taxi")}</h2>
+            <button type="button" className="card flex w-full items-center gap-3 p-3 text-start" onClick={() => setChangePhoto(true)}>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-soft text-green-dark" aria-hidden="true"><PI.camera /></span>
+              <span className="flex-1 font-bold">{t("taxi_photo_change")}</span>
+              <span className="text-ink/40" aria-hidden="true">›</span>
+            </button>
+          </section>
         )}
         <SettingsPanel />
         {nav}
@@ -398,31 +413,58 @@ function Dashboard({ driver }: { driver: Driver }) {
         {requests.length === 0 ? (
           <p className="rounded-2xl bg-white p-4 text-sm text-ink/70">{t("none_requests")}</p>
         ) : (
-          requests.map((r) => (
-            <div key={r.id} className="card grid gap-3 border-2 border-taxi p-4">
-              <div className="flex items-center gap-3">
-                <Avatar name={r.clientName} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{r.clientName}</p>
-                  <p className="text-sm text-ink/70" dir="ltr">{r.clientPhone}</p>
+          requests.map((r) => {
+            const km = roadKm(myPos, r.pickup);
+            const dist = km < 1 ? `${Math.max(5, Math.round((km * 1000) / 5) * 5)} m` : `${km.toFixed(1)} km`;
+            return (
+              <div key={r.id} className="card grid gap-3 border-[3px] border-taxi p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-xl bg-taxi/25 px-3 py-1 text-sm font-extrabold text-ink">
+                    <PI.pin className="h-4 w-4" />
+                    {t("client_at", { d: dist })}
+                  </span>
+                  {r.scheduledAt !== null && (
+                    <span className="rounded-lg bg-taxi px-2 py-1 text-sm font-bold text-ink">{t("sched_for", { date: fmtDateTime(r.scheduledAt, lang) })}</span>
+                  )}
+                  {r.kind === "sambil" && (
+                    <span className="rounded-lg bg-green-soft px-2 py-1 text-sm font-bold text-green-dark">{t("sambil_tag")} · {r.parcel}</span>
+                  )}
                 </div>
-                <a className="btn btn-ghost btn-sm" href={tel(r.clientPhone)}>
-                  <PhoneIcon className="h-4 w-4" />
-                  {t("call")}
-                </a>
+                <div>
+                  <p className="text-xl font-extrabold leading-snug">{r.pickupText || t(`zone_${r.pickupZone}`)}</p>
+                  <p className="mt-0.5 flex items-center gap-1 text-ink/70">
+                    <ChevronIcon className="h-4 w-4 shrink-0 rtl:-scale-x-100" />
+                    <span className="min-w-0 truncate">{r.destText || t(`zone_${r.destZone}`)}</span>
+                  </p>
+                </div>
+                <div className="flex items-end justify-between gap-2">
+                  <span className="text-sm text-ink/70">
+                    {t(r.payment === "cash" ? "pay_cash" : "pay_mobile")}{r.payOperator ? ` · ${r.payOperator}` : ""}
+                  </span>
+                  <span className="text-3xl font-extrabold tabular-nums">
+                    {fmtNum(r.price)} <span className="text-lg font-bold">{t("currency")}</span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Avatar name={r.clientName} size={36} />
+                  <p className="min-w-0 flex-1 truncate font-bold">{r.clientName}</p>
+                  <a className="btn btn-ghost btn-sm" href={tel(r.clientPhone)}>
+                    <PhoneIcon className="h-4 w-4" />
+                    {t("call")}
+                  </a>
+                </div>
+                <RouteLinks ride={r} />
+                <div className="grid grid-cols-2 gap-3">
+                  <button type="button" className="btn btn-taxi" onClick={() => act(setRideStatus(r.id, "accepted"))}>
+                    {t("accept")}
+                  </button>
+                  <button type="button" className="btn btn-danger" onClick={() => act(setRideStatus(r.id, "declined"))}>
+                    {t("refuse")}
+                  </button>
+                </div>
               </div>
-              <RideLine ride={r} />
-              <RouteLinks ride={r} />
-              <div className="grid grid-cols-2 gap-3">
-                <button type="button" className="btn btn-taxi" onClick={() => act(setRideStatus(r.id, "accepted"))}>
-                  {t("accept")}
-                </button>
-                <button type="button" className="btn btn-danger" onClick={() => act(setRideStatus(r.id, "declined"))}>
-                  {t("refuse")}
-                </button>
-              </div>
-            </div>
-          ))
+            );
+          })
         )}
       </section>
 

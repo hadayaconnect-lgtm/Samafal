@@ -341,6 +341,8 @@ export const fr = {
   addr_name_ph: "Nom (ex. Chez ma mère)",
   addr_text_ph: "Adresse (ex. Quartier 7 bis, Balbala)",
   addr_save: "Enregistrer",
+  client_at: "Client à {d}",
+  drv_my_taxi: "Mon taxi",
 } as const;
 
 export type Key = keyof typeof fr;
