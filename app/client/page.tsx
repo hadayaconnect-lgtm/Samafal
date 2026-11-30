@@ -17,6 +17,7 @@ import type { Profile } from "@/lib/auth";
 import { useRideAlerts } from "@/lib/useRideAlerts";
 import { claimPaid, commentRide, rateRide, requestRide, setRideStatus } from "@/lib/store";
 import { reverseAddress } from "@/lib/geocode";
+import { localPlaces, searchPlaces } from "@/lib/places";
 import { nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
 import { etaMin, roadKm, type LatLng } from "@/lib/geo";
 import { DEFAULT_OFFER, fmtDateTime, fmtNum, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, WALLET_OPERATORS } from "@/lib/pricing";
@@ -74,6 +75,8 @@ function Client({ me }: { me: Profile }) {
   const [parcel, setParcel] = useState("");
   const [fromText, setFromText] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
+  const [destOpen, setDestOpen] = useState(false);
+  const [remote, setRemote] = useState<string[]>([]);
   const fromTouched = useRef(false);
   const [fromAuto, setFromAuto] = useState(false);
   const [placeError, setPlaceError] = useState(false);
@@ -212,6 +215,26 @@ function Client({ me }: { me: Profile }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gps?.lat, gps?.lng]);
+
+  // Suggestions de destination : liste locale tout de suite, puis résultats OpenStreetMap.
+  useEffect(() => {
+    if (!destOpen || destText.trim().length < 2) {
+      setRemote([]);
+      return;
+    }
+    const ctl = new AbortController();
+    const id = setTimeout(() => {
+      void searchPlaces(destText, gps ?? zoneCoords("centre"), ctl.signal).then((r) => {
+        if (!ctl.signal.aborted) setRemote(r);
+      });
+    }, 300);
+    return () => {
+      clearTimeout(id);
+      ctl.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [destText, destOpen]);
+  const suggestions = destOpen && mode !== "sambil" ? [...localPlaces(destText), ...remote.filter((r) => !localPlaces(destText).includes(r))].slice(0, 7) : [];
 
   function goNext() {
     const from = fromText.trim();
@@ -437,9 +460,36 @@ function Client({ me }: { me: Profile }) {
                     maxLength={80}
                     placeholder={mode === "sambil" ? t("sambil_to_ph") : t("place_dest_ph")}
                     autoComplete="off"
-                    onChange={(e) => setDestText(e.target.value)}
+                    onChange={(e) => {
+                      setDestText(e.target.value);
+                      setDestOpen(true);
+                    }}
+                    onFocus={() => setDestOpen(true)}
+                    onBlur={() => setDestOpen(false)}
                   />
                 </div>
+                {suggestions.length > 0 && (
+                  <ul className="-mt-1 overflow-hidden rounded-2xl border border-line bg-white shadow-sm" role="listbox" aria-label={t("destination")}>
+                    {suggestions.map((sg) => (
+                      <li key={sg}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={false}
+                          className="flex w-full items-center gap-2 border-b border-line px-3 py-3 text-start text-sm font-semibold last:border-b-0"
+                          onPointerDown={(e) => {
+                            e.preventDefault();
+                            setDestText(sg.slice(0, 80));
+                            setDestOpen(false);
+                          }}
+                        >
+                          <PinIcon className="h-4 w-4 shrink-0 text-bad" />
+                          <span className="min-w-0 truncate">{sg}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {mode !== "sambil" && fromAuto && <p className="text-xs text-green-dark">{t("pickup_auto")}</p>}
                 {mode !== "sambil" && gpsError && <p className="text-sm text-bad">{t("gps_error")}</p>}
                 {placeError && <p className="text-sm text-bad">{t(mode === "sambil" ? "sambil_need" : "place_need")}</p>}
