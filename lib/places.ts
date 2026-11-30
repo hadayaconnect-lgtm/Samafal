@@ -14,13 +14,13 @@ export function localPlaces(q: string): string[] {
   if (!n) return [];
   const starts = LOCAL.filter((p) => norm(p).startsWith(n));
   const words = LOCAL.filter((p) => !starts.includes(p) && norm(p).split(/[\s'-]+/).some((w) => w.startsWith(n)));
-  return [...starts, ...words].slice(0, 6);
+  return [...starts, ...words].slice(0, 10);
 }
 
 export async function searchPlaces(q: string, near: { lat: number; lng: number }, signal: AbortSignal): Promise<string[]> {
   if (norm(q).length < 2) return [];
   try {
-    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=fr&lat=${near.lat}&lon=${near.lng}&bbox=41.7,10.9,43.5,12.8`;
+    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=12&lang=fr&lat=${near.lat}&lon=${near.lng}&bbox=41.7,10.9,43.5,12.8`;
     const res = await fetch(url, { signal });
     if (!res.ok) return [];
     const j = (await res.json()) as { features?: { properties?: Record<string, string> }[] };

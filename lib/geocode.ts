@@ -29,10 +29,10 @@ function distToLine(lat: number, lng: number, line: Pt[]): number {
 }
 
 /** Rue nommée la plus proche du point (Overpass / OpenStreetMap), dans un rayon de 60 m. */
-async function nearestStreet(lat: number, lng: number, signal: AbortSignal): Promise<string> {
+async function nearestStreet(lat: number, lng: number, signal: AbortSignal): Promise<string | null> {
   const q = `[out:json][timeout:8];way(around:60,${lat},${lng})["highway"]["name"];out tags geom;`;
   const res = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(q)}`, { signal });
-  if (!res.ok) return "";
+  if (!res.ok) return null;
   const j = (await res.json()) as { elements?: { tags?: Record<string, string>; geometry?: Pt[] }[] };
   let best = "";
   let bestD = Infinity;
@@ -57,11 +57,13 @@ export async function reverseAddress(lat: number, lng: number, lang = "fr"): Pro
   try {
     // En parallèle : la rue la plus proche (précis) et le quartier (Nominatim).
     const [street, near] = await Promise.all([
-      nearestStreet(lat, lng, ctl.signal).catch(() => ""),
+      nearestStreet(lat, lng, ctl.signal).catch(() => null),
       ask(lat, lng, lang, 18, ctl.signal).catch(() => null),
     ]);
     const a = near?.address ?? {};
-    const road = street || a.road || a.pedestrian || a.footway || a.path || "";
+    // Rue trouvée à moins de 60 m : on la garde. Aucune rue proche : on n'invente pas, on garde le quartier seul.
+    // Service Overpass indisponible (null) : on se rabat sur le nom de rue de Nominatim.
+    const road = street !== null ? street : a.road || a.pedestrian || a.footway || a.path || "";
     const area = a.neighbourhood || a.suburb || a.quarter || a.city_district || a.hamlet || "";
     let text = [road, area].filter((p, i, arr) => p && arr.indexOf(p) === i).join(", ");
     if (!text && near?.display_name) text = near.display_name.split(",").slice(0, 2).join(",").trim();

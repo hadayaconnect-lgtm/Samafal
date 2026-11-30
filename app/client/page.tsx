@@ -234,7 +234,7 @@ function Client({ me }: { me: Profile }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [destText, destOpen]);
-  const suggestions = destOpen && mode !== "sambil" ? [...localPlaces(destText), ...remote.filter((r) => !localPlaces(destText).includes(r))].slice(0, 7) : [];
+  const suggestions = destOpen && mode !== "sambil" ? [...localPlaces(destText), ...remote.filter((r) => !localPlaces(destText).includes(r))].slice(0, 14) : [];
 
   function goNext() {
     const from = fromText.trim();
@@ -469,7 +469,7 @@ function Client({ me }: { me: Profile }) {
                   />
                 </div>
                 {suggestions.length > 0 && (
-                  <ul className="-mt-1 overflow-hidden rounded-2xl border border-line bg-white shadow-sm" role="listbox" aria-label={t("destination")}>
+                  <ul className="-mt-1 max-h-56 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white shadow-sm" role="listbox" aria-label={t("destination")}>
                     {suggestions.map((sg) => (
                       <li key={sg}>
                         <button
