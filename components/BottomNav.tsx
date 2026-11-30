@@ -6,6 +6,7 @@ import { signOut } from "@/lib/auth";
 import { deleteMyAccount } from "@/lib/store";
 import { HELP_PHONE, HELP_PHONE_LABEL } from "@/lib/config";
 import { useT } from "./LangProvider";
+import { SavedAddresses } from "./SavedAddresses";
 
 export type NavTab<T extends string> = { id: T; label: string; icon: ReactNode };
 
@@ -53,7 +54,7 @@ export const NavIcons = {
 };
 
 /** Langue + déconnexion : contenu des onglets « Profil » et « Réglages ». */
-export function SettingsPanel({ who, hideDelete }: { who?: { name: string | null; phone: string | null; email: string | null; role: string }; hideDelete?: boolean }) {
+export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: string | null; phone: string | null; email: string | null; role: string }; hideDelete?: boolean; addresses?: boolean }) {
   const { lang, setLang, t } = useT();
   const [ask, setAsk] = useState(false);
   const [askDel, setAskDel] = useState(false);
@@ -62,26 +63,29 @@ export function SettingsPanel({ who, hideDelete }: { who?: { name: string | null
   return (
     <div className="grid gap-3">
       {who && (
-        <div className="card flex items-center gap-3 p-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-green-soft text-lg font-bold text-green-dark" aria-hidden="true">
+        <div className="grid justify-items-center gap-1 py-2 text-center">
+          <span className="grid h-24 w-24 place-items-center rounded-full border-4 border-green bg-green-soft text-4xl font-extrabold text-green-dark" aria-hidden="true">
             {(who.name ?? "?").trim().charAt(0).toUpperCase()}
           </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-bold">{who.name ?? "—"}</p>
-            <p className="chip chip-ok w-fit">{who.role}</p>
-            {who.phone && <p className="truncate text-sm text-ink/70" dir="ltr">{who.phone}</p>}
-            {who.email && <p className="truncate text-sm text-ink/70" dir="ltr">{who.email}</p>}
-          </div>
+          <p className="mt-1 max-w-full truncate text-2xl font-extrabold">{who.name ?? "—"}</p>
+          <p className="chip chip-ok w-fit">{who.role}</p>
+          {who.phone && <p className="max-w-full truncate text-sm text-ink/70" dir="ltr">{who.phone}</p>}
+          {who.email && <p className="max-w-full truncate text-sm text-ink/70" dir="ltr">{who.email}</p>}
         </div>
       )}
-      <div className="card p-4">
-        <label className="label" htmlFor="nav-lang">{t("language")}</label>
-        <select id="nav-lang" className="field" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-          {LANGS.map((l) => (
-            <option key={l.id} value={l.id}>{l.label}</option>
-          ))}
-        </select>
-      </div>
+      <section className="grid gap-2" aria-label={t("prof_appearance")}>
+        <h2 className="text-sm font-extrabold">🎨 {t("prof_appearance")}</h2>
+        <div className="card flex items-center gap-3 p-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-soft text-lg" aria-hidden="true">🌐</span>
+          <label className="font-bold" htmlFor="nav-lang">{t("language")}</label>
+          <select id="nav-lang" className="field ms-auto w-auto min-w-0 flex-1" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+            {LANGS.map((l) => (
+              <option key={l.id} value={l.id}>{l.label}</option>
+            ))}
+          </select>
+        </div>
+      </section>
+      {addresses && <SavedAddresses />}
       {!hideDelete && (
       <div className="card px-4 py-2">
         <p className="pt-2 text-xs font-bold uppercase tracking-wide text-ink/60">{t("help_title")}</p>

@@ -18,6 +18,7 @@ import { useRideAlerts } from "@/lib/useRideAlerts";
 import { claimPaid, commentRide, rateRide, requestRide, setRideStatus } from "@/lib/store";
 import { reverseAddress } from "@/lib/geocode";
 import { localPlaces, searchPlaces } from "@/lib/places";
+import { addrIcon, loadAddrs, type SavedAddr } from "@/lib/saved-addresses";
 import { nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
 import { etaMin, roadKm, type LatLng } from "@/lib/geo";
 import { DEFAULT_OFFER, fmtDateTime, fmtNum, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, WALLET_OPERATORS } from "@/lib/pricing";
@@ -76,6 +77,7 @@ function Client({ me }: { me: Profile }) {
   const [fromText, setFromText] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
   const [destOpen, setDestOpen] = useState(false);
+  const [savedAddrs, setSavedAddrs] = useState<SavedAddr[]>([]);
   const [remote, setRemote] = useState<string[]>([]);
   const fromTouched = useRef(false);
   const [fromAuto, setFromAuto] = useState(false);
@@ -103,6 +105,7 @@ function Client({ me }: { me: Profile }) {
   const setPrice = (fn: (p: number) => number) => setPriceText(String(fn(price)));
   const [rideId, setRideId] = useState<string | null>(null);
   const [tab, setTab] = useState<"home" | "history" | "profile">("home");
+  useEffect(() => setSavedAddrs(loadAddrs()), [tab]);
 
   const sheetRef = useRef<HTMLElement>(null);
   const [sheetH, setSheetH] = useState(320);
@@ -234,7 +237,14 @@ function Client({ me }: { me: Profile }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [destText, destOpen]);
-  const suggestions = destOpen && mode !== "sambil" ? [...localPlaces(destText), ...remote.filter((r) => !localPlaces(destText).includes(r))].slice(0, 14) : [];
+  const qn = destText.trim().toLowerCase();
+  const savedItems = destOpen && mode !== "sambil"
+    ? savedAddrs
+        .filter((a) => !qn || a.text.toLowerCase().includes(qn) || (a.kind === "home" ? t("addr_home") : a.kind === "work" ? t("addr_work") : a.name).toLowerCase().startsWith(qn))
+        .map((a) => ({ label: `${addrIcon(a.kind)} ${a.kind === "home" ? t("addr_home") : a.kind === "work" ? t("addr_work") : a.name || t("addr_other")} · ${a.text}`, value: a.text }))
+    : [];
+  const placeItems = destOpen && mode !== "sambil" ? [...localPlaces(destText), ...remote.filter((r) => !localPlaces(destText).includes(r))].map((x) => ({ label: x, value: x })) : [];
+  const suggestions = [...savedItems, ...placeItems].slice(0, 14);
 
   // Quand la liste de suggestions s'ouvre, le champ Destination remonte en haut de la fiche : la liste reste visible au-dessus du clavier.
   const hasSugg = suggestions.length > 0;
@@ -392,7 +402,7 @@ function Client({ me }: { me: Profile }) {
         ) : tab === "profile" ? (
           <div className="grid gap-4 p-4">
             <h2 className="text-lg font-bold">{t("nav_profile")}</h2>
-            <SettingsPanel who={{ name: me.full_name, phone: me.phone, email: me.email, role: t("role_client") }} />
+            <SettingsPanel addresses who={{ name: me.full_name, phone: me.phone, email: me.email, role: t("role_client") }} />
           </div>
         ) : (
           <>
@@ -479,7 +489,7 @@ function Client({ me }: { me: Profile }) {
                 {suggestions.length > 0 && (
                   <ul className="-mt-1 max-h-56 overflow-y-auto rounded-2xl border border-line bg-white shadow-sm" role="listbox" aria-label={t("destination")}>
                     {suggestions.map((sg) => (
-                      <li key={sg}>
+                      <li key={sg.label}>
                         <button
                           type="button"
                           role="option"
@@ -487,12 +497,12 @@ function Client({ me }: { me: Profile }) {
                           className="flex w-full items-center gap-2 border-b border-line px-3 py-3 text-start text-sm font-semibold last:border-b-0"
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={() => {
-                            setDestText(sg.slice(0, 80));
+                            setDestText(sg.value.slice(0, 80));
                             setDestOpen(false);
                           }}
                         >
                           <PinIcon className="h-4 w-4 shrink-0 text-bad" />
-                          <span className="min-w-0 truncate">{sg}</span>
+                          <span className="min-w-0 truncate">{sg.label}</span>
                         </button>
                       </li>
                     ))}

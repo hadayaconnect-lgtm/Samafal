@@ -330,6 +330,17 @@ export const fr = {
   pickup_loading: "Recherche de votre position…",
   pickup_auto: "Position détectée automatiquement.",
   driver_map: "Votre position et le client",
+  prof_appearance: "Apparence",
+  prof_addresses: "Mes adresses",
+  addr_home: "Maison",
+  addr_work: "Bureau",
+  addr_other: "Autre",
+  addr_add: "Ajouter une adresse",
+  addr_none: "Aucune adresse enregistrée.",
+  addr_del: "Supprimer",
+  addr_name_ph: "Nom (ex. Chez ma mère)",
+  addr_text_ph: "Adresse (ex. Quartier 7 bis, Balbala)",
+  addr_save: "Enregistrer",
 } as const;
 
 export type Key = keyof typeof fr;
