@@ -325,4 +325,9 @@ export const so: Partial<Record<Key, string>> = {
   adm_last7: "Safarrada 7-dii maalmood ee la soo dhaafay",
   adm_top: "Darawalada ugu fiican (safarrada dhammaaday)",
   adm_avg: "Qiimaha celceliska",
+  step_1: "Tallaabada 1 ee 2 · Safarkaaga",
+  step_2: "Tallaabada 2 ee 2 · Taksiga iyo qiimaha",
+  btn_next: "Sii wad",
+  btn_back: "Dib u noqo",
+  pickup_auto: "Goobta waa la helay: taabo si aad u saxdo ama u faahfaahiso.",
 };

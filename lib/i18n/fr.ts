@@ -323,6 +323,11 @@ export const fr = {
   adm_last7: "Courses des 7 derniers jours",
   adm_top: "Meilleurs chauffeurs (courses terminées)",
   adm_avg: "Prix moyen",
+  step_1: "Étape 1 sur 2 · Votre trajet",
+  step_2: "Étape 2 sur 2 · Taxi et prix",
+  btn_next: "Continuer",
+  btn_back: "Retour",
+  pickup_auto: "Position détectée : touchez pour corriger ou préciser.",
 } as const;
 
 export type Key = keyof typeof fr;

@@ -16,6 +16,7 @@ import { useAct, useApp } from "@/lib/useApp";
 import type { Profile } from "@/lib/auth";
 import { useRideAlerts } from "@/lib/useRideAlerts";
 import { claimPaid, commentRide, rateRide, requestRide, setRideStatus } from "@/lib/store";
+import { reverseAddress } from "@/lib/geocode";
 import { nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
 import { etaMin, roadKm, type LatLng } from "@/lib/geo";
 import { DEFAULT_OFFER, fmtDateTime, fmtNum, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, WALLET_OPERATORS } from "@/lib/pricing";
@@ -72,6 +73,9 @@ function Client({ me }: { me: Profile }) {
   const [mode, setMode] = useState<"taxi" | "sambil">("taxi");
   const [parcel, setParcel] = useState("");
   const [fromText, setFromText] = useState("");
+  const [step, setStep] = useState<1 | 2>(1);
+  const fromTouched = useRef(false);
+  const [fromAuto, setFromAuto] = useState(false);
   const [placeError, setPlaceError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [payment, setPayment] = useState<Payment>("cash");
@@ -193,6 +197,46 @@ function Client({ me }: { me: Profile }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Départ rempli automatiquement avec le nom de la rue et du quartier (le client peut le corriger).
+  useEffect(() => {
+    if (!gps || fromTouched.current) return;
+    let alive = true;
+    void reverseAddress(gps.lat, gps.lng, lang === "ar" ? "ar" : "fr").then((txt) => {
+      if (!alive || !txt || fromTouched.current) return;
+      setFromText(txt);
+      setFromAuto(true);
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gps?.lat, gps?.lng]);
+
+  function goNext() {
+    const from = fromText.trim();
+    const to = destText.trim();
+    if (mode === "sambil" ? parcel.trim().length < 2 || from.length < 2 || to.length < 2 : from.length < 2 || to.length < 2) {
+      setPlaceError(true);
+      const el = document.getElementById(mode === "sambil" && parcel.trim().length < 2 ? "parcel" : from.length < 2 ? "pickup" : "dest") as HTMLInputElement | null;
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (when === "later") {
+      const ms = new Date(whenText).getTime();
+      if (!Number.isFinite(ms) || ms < Date.now() + MIN_LEAD_MS) {
+        setWhenError(true);
+        return;
+      }
+    }
+    setPlaceError(false);
+    setWhenError(false);
+    setStep(2);
+    sheetRef.current?.scrollTo({ top: 0 });
+  }
+
   const [booking, setBooking] = useState(false);
 
   function reserve() {
@@ -242,7 +286,7 @@ function Client({ me }: { me: Profile }) {
           setWp(null);
           setTab("history");
         } else saveRideId(id);
-      }).finally(() => setBooking(false)),
+      }).finally(() => { setBooking(false); setStep(1); }),
     );
   }
 
@@ -321,6 +365,9 @@ function Client({ me }: { me: Profile }) {
         ) : (
           <>
             <div className="grid gap-4 p-4">
+              {step === 1 ? (
+                <>
+                  <p className="text-sm font-bold text-ink/60">{t("step_1")}</p>
               {SAMBIL_ON && (
               <div className="grid grid-cols-2 gap-1 rounded-2xl bg-mist p-1" role="tablist">
                 {(["taxi", "sambil"] as const).map((m) => (
@@ -375,7 +422,11 @@ function Client({ me }: { me: Profile }) {
                         maxLength={80}
                         placeholder={t("pickup_ph")}
                         autoComplete="off"
-                        onChange={(e) => setFromText(e.target.value)}
+                        onChange={(e) => {
+                          fromTouched.current = true;
+                          setFromAuto(false);
+                          setFromText(e.target.value);
+                        }}
                       />
                     </div>
                   )}
@@ -393,99 +444,10 @@ function Client({ me }: { me: Profile }) {
                     onChange={(e) => setDestText(e.target.value)}
                   />
                 </div>
+                {mode !== "sambil" && fromAuto && <p className="text-xs text-green-dark">{t("pickup_auto")}</p>}
                 {mode !== "sambil" && gpsError && <p className="text-sm text-bad">{t("gps_error")}</p>}
                 {placeError && <p className="text-sm text-bad">{t(mode === "sambil" ? "sambil_need" : "place_need")}</p>}
               </section>
-
-              <section>
-                <h2 className="mb-2 text-sm font-bold">{t("taxis_nearby")}</h2>
-                {nearby.length === 0 ? (
-                  <p className="rounded-2xl bg-mist p-4 text-sm">{t("no_taxi")}</p>
-                ) : (
-                  <ul className="grid gap-2">
-                    {nearby.slice(0, 6).map(({ d, km }) => {
-                      const on = d.id === sel?.d.id;
-                      return (
-                        <li key={d.id}>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedId(d.id)}
-                            aria-pressed={on}
-                            className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-start transition ${
-                              on ? "border-green bg-green-soft ring-2 ring-green" : "border-line bg-white"
-                            }`}
-                          >
-                            <Avatar name={d.name} src={d.photoUrl} />
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate font-semibold">{d.name}</span>
-                              <span className="block truncate text-sm text-ink/70" dir="ltr">
-                                {d.vehicle} · {d.plate}
-                              </span>
-                              <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                                <span className="flex items-center gap-1 text-xs font-semibold text-green-dark">
-                                  <CheckIcon className="h-3.5 w-3.5" />
-                                  {t("verified")}
-                                </span>
-                                <RatingBadge rating={d.rating} inspected={d.inspection !== null} />
-                                <ClientStars rating={d.clientRating} count={d.clientRatings} />
-                              </span>
-                            </span>
-                            <span className="shrink-0 text-end">
-                              <span className="block text-xl font-bold leading-none tabular-nums" dir="ltr">
-                                {etaMin(km)} min
-                              </span>
-                              <span className="mt-1 block text-xs text-ink/60" dir="ltr">{km < 1 ? `${Math.max(5, Math.round((km * 1000) / 5) * 5)} m` : `${km.toFixed(1)} km`}</span>
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </section>
-
-              {sel && (
-                <>
-                  <section aria-label={t("offer_label")}>
-                    <span className="label">{t("offer_label")}</span>
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        className="btn btn-ghost h-12 w-12 shrink-0 text-xl"
-                        aria-label={t("offer_less")}
-                        disabled={price <= MIN_OFFER}
-                        onClick={() => setPrice((p) => Math.max(MIN_OFFER, p - OFFER_STEP))}
-                      >
-                        −
-                      </button>
-                      <div className="flex flex-1 items-center justify-center gap-2" dir="ltr">
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          pattern="[0-9]*"
-                          enterKeyHint="done"
-                          className="w-28 rounded-xl border border-line bg-white px-2 py-2 text-center text-2xl font-bold tabular-nums outline-none focus:border-brand"
-                          aria-label={t("offer_label")}
-                          value={priceText}
-                          onFocus={(e) => e.currentTarget.select()}
-                          onChange={(e) => setPriceText(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                          onBlur={() => setPriceText(String(price))}
-                        />
-                        <span className="text-lg font-bold">{t("currency")}</span>
-                      </div>
-                      <button
-                        type="button"
-                        className="btn btn-ghost h-12 w-12 shrink-0 text-xl"
-                        aria-label={t("offer_more")}
-                        disabled={price >= MAX_OFFER}
-                        onClick={() => setPrice((p) => Math.min(MAX_OFFER, p + OFFER_STEP))}
-                      >
-                        +
-                      </button>
-                    </div>
-                    <p className="mt-2 text-center text-xs text-ink/60">{t("offer_hint")}</p>
-                  </section>
-
                   <section aria-label={t("when_label")}>
                     <span className="label">{t("when_label")}</span>
                     <div className="grid grid-cols-2 gap-2" role="group">
@@ -549,7 +511,6 @@ function Client({ me }: { me: Profile }) {
                       </div>
                     )}
                   </section>
-
                   <section aria-label={t("pay_method")}>
                     <span className="label">{t("pay_method")}</span>
                     <div className="grid grid-cols-2 gap-2" role="group">
@@ -578,22 +539,127 @@ function Client({ me }: { me: Profile }) {
                       </div>
                     )}
                   </section>
-
-                  {/* Avis et commentaires en bas : le prix proposé reste visible sans faire défiler. */}
-                  <RatingDetails driver={sel.d} />
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-bold text-ink/60">{t("step_2")}</p>
+                  <p className="truncate rounded-xl bg-mist px-3 py-2 text-sm font-semibold">{fromText.trim() || "…"} → {destText.trim() || "…"} · {t(payment === "cash" ? "pay_cash" : "pay_mobile")}</p>
+              <section>
+                <h2 className="mb-2 text-sm font-bold">{t("taxis_nearby")}</h2>
+                {nearby.length === 0 ? (
+                  <p className="rounded-2xl bg-mist p-4 text-sm">{t("no_taxi")}</p>
+                ) : (
+                  <ul className="grid gap-2">
+                    {nearby.slice(0, 6).map(({ d, km }) => {
+                      const on = d.id === sel?.d.id;
+                      return (
+                        <li key={d.id}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedId(d.id)}
+                            aria-pressed={on}
+                            className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-start transition ${
+                              on ? "border-green bg-green-soft ring-2 ring-green" : "border-line bg-white"
+                            }`}
+                          >
+                            <Avatar name={d.name} src={d.photoUrl} />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate font-semibold">{d.name}</span>
+                              <span className="block truncate text-sm text-ink/70" dir="ltr">
+                                {d.vehicle} · {d.plate}
+                              </span>
+                              <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                                <span className="flex items-center gap-1 text-xs font-semibold text-green-dark">
+                                  <CheckIcon className="h-3.5 w-3.5" />
+                                  {t("verified")}
+                                </span>
+                                <RatingBadge rating={d.rating} inspected={d.inspection !== null} />
+                                <ClientStars rating={d.clientRating} count={d.clientRatings} />
+                              </span>
+                            </span>
+                            <span className="shrink-0 text-end">
+                              <span className="block text-xl font-bold leading-none tabular-nums" dir="ltr">
+                                {etaMin(km)} min
+                              </span>
+                              <span className="mt-1 block text-xs text-ink/60" dir="ltr">{km < 1 ? `${Math.max(5, Math.round((km * 1000) / 5) * 5)} m` : `${km.toFixed(1)} km`}</span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+                  {sel && (
+                    <>
+                  <section aria-label={t("offer_label")}>
+                    <span className="label">{t("offer_label")}</span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        className="btn btn-ghost h-12 w-12 shrink-0 text-xl"
+                        aria-label={t("offer_less")}
+                        disabled={price <= MIN_OFFER}
+                        onClick={() => setPrice((p) => Math.max(MIN_OFFER, p - OFFER_STEP))}
+                      >
+                        −
+                      </button>
+                      <div className="flex flex-1 items-center justify-center gap-2" dir="ltr">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          enterKeyHint="done"
+                          className="w-28 rounded-xl border border-line bg-white px-2 py-2 text-center text-2xl font-bold tabular-nums outline-none focus:border-brand"
+                          aria-label={t("offer_label")}
+                          value={priceText}
+                          onFocus={(e) => e.currentTarget.select()}
+                          onChange={(e) => setPriceText(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                          onBlur={() => setPriceText(String(price))}
+                        />
+                        <span className="text-lg font-bold">{t("currency")}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-ghost h-12 w-12 shrink-0 text-xl"
+                        aria-label={t("offer_more")}
+                        disabled={price >= MAX_OFFER}
+                        onClick={() => setPrice((p) => Math.min(MAX_OFFER, p + OFFER_STEP))}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <p className="mt-2 text-center text-xs text-ink/60">{t("offer_hint")}</p>
+                  </section>
+                      <RatingDetails driver={sel.d} />
+                    </>
+                  )}
                 </>
               )}
 
             </div>
 
-            {sel && (
+            {step === 1 ? (
               <div className="sticky bottom-0 flex gap-3 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <button type="button" className="btn btn-taxi flex-1" onClick={goNext}>
+                  {t("btn_next")}
+                </button>
+              </div>
+            ) : sel ? (
+              <div className="sticky bottom-0 flex gap-3 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <button type="button" className="btn btn-ghost" onClick={() => setStep(1)} aria-label={t("btn_back")}>
+                  <ChevronIcon className="h-5 w-5 rotate-180 rtl:rotate-0" />
+                </button>
                 <a className="btn btn-ghost" href={tel(sel.d.phone)} aria-label={`${t("call")} ${sel.d.name}`}>
                   <PhoneIcon className="h-5 w-5" />
                 </a>
                 <button type="button" className="btn btn-taxi flex-1 justify-between disabled:opacity-70" disabled={booking} onClick={reserve}>
                   <span className="w-full text-center">{booking ? t("sending") : t(when === "later" ? "sched_book" : "book")}</span>
                 </button>
+              </div>
+            ) : (
+              <div className="sticky bottom-0 flex gap-3 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <button type="button" className="btn btn-ghost flex-1" onClick={() => setStep(1)}>{t("btn_back")}</button>
               </div>
             )}
           </>
