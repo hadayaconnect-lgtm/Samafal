@@ -328,5 +328,6 @@ export const ar: Partial<Record<Key, string>> = {
   step_2: "الخطوة 2 من 2 · التاكسي والسعر",
   btn_next: "متابعة",
   btn_back: "رجوع",
-  pickup_auto: "تم تحديد موقعك: المس للتعديل أو للتوضيح.",
+  pickup_loading: "جارٍ تحديد موقعك…",
+  pickup_auto: "تم تحديد موقعك تلقائيًا.",
 };

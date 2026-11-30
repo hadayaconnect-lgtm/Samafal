@@ -327,7 +327,8 @@ export const fr = {
   step_2: "Étape 2 sur 2 · Taxi et prix",
   btn_next: "Continuer",
   btn_back: "Retour",
-  pickup_auto: "Position détectée : touchez pour corriger ou préciser.",
+  pickup_loading: "Recherche de votre position…",
+  pickup_auto: "Position détectée automatiquement.",
 } as const;
 
 export type Key = keyof typeof fr;

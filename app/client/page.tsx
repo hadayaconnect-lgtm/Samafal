@@ -202,8 +202,9 @@ function Client({ me }: { me: Profile }) {
     if (!gps || fromTouched.current) return;
     let alive = true;
     void reverseAddress(gps.lat, gps.lng, lang === "ar" ? "ar" : "fr").then((txt) => {
-      if (!alive || !txt || fromTouched.current) return;
-      setFromText(txt);
+      if (!alive || fromTouched.current) return;
+      // Adresse introuvable : on met le nom du secteur le plus proche, le champ n'est jamais vide.
+      setFromText(txt || t(`zone_${nearestZone(gps)}`));
       setFromAuto(true);
     });
     return () => {
@@ -417,16 +418,11 @@ function Client({ me }: { me: Profile }) {
                     <div className="flex min-w-0 flex-1 items-center gap-2">
                       <input
                         id="pickup"
-                        className={`field min-w-0 flex-1 ${placeError && fromText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`}
+                        className="field min-w-0 flex-1 bg-mist"
                         value={fromText}
-                        maxLength={80}
-                        placeholder={t("pickup_ph")}
+                        readOnly
+                        placeholder={t("pickup_loading")}
                         autoComplete="off"
-                        onChange={(e) => {
-                          fromTouched.current = true;
-                          setFromAuto(false);
-                          setFromText(e.target.value);
-                        }}
                       />
                     </div>
                   )}

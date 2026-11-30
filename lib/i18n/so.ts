@@ -329,5 +329,6 @@ export const so: Partial<Record<Key, string>> = {
   step_2: "Tallaabada 2 ee 2 · Taksiga iyo qiimaha",
   btn_next: "Sii wad",
   btn_back: "Dib u noqo",
-  pickup_auto: "Goobta waa la helay: taabo si aad u saxdo ama u faahfaahiso.",
+  pickup_loading: "Waa la raadinayaa goobtaada…",
+  pickup_auto: "Goobta si toos ah ayaa loo helay.",
 };
