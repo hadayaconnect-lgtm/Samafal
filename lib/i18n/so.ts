@@ -331,4 +331,5 @@ export const so: Partial<Record<Key, string>> = {
   btn_back: "Dib u noqo",
   pickup_loading: "Waa la raadinayaa goobtaada…",
   pickup_auto: "Goobta si toos ah ayaa loo helay.",
+  driver_map: "Goobtaada iyo macmiilka",
 };

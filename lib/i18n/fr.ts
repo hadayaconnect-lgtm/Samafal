@@ -329,6 +329,7 @@ export const fr = {
   btn_back: "Retour",
   pickup_loading: "Recherche de votre position…",
   pickup_auto: "Position détectée automatiquement.",
+  driver_map: "Votre position et le client",
 } as const;
 
 export type Key = keyof typeof fr;

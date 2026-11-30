@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { DriverForm } from "@/components/DriverForm";
@@ -20,6 +21,11 @@ import { useRideAlerts } from "@/lib/useRideAlerts";
 import { fmtDateTime, fmtNum, PLAN_WINDOW_MS } from "@/lib/pricing";
 import { zoneCoords } from "@/lib/zones";
 import type { Driver, Ride } from "@/lib/types";
+
+const TaxiMap = dynamic(() => import("@/components/TaxiMap"), {
+  ssr: false,
+  loading: () => <div className="h-full w-full bg-mist" />,
+});
 
 const isToday = (ts: number) => new Date(ts).toDateString() === new Date().toDateString();
 const tel = (p: string) => `tel:${p.replace(/\s/g, "")}`;
@@ -208,6 +214,23 @@ function Dashboard({ driver }: { driver: Driver }) {
 
   const toggleDisabled = !canWork || Boolean(active);
 
+  // Position du chauffeur pour la carte (suivie sur l'onglet Courses, même hors ligne).
+  const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  useEffect(() => {
+    if (tab !== "rides" || !("geolocation" in navigator)) return;
+    const watch = navigator.geolocation.watchPosition(
+      (p) => setMe({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000 },
+    );
+    return () => navigator.geolocation.clearWatch(watch);
+  }, [tab]);
+  const myPos = me ?? (Number.isFinite(driver.lat) && Number.isFinite(driver.lng) ? { lat: driver.lat, lng: driver.lng } : zoneCoords("centre"));
+  // La carte ne se recadre que si le chauffeur s'éloigne de plus d'environ 100 m.
+  const focusPos = { lat: Math.round(myPos.lat * 1000) / 1000, lng: Math.round(myPos.lng * 1000) / 1000 };
+  // Cible affichée sur la carte : le client à aller chercher (course en cours avant le départ, sinon la 1re demande).
+  const target = active ? (active.status === "started" ? null : active.pickup) : (requests[0]?.pickup ?? null);
+
   const [changePhoto, setChangePhoto] = useState(false);
   const nav = (
     <BottomNav
@@ -256,6 +279,16 @@ function Dashboard({ driver }: { driver: Driver }) {
 
   return (
     <>
+      <section className="relative isolate h-[40dvh] min-h-64 overflow-hidden rounded-3xl border border-line" aria-label={t("driver_map")}>
+        <TaxiMap
+          focus={target ? [focusPos, target] : [focusPos]}
+          user={myPos}
+          dest={target}
+          destLabel={target ? t("client") : undefined}
+          drivers={[{ id: driver.id, lat: myPos.lat, lng: myPos.lng, label: driver.name, selected: true, photo: driver.photoUrl }]}
+        />
+      </section>
+
       <section className="card grid gap-4 p-4">
         <div className="flex items-center gap-3">
           <Avatar name={driver.name} size={52} src={driver.photoUrl} />

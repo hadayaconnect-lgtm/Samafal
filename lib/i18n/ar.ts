@@ -330,4 +330,5 @@ export const ar: Partial<Record<Key, string>> = {
   btn_back: "رجوع",
   pickup_loading: "جارٍ تحديد موقعك…",
   pickup_auto: "تم تحديد موقعك تلقائيًا.",
+  driver_map: "موقعك والعميل",
 };
