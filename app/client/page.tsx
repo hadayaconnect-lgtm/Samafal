@@ -477,8 +477,8 @@ function Client({ me }: { me: Profile }) {
                           role="option"
                           aria-selected={false}
                           className="flex w-full items-center gap-2 border-b border-line px-3 py-3 text-start text-sm font-semibold last:border-b-0"
-                          onPointerDown={(e) => {
-                            e.preventDefault();
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
                             setDestText(sg.slice(0, 80));
                             setDestOpen(false);
                           }}
