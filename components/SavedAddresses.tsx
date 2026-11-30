@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { addrIcon, loadAddrs, saveAddrs, type SavedAddr } from "@/lib/saved-addresses";
+import { loadAddrs, saveAddrs, type SavedAddr } from "@/lib/saved-addresses";
+import { addrIconKey, PI } from "./ProfileIcons";
 import { useT } from "./LangProvider";
 
 /** « Mes adresses » : Maison, Bureau, autres. Enregistrées sur le téléphone du client. */
@@ -35,17 +36,17 @@ export function SavedAddresses() {
 
   return (
     <section className="grid gap-2" aria-label={t("prof_addresses")}>
-      <h2 className="text-sm font-extrabold">📍 {t("prof_addresses")}</h2>
+      <h2 className="text-sm font-extrabold">{t("prof_addresses")}</h2>
       <div className="card overflow-hidden">
         {list.length === 0 && !adding && <p className="p-4 text-sm text-ink/60">{t("addr_none")}</p>}
         {list.map((a) => (
           <div key={a.id} className="flex items-center gap-3 border-t border-line px-4 py-3 first:border-t-0">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-soft text-lg" aria-hidden="true">{addrIcon(a.kind)}</span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-soft text-green-dark" aria-hidden="true">{(() => { const I = addrIconKey(a.kind); return <I />; })()}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-bold">{labelOf(a)}</span>
               <span className="block truncate text-sm text-ink/70">{a.text}</span>
             </span>
-            <button type="button" className="px-2 py-1 text-lg text-ink/50" aria-label={t("addr_del")} onClick={() => remove(a.id)}>×</button>
+            <button type="button" className="px-2 py-1 text-lg text-ink/50" aria-label={t("addr_del")} onClick={() => remove(a.id)}><PI.close className="h-4 w-4" /></button>
           </div>
         ))}
         {adding ? (
@@ -59,7 +60,7 @@ export function SavedAddresses() {
                   onClick={() => setKind(k)}
                   className={`btn btn-sm border ${kind === k ? "border-green bg-green-soft font-extrabold text-green-dark ring-2 ring-green" : "border-line bg-white font-normal"}`}
                 >
-                  {addrIcon(k)} {t(k === "home" ? "addr_home" : k === "work" ? "addr_work" : "addr_other")}
+                  <span className="me-1 inline-block align-middle">{(() => { const I = addrIconKey(k); return <I className="h-4 w-4" />; })()}</span>{t(k === "home" ? "addr_home" : k === "work" ? "addr_work" : "addr_other")}
                 </button>
               ))}
             </div>
@@ -75,7 +76,7 @@ export function SavedAddresses() {
         ) : (
           list.length < 10 && (
             <button type="button" className="flex w-full items-center gap-3 border-t border-line px-4 py-3 text-start first:border-t-0" onClick={() => setAdding(true)}>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-taxi/20 text-lg" aria-hidden="true">＋</span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-taxi/20 text-ink" aria-hidden="true"><PI.plus /></span>
               <span className="font-bold">{t("addr_add")}</span>
             </button>
           )

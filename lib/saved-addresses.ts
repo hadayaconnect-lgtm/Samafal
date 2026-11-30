@@ -18,4 +18,3 @@ export function saveAddrs(list: SavedAddr[]): void {
   }
 }
 
-export const addrIcon = (k: SavedAddr["kind"]) => (k === "home" ? "🏠" : k === "work" ? "🏢" : "📍");

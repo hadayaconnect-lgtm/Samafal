@@ -7,6 +7,7 @@ import { deleteMyAccount } from "@/lib/store";
 import { HELP_PHONE, HELP_PHONE_LABEL } from "@/lib/config";
 import { useT } from "./LangProvider";
 import { SavedAddresses } from "./SavedAddresses";
+import { PI } from "./ProfileIcons";
 
 export type NavTab<T extends string> = { id: T; label: string; icon: ReactNode };
 
@@ -74,9 +75,9 @@ export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: st
         </div>
       )}
       <section className="grid gap-2" aria-label={t("prof_appearance")}>
-        <h2 className="text-sm font-extrabold">🎨 {t("prof_appearance")}</h2>
+        <h2 className="text-sm font-extrabold">{t("prof_appearance")}</h2>
         <div className="card flex items-center gap-3 p-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-soft text-lg" aria-hidden="true">🌐</span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-soft text-green-dark" aria-hidden="true"><PI.globe /></span>
           <label className="font-bold" htmlFor="nav-lang">{t("language")}</label>
           <select id="nav-lang" className="field ms-auto w-auto min-w-0 flex-1" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => (
@@ -96,7 +97,7 @@ export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: st
             <span className="text-ink/40" aria-hidden="true">›</span>
           </a>
           <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={`tel:${HELP_PHONE}`}>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft" aria-hidden="true">📞</span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft text-green-dark" aria-hidden="true"><PI.phone className="h-5 w-5" /></span>
             <span className="flex-1 font-semibold">{`${t("help_call")} · ${HELP_PHONE_LABEL}`}</span>
             <span className="text-ink/40" aria-hidden="true">›</span>
           </a>
@@ -105,12 +106,12 @@ export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: st
       <div className="card px-4 py-2">
         <p className="pt-2 text-xs font-bold uppercase tracking-wide text-ink/60">{t("about_title")}</p>
           <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={"/conditions"} target="_blank" rel="noopener noreferrer">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft" aria-hidden="true">📄</span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft text-green-dark" aria-hidden="true"><PI.doc className="h-5 w-5" /></span>
             <span className="flex-1 font-semibold">{t("about_terms")}</span>
             <span className="text-ink/40" aria-hidden="true">›</span>
           </a>
           <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={"/confidentialite"} target="_blank" rel="noopener noreferrer">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft" aria-hidden="true">🔒</span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft text-green-dark" aria-hidden="true"><PI.lock className="h-5 w-5" /></span>
             <span className="flex-1 font-semibold">{t("about_privacy")}</span>
             <span className="text-ink/40" aria-hidden="true">›</span>
           </a>
@@ -145,8 +146,8 @@ export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: st
             </div>
           </div>
         ) : (
-          <button type="button" className="btn btn-ghost text-bad" onClick={() => setAskDel(true)}>
-            🗑 {t("del_account")}
+          <button type="button" className="btn btn-ghost gap-2 text-bad" onClick={() => setAskDel(true)}>
+            <PI.trash className="h-4 w-4" /> {t("del_account")}
           </button>
         ))}
       {ask ? (

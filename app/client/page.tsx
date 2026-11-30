@@ -18,7 +18,7 @@ import { useRideAlerts } from "@/lib/useRideAlerts";
 import { claimPaid, commentRide, rateRide, requestRide, setRideStatus } from "@/lib/store";
 import { reverseAddress } from "@/lib/geocode";
 import { localPlaces, searchPlaces } from "@/lib/places";
-import { addrIcon, loadAddrs, type SavedAddr } from "@/lib/saved-addresses";
+import { loadAddrs, type SavedAddr } from "@/lib/saved-addresses";
 import { nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
 import { etaMin, roadKm, type LatLng } from "@/lib/geo";
 import { DEFAULT_OFFER, fmtDateTime, fmtNum, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, WALLET_OPERATORS } from "@/lib/pricing";
@@ -241,7 +241,7 @@ function Client({ me }: { me: Profile }) {
   const savedItems = destOpen && mode !== "sambil"
     ? savedAddrs
         .filter((a) => !qn || a.text.toLowerCase().includes(qn) || (a.kind === "home" ? t("addr_home") : a.kind === "work" ? t("addr_work") : a.name).toLowerCase().startsWith(qn))
-        .map((a) => ({ label: `${addrIcon(a.kind)} ${a.kind === "home" ? t("addr_home") : a.kind === "work" ? t("addr_work") : a.name || t("addr_other")} · ${a.text}`, value: a.text }))
+        .map((a) => ({ label: `${a.kind === "home" ? t("addr_home") : a.kind === "work" ? t("addr_work") : a.name || t("addr_other")} · ${a.text}`, value: a.text }))
     : [];
   const placeItems = destOpen && mode !== "sambil" ? [...localPlaces(destText), ...remote.filter((r) => !localPlaces(destText).includes(r))].map((x) => ({ label: x, value: x })) : [];
   const suggestions = [...savedItems, ...placeItems].slice(0, 14);
