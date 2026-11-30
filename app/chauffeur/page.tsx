@@ -285,7 +285,7 @@ function Dashboard({ driver }: { driver: Driver }) {
           user={myPos}
           dest={target}
           destLabel={target ? t("client") : undefined}
-          drivers={[{ id: driver.id, lat: myPos.lat, lng: myPos.lng, label: driver.name, selected: true, photo: driver.photoUrl }]}
+          drivers={[{ id: driver.id, lat: myPos.lat, lng: myPos.lng, label: driver.name, selected: true }]}
         />
       </section>
 

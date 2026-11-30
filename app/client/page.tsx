@@ -324,8 +324,8 @@ function Client({ me }: { me: Profile }) {
 
   const mapDrivers =
     showRide && rideDriver
-      ? [{ id: rideDriver.id, lat: rideDriver.lat, lng: rideDriver.lng, label: rideDriver.name, selected: true, photo: rideDriver.photoUrl }]
-      : nearby.map((n) => ({ id: n.d.id, lat: n.d.lat, lng: n.d.lng, label: n.d.name, selected: n.d.id === sel?.d.id, photo: n.d.photoUrl }));
+      ? [{ id: rideDriver.id, lat: rideDriver.lat, lng: rideDriver.lng, label: rideDriver.name, selected: true }]
+      : nearby.map((n) => ({ id: n.d.id, lat: n.d.lat, lng: n.d.lng, label: n.d.name, selected: n.d.id === sel?.d.id }));
 
   const startPt: LatLng = showRide && ride ? ride.pickup : pos;
   const focusDriver = showRide && rideDriver ? rideDriver : sel?.d;
