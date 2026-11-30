@@ -236,6 +236,14 @@ function Client({ me }: { me: Profile }) {
   }, [destText, destOpen]);
   const suggestions = destOpen && mode !== "sambil" ? [...localPlaces(destText), ...remote.filter((r) => !localPlaces(destText).includes(r))].slice(0, 14) : [];
 
+  // Quand la liste de suggestions s'ouvre, le champ Destination remonte en haut de la fiche : la liste reste visible au-dessus du clavier.
+  const hasSugg = suggestions.length > 0;
+  useEffect(() => {
+    if (!hasSugg) return;
+    const id = setTimeout(() => document.getElementById("dest")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    return () => clearTimeout(id);
+  }, [hasSugg]);
+
   function goNext() {
     const from = fromText.trim();
     const to = destText.trim();
@@ -469,7 +477,7 @@ function Client({ me }: { me: Profile }) {
                   />
                 </div>
                 {suggestions.length > 0 && (
-                  <ul className="-mt-1 max-h-56 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white shadow-sm" role="listbox" aria-label={t("destination")}>
+                  <ul className="-mt-1 max-h-56 overflow-y-auto rounded-2xl border border-line bg-white shadow-sm" role="listbox" aria-label={t("destination")}>
                     {suggestions.map((sg) => (
                       <li key={sg}>
                         <button
@@ -490,6 +498,7 @@ function Client({ me }: { me: Profile }) {
                     ))}
                   </ul>
                 )}
+                {suggestions.length > 0 && <div aria-hidden="true" className="h-64" />}
                 {mode !== "sambil" && fromAuto && <p className="text-xs text-green-dark">{t("pickup_auto")}</p>}
                 {mode !== "sambil" && gpsError && <p className="text-sm text-bad">{t("gps_error")}</p>}
                 {placeError && <p className="text-sm text-bad">{t(mode === "sambil" ? "sambil_need" : "place_need")}</p>}
