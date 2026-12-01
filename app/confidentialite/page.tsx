@@ -22,6 +22,11 @@ export default function Privacy() {
         <ul className="list-disc ps-5">
           <li>Votre nom, votre numéro de téléphone et, pour les clients, votre adresse e-mail.</li>
           <li>Votre position, lorsque vous utilisez « Ma position » (client) ou lorsque vous êtes disponible (chauffeur).</li>
+          <li>
+            Chauffeur : tant que vous êtes disponible ou en course, la position est partagée avec les clients, y compris lorsque
+            l'écran est verrouillé ou que l'application est en arrière-plan (une notification reste affichée). Elle s'arrête quand
+            vous passez « Hors ligne » ou vous vous déconnectez. Aucun suivi n'a lieu pour les clients.
+          </li>
           <li>Vos courses : départ, destination, prix proposé, statut et mode de paiement.</li>
           <li>Pour les chauffeurs : plaque, véhicule, photo du taxi (visible par les clients), numéro de portefeuille mobile, notes d’inspection.</li>
           <li>Les commentaires que les clients laissent après une course (affichés avec le seul prénom).</li>

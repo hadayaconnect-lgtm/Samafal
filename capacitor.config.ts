@@ -17,7 +17,7 @@ const config: CapacitorConfig = {
     errorPath: "offline.html",
   },
   // Le site reconnaît la version de la coque (TaxiBell/5) pour activer le son personnalisé.
-  android: { backgroundColor: "#0b2e22", appendUserAgent: "TaxiBell/8" },
+  android: { backgroundColor: "#0b2e22", appendUserAgent: "TaxiBell/9" },
   plugins: {
     LocalNotifications: {
       smallIcon: "ic_stat_taxibell",

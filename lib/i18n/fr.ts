@@ -343,6 +343,17 @@ export const fr = {
   addr_save: "Enregistrer",
   client_at: "Client à {d}",
   drv_my_taxi: "Mon taxi",
+  bg_info_title: "Partage de votre position",
+  bg_info_1: "TaxiBell utilise votre position GPS pendant que vous êtes disponible ou en course.",
+  bg_info_2: "Le suivi continue quand l'écran est verrouillé ou que vous utilisez une autre application. Une notification reste affichée pendant ce temps.",
+  bg_info_3: "Votre position permet aux clients de trouver les taxis disponibles près d'eux.",
+  bg_info_4: "Vous arrêtez le suivi à tout moment en passant « Hors ligne ». Il n'est pas actif quand vous êtes hors ligne.",
+  bg_info_ok: "J'ai compris, continuer",
+  bg_info_no: "Annuler",
+  bg_notif_title: "TaxiBell : vous êtes visible des clients",
+  bg_notif_text: "Position partagée. Passez « Hors ligne » pour arrêter.",
+  bg_denied: "Autorisez la localisation de TaxiBell pour rester visible écran verrouillé.",
+  bg_denied_btn: "Ouvrir les réglages",
 } as const;
 
 export type Key = keyof typeof fr;

@@ -15,7 +15,16 @@ import { TopBar } from "@/components/TopBar";
 import { BottomNav, NavIcons, NAV_H, SettingsPanel } from "@/components/BottomNav";
 import { AuthGate } from "@/components/AuthGate";
 import { LocationGate } from "@/components/LocationGate";
+import { createPortal } from "react-dom";
 import { signOut } from "@/lib/auth";
+import {
+  acceptTrackingInfo,
+  nativeTrackingAvailable,
+  openTrackingSettings,
+  startNativeTracking,
+  stopNativeTracking,
+  trackingInfoAccepted,
+} from "@/lib/tracking";
 import { confirmPaid, patchDriver, registerDriver, setRideStatus, setTaxiPhoto, uploadTaxiPhoto } from "@/lib/store";
 import { useAct, useApp } from "@/lib/useApp";
 import { useRideAlerts } from "@/lib/useRideAlerts";
@@ -198,8 +207,33 @@ function Dashboard({ driver }: { driver: Driver }) {
 
   // Partage de position GPS tant que le chauffeur est disponible ou en course.
   const tracking = driver.available || Boolean(active);
+
+  // Application Android récente : service GPS natif (reste actif écran verrouillé). Sinon, ancien suivi ci-dessous.
+  const [bg, setBg] = useState<"idle" | "on" | "denied">("idle");
+  const [showInfo, setShowInfo] = useState(false);
   useEffect(() => {
-    if (!tracking || !("geolocation" in navigator)) return;
+    if (!nativeTrackingAvailable()) return;
+    if (!tracking) {
+      setBg("idle");
+      void stopNativeTracking();
+      return;
+    }
+    let alive = true;
+    void startNativeTracking(
+      driver.id,
+      { title: t("bg_notif_title"), message: t("bg_notif_text") },
+      () => alive && setBg("denied"),
+    ).then((r) => {
+      if (alive) setBg(r === "on" ? "on" : r === "denied" ? "denied" : "idle");
+    });
+    return () => {
+      alive = false; // on ne coupe PAS le service natif ici : il doit continuer quand l'application se ferme
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [driver.id, tracking]);
+
+  useEffect(() => {
+    if (!tracking || bg === "on" || !("geolocation" in navigator)) return;
     let last = 0;
     const watch = navigator.geolocation.watchPosition(
       (p) => {
@@ -212,7 +246,7 @@ function Dashboard({ driver }: { driver: Driver }) {
       { enableHighAccuracy: true, maximumAge: 5000 },
     );
     return () => navigator.geolocation.clearWatch(watch);
-  }, [driver.id, tracking]);
+  }, [driver.id, tracking, bg]);
 
   const toggleDisabled = !canWork || Boolean(active);
 
@@ -330,7 +364,14 @@ function Dashboard({ driver }: { driver: Driver }) {
           aria-checked={driver.available}
           aria-label={t(driver.available ? "available_off" : "available_on")}
           disabled={toggleDisabled}
-          onClick={() => act(patchDriver(driver.id, { available: !driver.available }))}
+          onClick={() => {
+            // Première mise en ligne dans l'application Android récente : information avant la demande d'autorisation.
+            if (!driver.available && nativeTrackingAvailable() && !trackingInfoAccepted()) {
+              setShowInfo(true);
+              return;
+            }
+            act(patchDriver(driver.id, { available: !driver.available }));
+          }}
           className={`flex w-full items-center justify-between gap-4 rounded-2xl p-4 text-start transition disabled:cursor-not-allowed disabled:opacity-50 ${
             driver.available ? "bg-green text-white" : "bg-mist text-ink"
           }`}
@@ -350,6 +391,56 @@ function Dashboard({ driver }: { driver: Driver }) {
             />
           </span>
         </button>
+
+        {bg === "denied" && (
+          <div className="grid gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+            <p>{t("bg_denied")}</p>
+            <button type="button" className="btn btn-ghost btn-sm w-fit" onClick={() => void openTrackingSettings()}>
+              {t("bg_denied_btn")}
+            </button>
+          </div>
+        )}
+
+        {showInfo &&
+          createPortal(
+          <div
+            className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/45 sm:items-center"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bg-info-title"
+          >
+            <div className="grid max-h-[90dvh] w-full max-w-md gap-3 overflow-y-auto rounded-t-3xl bg-white p-5 sm:rounded-3xl">
+              <h2 id="bg-info-title" className="text-lg font-bold text-ink">
+                {t("bg_info_title")}
+              </h2>
+              <ul className="grid gap-2 text-sm text-ink">
+                {(["bg_info_1", "bg_info_2", "bg_info_3", "bg_info_4"] as const).map((k) => (
+                  <li key={k} className="flex gap-2">
+                    <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-green" />
+                    <span>{t(k)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="grid gap-2 pt-1">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    acceptTrackingInfo();
+                    setShowInfo(false);
+                    act(patchDriver(driver.id, { available: true }));
+                  }}
+                >
+                  {t("bg_info_ok")}
+                </button>
+                <button type="button" className="btn btn-ghost" onClick={() => setShowInfo(false)}>
+                  {t("bg_info_no")}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
       </section>
 
       <section className="rounded-2xl bg-ink p-4 text-white">

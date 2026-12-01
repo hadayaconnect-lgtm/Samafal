@@ -86,6 +86,13 @@ export async function signOut() {
     /* stockage indisponible */
   }
   await forgetPush();
+  // Le suivi GPS natif du chauffeur s'arrête et son secret est révoqué (avant la fin de la session).
+  try {
+    const { stopNativeTracking } = await import("./tracking");
+    await stopNativeTracking();
+  } catch {
+    /* pas de suivi natif */
+  }
   await supabase.auth.signOut();
 }
 
