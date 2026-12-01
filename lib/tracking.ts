@@ -40,6 +40,8 @@ interface BgPlugin {
 const Bg = registerPlugin<BgPlugin>("BackgroundGeolocation");
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://vhifrqcllkspckndwvkc.supabase.co";
+// Nom réel de la fonction Supabase (« super-worker » : position + secret, vérification JWT désactivée).
+const FN = "super-worker";
 const FLAG = "taxibell:bg"; // « 1 » tant que le suivi natif est démarré
 const DISCLOSED = "taxibell:bg-info"; // « 1 » quand le chauffeur a lu l'information et accepté
 
@@ -82,7 +84,7 @@ export async function startNativeTracking(
 ): Promise<TrackState> {
   if (!nativeTrackingAvailable()) return "unavailable";
   try {
-    const { data, error } = await supabase.functions.invoke("tracking-secret", { body: { action: "start" } });
+    const { data, error } = await supabase.functions.invoke(FN, { body: { action: "start" } });
     const secret = (data as { secret?: string } | null)?.secret;
     if (error || !secret) return "error";
 
@@ -94,7 +96,7 @@ export async function startNativeTracking(
         stale: false,
         distanceFilter: 0,
         minIntervalMs: SEND_EVERY_MS,
-        url: `${SUPABASE_URL}/functions/v1/driver-location`,
+        url: `${SUPABASE_URL}/functions/v1/${FN}`,
         headers: { "x-driver": driverId, "x-secret": secret },
       },
       (_loc, err) => {
@@ -130,7 +132,7 @@ export async function stopNativeTracking(): Promise<void> {
   if (!wasOn) return;
   write(FLAG, null);
   try {
-    await supabase.functions.invoke("tracking-secret", { body: { action: "revoke" } });
+    await supabase.functions.invoke(FN, { body: { action: "revoke" } });
   } catch {
     /* le secret expire de toute façon après 16 h */
   }
