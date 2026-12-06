@@ -39,6 +39,10 @@ header{position:sticky;top:0;z-index:10;background:rgba(11,58,38,.96);backdrop-f
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .road{background:#0a2e1e;border-radius:22px;padding:26px 22px 18px;border:1px solid rgba(255,255,255,.08)}
 .road svg{width:100%;height:auto;display:block}
+.taxi{transform:translate(130px,112px);animation:drive 7s linear infinite}
+@keyframes drive{from{transform:translate(-140px,112px)}to{transform:translate(380px,112px)}}
+@media (prefers-reduced-motion:reduce){.taxi{animation:none}}
+
 section{padding:68px 0}
 section h2{font-size:clamp(26px,4vw,38px)}
 .sub{color:var(--muted);max-width:40em;margin-bottom:34px}
@@ -94,7 +98,7 @@ section{padding:52px 0}
     </div>
   </div>
   <div class="road" aria-hidden="true">
-    <svg viewBox="0 0 360 200"><rect width="360" height="200" rx="14" fill="#0a2e1e"/><circle cx="290" cy="46" r="22" fill="#f5b617" opacity=".9"/><g fill="#12503a"><rect x="14" y="92" width="34" height="68"/><rect x="58" y="70" width="30" height="90"/><rect x="98" y="104" width="40" height="56"/><rect x="214" y="84" width="34" height="76"/><rect x="256" y="100" width="44" height="60"/><rect x="310" y="76" width="34" height="84"/></g><rect y="160" width="360" height="40" fill="#071f15"/><g stroke="#f5b617" stroke-width="3" stroke-dasharray="18 14"><line x1="0" y1="182" x2="360" y2="182"/></g><g transform="translate(130 112)"><path d="M0 38 L8 14 Q10 8 18 8 L56 8 Q64 8 67 14 L76 38 Z" fill="#fff"/><rect x="26" y="-4" width="24" height="12" rx="3" fill="#f5b617"/><rect x="-2" y="34" width="82" height="16" rx="6" fill="#fff"/><circle cx="18" cy="52" r="9" fill="#0a2e1e" stroke="#fff" stroke-width="3"/><circle cx="60" cy="52" r="9" fill="#0a2e1e" stroke="#fff" stroke-width="3"/><path d="M82 38 L120 28 L120 48 Z" fill="#f5b617" opacity=".25"/></g></svg>
+    <svg viewBox="0 0 360 200"><rect width="360" height="200" rx="14" fill="#0a2e1e"/><circle cx="290" cy="46" r="22" fill="#f5b617" opacity=".9"/><g fill="#12503a"><rect x="14" y="92" width="34" height="68"/><rect x="58" y="70" width="30" height="90"/><rect x="98" y="104" width="40" height="56"/><rect x="214" y="84" width="34" height="76"/><rect x="256" y="100" width="44" height="60"/><rect x="310" y="76" width="34" height="84"/></g><rect y="160" width="360" height="40" fill="#071f15"/><g stroke="#f5b617" stroke-width="3" stroke-dasharray="18 14"><line x1="0" y1="182" x2="360" y2="182"/></g><g class="taxi"><path d="M0 38 L8 14 Q10 8 18 8 L56 8 Q64 8 67 14 L76 38 Z" fill="#fff"/><rect x="26" y="-4" width="24" height="12" rx="3" fill="#f5b617"/><rect x="-2" y="34" width="82" height="16" rx="6" fill="#fff"/><circle cx="18" cy="52" r="9" fill="#0a2e1e" stroke="#fff" stroke-width="3"/><circle cx="60" cy="52" r="9" fill="#0a2e1e" stroke="#fff" stroke-width="3"/><path d="M82 38 L120 28 L120 48 Z" fill="#f5b617" opacity=".25"/></g></svg>
   </div>
 </div></div>
 
