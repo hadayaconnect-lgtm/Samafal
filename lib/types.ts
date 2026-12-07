@@ -52,6 +52,9 @@ export type Ride = {
   kind: "taxi" | "sambil";
   /** Ce qu'il faut livrer (Sambil). */
   parcel: string;
+  /** Course commandée pour quelqu'un d'autre : nom et téléphone de la personne transportée (vides sinon). */
+  forName: string;
+  forPhone: string;
   payStatus: PayStatus;
   status: RideStatus;
   createdAt: number;

@@ -459,11 +459,11 @@ function Dashboard({ driver }: { driver: Driver }) {
           <div className="flex items-center gap-3">
             <Avatar name={active.clientName} />
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-ink/60">{t("client")}</p>
-              <p className="truncate font-bold">{active.clientName}</p>
-              <p className="text-sm text-ink/70" dir="ltr">{active.clientPhone}</p>
+              <p className="text-xs text-ink/60">{active.forName ? t("who_by", { name: active.clientName }) : t("client")}</p>
+              <p className="truncate font-bold">{active.forName ? t("who_for", { name: active.forName }) : active.clientName}</p>
+              <p className="text-sm text-ink/70" dir="ltr">{active.forName ? active.forPhone : active.clientPhone}</p>
             </div>
-            <a className="btn btn-ghost btn-sm" href={tel(active.clientPhone)}>
+            <a className="btn btn-ghost btn-sm" href={tel(active.forName ? active.forPhone : active.clientPhone)}>
               <PhoneIcon className="h-4 w-4" />
               {t("call")}
             </a>
@@ -538,8 +538,8 @@ function Dashboard({ driver }: { driver: Driver }) {
                 </div>
                 <div className="flex items-center gap-3">
                   <Avatar name={r.clientName} size={36} />
-                  <p className="min-w-0 flex-1 truncate font-bold">{r.clientName}</p>
-                  <a className="btn btn-ghost btn-sm" href={tel(r.clientPhone)}>
+                  <p className="min-w-0 flex-1 truncate font-bold">{r.forName ? t("who_for", { name: r.forName }) : r.clientName}</p>
+                  <a className="btn btn-ghost btn-sm" href={tel(r.forName ? r.forPhone : r.clientPhone)}>
                     <PhoneIcon className="h-4 w-4" />
                     {t("call")}
                   </a>
@@ -564,7 +564,7 @@ function Dashboard({ driver }: { driver: Driver }) {
           <h2 className="text-sm font-bold">{t("sched_title")}</h2>
           {planned.map((r) => (
             <div key={r.id} className="card grid gap-3 border-2 border-taxi p-4">
-              <p className="font-semibold">{r.clientName}</p>
+              <p className="font-semibold">{r.forName ? t("who_for", { name: r.forName }) : r.clientName}</p>
               <RideLine ride={r} />
               <button type="button" className="btn btn-danger btn-sm" onClick={() => act(setRideStatus(r.id, "cancelled"))}>
                 {t("cancel_ride")}

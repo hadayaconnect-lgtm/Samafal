@@ -73,6 +73,10 @@ function Client({ me }: { me: Profile }) {
   const [destText, setDestText] = useState("");
   // Sambil : livraison d'un colis avec les mêmes chauffeurs.
   const [mode, setMode] = useState<"taxi" | "sambil">("taxi");
+  // Course pour quelqu'un d'autre : prénom et numéro de la personne transportée.
+  const [forOther, setForOther] = useState(false);
+  const [otherName, setOtherName] = useState("");
+  const [otherPhone, setOtherPhone] = useState("");
   const [parcel, setParcel] = useState("");
   const [fromText, setFromText] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
@@ -295,6 +299,11 @@ function Client({ me }: { me: Profile }) {
       }
       return;
     }
+    const otherDigits = otherPhone.replace(/\D/g, "");
+    if (mode === "taxi" && forOther && (otherName.trim().length < 2 || otherDigits.length < 8)) {
+      setPlaceError(true);
+      return;
+    }
     setPlaceError(false);
     let scheduledAt: string | null = null;
     if (when === "later") {
@@ -320,6 +329,8 @@ function Client({ me }: { me: Profile }) {
         scheduledAt,
         kind: mode,
         parcel: parcel.trim(),
+        forName: mode === "taxi" && forOther ? otherName.trim() : "",
+        forPhone: mode === "taxi" && forOther ? "+253" + otherDigits.slice(-8) : "",
         price,
       }).then((id) => {
         if (scheduledAt) {
@@ -512,6 +523,36 @@ function Client({ me }: { me: Profile }) {
                 {mode !== "sambil" && fromAuto && <p className="text-xs text-green-dark">{t("pickup_auto")}</p>}
                 {mode !== "sambil" && gpsError && <p className="text-sm text-bad">{t("gps_error")}</p>}
                 {placeError && <p className="text-sm text-bad">{t(mode === "sambil" ? "sambil_need" : "place_need")}</p>}
+                {mode === "taxi" && (
+                  <div className="grid gap-2">
+                    <span className="label">{t("who_title")}</span>
+                    <div className="grid grid-cols-2 gap-2" role="group">
+                      {[false, true].map((v) => (
+                        <button
+                          key={String(v)}
+                          type="button"
+                          aria-pressed={forOther === v}
+                          onClick={() => setForOther(v)}
+                          className={`btn btn-sm border ${forOther === v ? "border-ink bg-ink text-white" : "border-line bg-white text-ink"}`}
+                        >
+                          {t(v ? "who_other" : "who_me")}
+                        </button>
+                      ))}
+                    </div>
+                    {forOther && (
+                      <div className="grid gap-2 rounded-2xl bg-mist p-3">
+                        <label className="label" htmlFor="other-name">{t("who_name")}</label>
+                        <input id="other-name" className={`field ${placeError && otherName.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`} value={otherName} onChange={(e) => setOtherName(e.target.value)} placeholder={t("who_name_ph")} autoComplete="off" />
+                        <label className="label" htmlFor="other-phone">{t("who_phone")}</label>
+                        <div className="flex items-center gap-2" dir="ltr">
+                          <span className="rounded-xl bg-white px-3 py-3 font-semibold">+253</span>
+                          <input id="other-phone" className={`field ${placeError && otherPhone.replace(/\D/g, "").length < 8 ? "border-bad ring-2 ring-bad/30" : ""}`} inputMode="tel" value={otherPhone} onChange={(e) => setOtherPhone(e.target.value)} placeholder="77 00 00 00" autoComplete="off" />
+                        </div>
+                        <p className="text-xs text-ink/60">{t("who_hint")}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </section>
                   <section aria-label={t("when_label")}>
                     <span className="label">{t("when_label")}</span>
