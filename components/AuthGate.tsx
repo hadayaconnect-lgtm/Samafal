@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ADMIN_EMAIL,
@@ -22,6 +23,7 @@ import {
 import { registerPush } from "@/lib/push";
 import { useT } from "./LangProvider";
 import { TopBar } from "./TopBar";
+import { ChevronIcon } from "./Icons";
 
 export function AuthGate({
   title,
@@ -129,7 +131,15 @@ export function AuthGate({
   return (
     <div className={fullScreen ? "min-h-dvh bg-mist" : "min-h-dvh"}>
       <TopBar title={title} />
-      <main className="mx-auto grid max-w-md gap-4 p-4 pt-8">{body}</main>
+      <main className="mx-auto grid max-w-md gap-4 p-4 pt-8">
+        {!loading && !session && role !== "union" && (
+          <Link href="/?choose=1" className="btn btn-ghost btn-sm w-fit">
+            <ChevronIcon className="h-4 w-4 rotate-180 rtl:rotate-0" />
+            {t("btn_back")}
+          </Link>
+        )}
+        {body}
+      </main>
     </div>
   );
 }

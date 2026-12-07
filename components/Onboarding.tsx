@@ -9,9 +9,9 @@ import { ChevronIcon, PinIcon, WheelIcon } from "./Icons";
 const BADGE: Record<string, string> = { fr: "Fr", en: "En", so: "So", ar: "ع" };
 
 /** Premier lancement : 1) choix de la langue, 2) « taxi » ou « chauffeur ». Une seule question par écran. */
-export function Onboarding({ onPick }: { onPick: (href: "/client" | "/chauffeur") => void }) {
+export function Onboarding({ onPick, start = "lang" }: { onPick: (href: "/client" | "/chauffeur") => void; start?: "lang" | "role" }) {
   const { t, lang, setLang } = useT();
-  const [step, setStep] = useState<"lang" | "role">("lang");
+  const [step, setStep] = useState<"lang" | "role">(start);
 
   const dots = (n: number) => (
     <div className="mb-6 flex gap-1.5" aria-hidden="true">

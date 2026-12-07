@@ -45,6 +45,8 @@ function HomeScreen() {
   const [checking, setChecking] = useState(true);
   // Premier lancement (jamais passé par le choix langue / rôle) : on affiche l'accueil guidé.
   const [firstRun, setFirstRun] = useState(false);
+  // Retour depuis l'écran de connexion (?choose=1) : on rouvre directement « taxi ou chauffeur ».
+  const [startStep, setStartStep] = useState<"lang" | "role">("lang");
   // Le logo animé reste visible un court instant à l'ouverture de l'application (une fois par session).
   const [introDone, setIntroDone] = useState(false);
   useEffect(() => {
@@ -88,7 +90,11 @@ function HomeScreen() {
     void supabase.auth.getSession().then(async ({ data }) => {
       if (!data.session) {
         try {
-          if (!wantHome && localStorage.getItem("tb:onboarded") !== "1") setFirstRun(true);
+          const choose = new URLSearchParams(window.location.search).has("choose");
+          if (choose) {
+            setStartStep("role");
+            setFirstRun(true);
+          } else if (!wantHome && localStorage.getItem("tb:onboarded") !== "1") setFirstRun(true);
         } catch {
           /* stockage indisponible */
         }
@@ -129,6 +135,7 @@ function HomeScreen() {
   if (firstRun)
     return (
       <Onboarding
+        start={startStep}
         onPick={(href) => {
           try {
             localStorage.setItem("tb:onboarded", "1");
