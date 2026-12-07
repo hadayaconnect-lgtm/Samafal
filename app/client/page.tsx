@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { CheckIcon, ChevronIcon, PhoneIcon, PinIcon } from "@/components/Icons";
 import { TopBar } from "@/components/TopBar";
-import { BottomNav, NavIcons, NAV_H, SettingsPanel } from "@/components/BottomNav";
+import { NavIcons, SettingsPanel } from "@/components/BottomNav";
 import { useT } from "@/components/LangProvider";
 import { AuthGate } from "@/components/AuthGate";
 import { LocationGate } from "@/components/LocationGate";
@@ -108,7 +108,7 @@ function Client({ me }: { me: Profile }) {
     : MIN_OFFER;
   const setPrice = (fn: (p: number) => number) => setPriceText(String(fn(price)));
   const [rideId, setRideId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"home" | "plan" | "other" | "history" | "profile">("home");
+  const [tab, setTab] = useState<"menu" | "home" | "plan" | "other" | "history" | "profile">("menu");
   useEffect(() => setSavedAddrs(loadAddrs()), [tab]);
 
   const sheetRef = useRef<HTMLElement>(null);
@@ -184,7 +184,7 @@ function Client({ me }: { me: Profile }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [app.ready, rideId]);
   const rideDriver = ride ? app.drivers.find((d) => d.id === ride.driverId) : undefined;
-  const showRide = tab === "home" && rideActive && ride !== undefined && rideDriver !== undefined;
+  const showRide = (tab === "home" || tab === "menu") && rideActive && ride !== undefined && rideDriver !== undefined;
 
   function locate() {
     if (!("geolocation" in navigator)) {
@@ -347,7 +347,10 @@ function Client({ me }: { me: Profile }) {
           setWhen("now");
           setWp(null);
           setTab("history");
-        } else saveRideId(id);
+        } else {
+          saveRideId(id);
+          setTab("menu");
+        }
       }).finally(() => { setBooking(false); setStep(1); }),
     );
   }
@@ -370,7 +373,7 @@ function Client({ me }: { me: Profile }) {
           userLabel={t("pickup")}
           drivers={mapDrivers}
           onSelect={showRide ? undefined : setSelectedId}
-          bottomPad={sheetH + 72}
+          bottomPad={sheetH + 16}
         />
       </div>
 
@@ -380,13 +383,55 @@ function Client({ me }: { me: Profile }) {
 
       <main
         ref={sheetRef}
-        style={{ bottom: NAV_H }}
+        style={{ bottom: 0, paddingBottom: "env(safe-area-inset-bottom)" }}
         className="absolute inset-x-0 z-20 mx-auto max-h-[60dvh] max-w-xl overflow-y-auto rounded-t-[2rem] bg-white shadow-[0_-14px_40px_rgba(11,58,38,0.20)]"
       >
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
+        {tab !== "menu" && !showRide && (step === 1 || tab === "history" || tab === "profile") && (
+          <div className="flex items-center gap-2 px-4 pt-3">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTab("menu")}>
+              <ChevronIcon className="h-4 w-4 rotate-180 rtl:rotate-0" />
+              {t("btn_back")}
+            </button>
+            {(tab === "home" || tab === "plan" || tab === "other") && <h2 className="font-bold">{t(tab === "home" ? "menu_now" : tab === "plan" ? "plan_title" : "other_title")}</h2>}
+          </div>
+        )}
 
         {showRide && ride && rideDriver ? (
           <RidePanel ride={ride} driver={rideDriver} onDone={() => saveRideId(null)} />
+        ) : tab === "menu" ? (
+          <div className="grid gap-3 p-4">
+            <h2 className="text-xl font-bold">{t("menu_title")}</h2>
+            {(
+              [
+                { id: "home", icon: NavIcons.car, title: "menu_now", sub: "menu_now_sub", cls: "bg-ink text-white", ic: "bg-taxi text-[#2b1f00]" },
+                { id: "plan", icon: NavIcons.calendar, title: "plan_title", sub: "menu_plan_sub", cls: "bg-green-soft", ic: "bg-white text-green-dark" },
+                { id: "other", icon: NavIcons.users, title: "other_title", sub: "menu_other_sub", cls: "bg-green-soft", ic: "bg-white text-green-dark" },
+              ] as const
+            ).map((m) => (
+              <button key={m.id} type="button" onClick={() => setTab(m.id)} className={`flex items-center gap-3 rounded-2xl p-4 text-start ${m.cls}`}>
+                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${m.ic}`}>{m.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">{t(m.title)}</span>
+                  <span className="block text-sm opacity-75">{t(m.sub)}</span>
+                </span>
+                <ChevronIcon className="h-5 w-5 rtl:rotate-180" />
+              </button>
+            ))}
+            <div className="grid grid-cols-2 gap-3">
+              {(
+                [
+                  { id: "history", icon: NavIcons.history, title: "menu_hist" },
+                  { id: "profile", icon: NavIcons.profile, title: "nav_profile" },
+                ] as const
+              ).map((m) => (
+                <button key={m.id} type="button" onClick={() => setTab(m.id)} className="flex items-center gap-2 rounded-2xl border border-line bg-white p-3 text-start font-bold">
+                  <span className="text-green-dark">{m.icon}</span>
+                  {t(m.title)}
+                </button>
+              ))}
+            </div>
+          </div>
         ) : tab === "history" ? (
           <div className="grid gap-4 p-4">
             <section className="grid gap-2" aria-label={t("sched_title")}>
@@ -535,7 +580,6 @@ function Client({ me }: { me: Profile }) {
               </section>
                   {tab !== "home" && (
                   <section className="card grid gap-4 p-4" aria-label={t(tab === "plan" ? "plan_title" : "other_title")}>
-                    <h2 className="text-lg font-bold">{t(tab === "plan" ? "plan_title" : "other_title")}</h2>
                 {tab === "other" && mode === "taxi" && (
                   <div className="grid gap-2">
                     {forOther && (
@@ -772,17 +816,6 @@ function Client({ me }: { me: Profile }) {
         )}
       </main>
 
-      <BottomNav
-        active={tab}
-        onChange={setTab}
-        tabs={[
-          { id: "home", label: t("nav_home"), icon: NavIcons.home },
-          { id: "plan", label: t("nav_plan"), icon: NavIcons.calendar },
-          { id: "other", label: t("nav_other"), icon: NavIcons.users },
-          { id: "history", label: t("nav_history"), icon: NavIcons.history },
-          { id: "profile", label: t("nav_profile"), icon: NavIcons.profile },
-        ]}
-      />
     </div>
   );
 }
