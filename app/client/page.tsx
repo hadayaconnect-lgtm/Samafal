@@ -51,7 +51,7 @@ export default function ClientPage() {
   }, []);
   return (
     <LocationGate>
-      <AuthGate title={t("client_title")} space="client" fullScreen methods={["email", "phone"]}>
+      <AuthGate title={t("client_title")} space="client" fullScreen methods={["phone"]}>
         {(me) => <Client me={me} />}
       </AuthGate>
     </LocationGate>

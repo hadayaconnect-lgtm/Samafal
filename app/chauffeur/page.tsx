@@ -50,7 +50,7 @@ export default function ChauffeurPage() {
   }, []);
   return (
     <LocationGate>
-      <AuthGate title={t("driver_title")} space="driver" methods={["email", "phone"]}>
+      <AuthGate title={t("driver_title")} space="driver" methods={["phone"]}>
         {(me) => <Inner meId={me.id} name={me.full_name ?? ""} phone={me.phone ?? ""} />}
       </AuthGate>
     </LocationGate>
