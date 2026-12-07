@@ -12,7 +12,7 @@ export function LangSwitcher() {
       aria-label={t("language")}
       value={lang}
       onChange={(e) => setLang(e.target.value as Lang)}
-      className="rounded-lg border border-white/25 bg-transparent px-2 py-1.5 text-sm text-white"
+      className="rounded-xl border border-current/25 bg-transparent px-2.5 py-2 text-sm font-semibold"
     >
       {LANGS.map((l) => (
         <option key={l.id} value={l.id} className="text-ink">
@@ -25,10 +25,10 @@ export function LangSwitcher() {
 
 export function TopBar({ title, right }: { title: string; right?: ReactNode }) {
   return (
-    <header className="flex items-center justify-between gap-3 bg-ink px-4 py-2.5 text-white">
+    <header className="mx-3 mt-3 flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-2 text-ink shadow-[0_8px_24px_rgba(11,58,38,0.16)]">
       <div className="flex min-w-0 items-center gap-3">
-        <LogoMark size={28} />
-        <h1 className="truncate text-base font-semibold">{title}</h1>
+        <LogoMark size={34} />
+        <h1 className="truncate text-base font-bold">{title}</h1>
       </div>
       <div className="flex items-center gap-2">
         {right}

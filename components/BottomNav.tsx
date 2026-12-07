@@ -18,7 +18,7 @@ export function BottomNav<T extends string>({ tabs, active, onChange }: { tabs: 
   return (
     <nav
       aria-label="Navigation"
-      className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl items-stretch justify-around rounded-t-3xl border-t border-line bg-white px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(11,46,34,0.12)]"
+      className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-xl items-stretch justify-around rounded-t-[1.75rem] border-t border-line bg-white px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_rgba(11,58,38,0.10)]"
       style={{ height: NAV_H }}
     >
       {tabs.map((tb) => {
@@ -31,7 +31,7 @@ export function BottomNav<T extends string>({ tabs, active, onChange }: { tabs: 
             onClick={() => onChange(tb.id)}
             className={`flex flex-1 flex-col items-center justify-center gap-1 text-xs ${on ? "font-bold text-ink" : "text-ink/60"}`}
           >
-            <span className={`grid h-8 w-12 place-items-center rounded-xl transition ${on ? "bg-taxi" : ""}`}>{tb.icon}</span>
+            <span className={`grid h-8 w-12 place-items-center rounded-2xl transition ${on ? "bg-green-soft text-ink" : ""}`}>{tb.icon}</span>
             {tb.label}
           </button>
         );

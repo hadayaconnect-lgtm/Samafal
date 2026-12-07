@@ -361,7 +361,7 @@ function Client({ me }: { me: Profile }) {
       <main
         ref={sheetRef}
         style={{ bottom: NAV_H }}
-        className="absolute inset-x-0 z-20 mx-auto max-h-[60dvh] max-w-xl overflow-y-auto rounded-t-3xl bg-white shadow-[0_-8px_30px_rgba(11,46,34,0.22)]"
+        className="absolute inset-x-0 z-20 mx-auto max-h-[60dvh] max-w-xl overflow-y-auto rounded-t-[2rem] bg-white shadow-[0_-14px_40px_rgba(11,58,38,0.20)]"
       >
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
 

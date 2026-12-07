@@ -264,14 +264,14 @@ export function LocationGate({ children }: { children: ReactNode }) {
 
   const denied = state === "denied";
   return (
-    <main className="grid min-h-dvh grid-rows-[auto_1fr] bg-ink text-white">
+    <main className="grid min-h-dvh grid-rows-[auto_1fr] bg-mist text-ink">
       <header className="flex items-center justify-between px-4 py-3">
-        <LogoMark size={28} />
+        <LogoMark size={36} />
         <LangSwitcher />
       </header>
       <div className="mx-auto grid w-full max-w-md content-center gap-4 px-5 pb-10">
         <div className="card grid gap-4 p-6 text-ink">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-taxi text-2xl" aria-hidden="true">
+          <span className="grid h-16 w-16 place-items-center rounded-3xl bg-[#fff3cc] text-3xl" aria-hidden="true">
             📍
           </span>
           <h1 className="text-xl font-bold">{t(denied ? "loc_denied_title" : "loc_off_title")}</h1>
@@ -283,7 +283,7 @@ export function LocationGate({ children }: { children: ReactNode }) {
           </ol>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-taxi"
             onClick={() => {
               // Recharger la page = même effet que rouvrir l'app (le moteur web garde sinon une demande bloquée).
               if (hasNativeGeo()) {

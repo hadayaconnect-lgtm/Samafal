@@ -8,7 +8,7 @@ import { ChevronIcon, PinIcon, WheelIcon } from "@/components/Icons";
 import { LangSwitcher } from "@/components/TopBar";
 import { LogoMark } from "@/components/Logo";
 import { LocationGate } from "@/components/LocationGate";
-import { RoadScene } from "@/components/RoadScene";
+import { StreetMap } from "@/components/StreetMap";
 import { useT } from "@/components/LangProvider";
 import { useApp } from "@/lib/useApp";
 import { SPACE_KEY } from "@/lib/auth";
@@ -124,65 +124,67 @@ function HomeScreen() {
     );
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="bg-ink px-5 pb-12 pt-4 text-white">
-        <div className="mx-auto flex w-full max-w-xl flex-col gap-8">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <LogoMark size={40} />
-              <span className="text-2xl font-extrabold tracking-tight">{t("app_name")}</span>
-            </div>
-            <LangSwitcher />
-          </div>
-          <div className="grid gap-4">
-            <p className="text-3xl font-bold leading-tight text-balance">{t("tagline")}</p>
+    <div className="relative flex min-h-dvh flex-col bg-white">
+      <div className="absolute inset-x-0 top-0 h-[52dvh] overflow-hidden">
+        <StreetMap className="h-full w-full" />
+      </div>
+
+      <header className="relative z-10 mx-3 mt-3 flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-2 text-ink shadow-[0_8px_24px_rgba(11,58,38,0.16)]">
+        <div className="flex items-center gap-2.5">
+          <LogoMark size={36} />
+          <span className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight">{t("app_name")}</span>
+        </div>
+        <LangSwitcher />
+      </header>
+
+      <main className="relative z-10 mt-[30dvh] flex flex-1 flex-col rounded-t-[2rem] bg-white px-5 pb-6 pt-6 shadow-[0_-14px_40px_rgba(11,58,38,0.16)]">
+        <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-5">
+          <div className="grid gap-3">
+            <p className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-balance">{t("tagline")}</p>
             <div className="flex flex-wrap gap-2">
               {app.ready && (
-                <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-sm">
-                  <span className="h-2.5 w-2.5 rounded-full bg-taxi" aria-hidden="true" />
+                <p className="inline-flex w-fit items-center gap-2 rounded-full bg-green-soft px-3 py-1.5 text-sm font-semibold text-green-dark">
+                  <span className="h-2.5 w-2.5 rounded-full bg-ok" aria-hidden="true" />
                   {t("online_count", { n: online })}
                 </p>
               )}
-              <p className="inline-flex w-fit items-center gap-2 rounded-full bg-taxi px-3 py-1.5 text-sm font-bold text-ink">
+              <p className="inline-flex w-fit items-center gap-2 rounded-full bg-[#fff3cc] px-3 py-1.5 text-sm font-bold text-[#6b4a00]">
                 {t("home_zero")}
               </p>
             </div>
           </div>
-          <RoadScene />
-        </div>
-      </header>
 
-      <main className="mx-auto -mt-8 flex w-full max-w-xl flex-1 flex-col gap-3 px-5 pb-6">
-        <nav className="grid gap-3">
-          {ROLES.filter((r) => !locked || r.href === (locked === "driver" ? "/chauffeur" : "/client")).map(({ href, title, sub, Icon, main }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-4 rounded-2xl p-5 shadow-sm transition hover:shadow-md ${
-                main ? "bg-green text-white" : "border border-line bg-white text-ink"
-              }`}
-            >
-              <span
-                className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${
-                  main ? "bg-white/15" : "bg-green-soft text-green-dark"
+          <nav className="grid gap-3">
+            {ROLES.filter((r) => !locked || r.href === (locked === "driver" ? "/chauffeur" : "/client")).map(({ href, title, sub, Icon, main }) => (
+              <Link
+                key={href}
+                href={href}
+                className={`flex items-center gap-4 rounded-3xl p-5 transition active:scale-[0.99] ${
+                  main ? "bg-ink text-white shadow-[0_14px_30px_rgba(11,58,38,0.28)]" : "bg-taxi text-[#2b1f00] shadow-[0_14px_30px_rgba(245,182,23,0.35)]"
                 }`}
               >
-                <Icon className="h-6 w-6" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-lg font-bold">{locked && myName ? myName : t(title)}</span>
-                <span className={`block text-sm ${main ? "text-white/85" : "text-ink/70"}`}>{t(sub)}</span>
-              </span>
-              <ChevronIcon className="h-5 w-5 shrink-0 rtl:-scale-x-100" />
-            </Link>
-          ))}
-        </nav>
+                <span
+                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${
+                    main ? "bg-taxi text-[#3a2a00]" : "bg-ink text-white"
+                  }`}
+                >
+                  <Icon className="h-6 w-6" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-lg font-bold">{locked && myName ? myName : t(title)}</span>
+                  <span className={`block text-sm ${main ? "text-white/80" : "text-[#2b1f00]/75"}`}>{t(sub)}</span>
+                </span>
+                <ChevronIcon className="h-5 w-5 shrink-0 rtl:-scale-x-100" />
+              </Link>
+            ))}
+          </nav>
 
-        <div className="mt-auto grid gap-3 pt-6 text-sm text-ink/70">
-          <p>{t("live_note")}</p>
-          <p className="select-none text-center text-xs text-ink/50" onClick={secretTap}>
-            Powered by <span className="font-semibold text-ink/70">Hadaya Connect</span>
-          </p>
+          <div className="mt-auto grid gap-3 pt-4 text-sm text-ink/70">
+            <p>{t("live_note")}</p>
+            <p className="select-none text-center text-xs text-ink/50" onClick={secretTap}>
+              Powered by <span className="font-semibold text-ink/70">Hadaya Connect</span>
+            </p>
+          </div>
         </div>
       </main>
     </div>

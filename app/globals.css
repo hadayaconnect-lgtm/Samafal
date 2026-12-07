@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0b2e22;
-  --color-green: #0f7a43;
-  --color-green-dark: #0a5a31;
-  --color-green-soft: #e3f2e9;
-  --color-mist: #eef4f0;
-  --color-line: #d2e1d8;
-  --color-taxi: #f2b01e;
-  --color-ok: #0f7a43;
+  --color-ink: #0b3a26;
+  --color-green: #0f5a3a;
+  --color-green-dark: #0b3a26;
+  --color-green-soft: #e6f2ec;
+  --color-mist: #f3f6f1;
+  --color-line: #e1e8df;
+  --color-taxi: #f5b617;
+  --color-ok: #1e8a52;
   --color-bad: #b83a2e;
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     "Noto Sans Arabic", sans-serif;
 }
 
@@ -26,14 +27,21 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 48px;
-  padding: 0 1.1rem;
-  border-radius: 0.85rem;
+  min-height: 54px;
+  padding: 0 1.25rem;
+  border-radius: 1.1rem;
   font-weight: 700;
   text-align: center;
   cursor: pointer;
@@ -59,7 +67,7 @@ body {
 }
 .btn-taxi {
   background: var(--color-taxi);
-  color: var(--color-ink);
+  color: #2b1f00;
 }
 .btn-ghost {
   background: #fff;
@@ -72,18 +80,18 @@ body {
   color: var(--color-bad);
 }
 .btn-sm {
-  min-height: 38px;
+  min-height: 42px;
   padding: 0 0.85rem;
   font-size: 0.875rem;
 }
 
 .field {
   width: 100%;
-  min-height: 48px;
-  border: 1px solid var(--color-line);
-  border-radius: 0.85rem;
-  background: #fff;
-  padding: 0 0.85rem;
+  min-height: 52px;
+  border: 1.5px solid var(--color-line);
+  border-radius: 1rem;
+  background: #f7faf8;
+  padding: 0 1rem;
   color: var(--color-ink);
 }
 .field:focus-visible,
@@ -94,10 +102,16 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+.field:focus {
+  border-color: var(--color-green);
+  background: #fff;
+}
+
 .card {
   background: #fff;
   border: 1px solid var(--color-line);
-  border-radius: 1.1rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 8px 28px rgba(11, 58, 38, 0.07);
 }
 
 .label {
@@ -133,28 +147,28 @@ a:focus-visible {
 
 /* Marqueurs de la carte */
 .tx-pin {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: var(--color-green);
-  color: #fff;
+  background: var(--color-taxi);
+  color: #3a2a00;
   display: grid;
   place-items: center;
-  border: 2px solid #fff;
+  border: 3px solid #fff;
   box-shadow: 0 2px 6px rgba(11, 46, 34, 0.4);
 }
 .tx-pin--on {
-  background: var(--color-taxi);
-  color: var(--color-ink);
+  background: var(--color-ink);
+  color: #fff;
   transform: scale(1.25);
 }
 .tx-user {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #1e8a52;
   border: 3px solid #fff;
-  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 0 0 6px rgba(30, 138, 82, 0.22);
 }
 .tx-dest {
   width: 18px;
