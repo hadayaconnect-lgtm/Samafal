@@ -204,6 +204,23 @@ function Client({ me }: { me: Profile }) {
   // Localisation automatique à l'ouverture : les distances partent du client, pas du centre-ville.
   useEffect(() => {
     locate();
+    if (!("geolocation" in navigator)) return;
+    // Position en direct : la carte suit le client (mise à jour au-delà d'environ 20 m).
+    const id = navigator.geolocation.watchPosition(
+      (p) => {
+        const n = { lat: p.coords.latitude, lng: p.coords.longitude };
+        setGps((old) => {
+          if (!old) return n;
+          const dy = (n.lat - old.lat) * 111320;
+          const dx = (n.lng - old.lng) * 111320 * Math.cos((old.lat * Math.PI) / 180);
+          return Math.hypot(dx, dy) > 20 ? n : old;
+        });
+        setGpsError(false);
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000 },
+    );
+    return () => navigator.geolocation.clearWatch(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -370,7 +387,8 @@ function Client({ me }: { me: Profile }) {
         <TaxiMap
           focus={focus}
           user={startPt}
-          userLabel={t("pickup")}
+          userKind="client"
+          userLabel={t("you_label")}
           drivers={mapDrivers}
           onSelect={showRide ? undefined : setSelectedId}
           bottomPad={sheetH + 16}

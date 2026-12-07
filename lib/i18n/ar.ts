@@ -308,6 +308,7 @@ export const ar: Partial<Record<Key, string>> = {
   menu_plan_sub: "اختر اليوم والوقت",
   menu_other_sub: "الاسم ورقم الهاتف",
   menu_hist: "رحلاتي",
+  you_label: "أنت",
   nav_plan: "جدولة",
   nav_other: "لشخص آخر",
   plan_title: "جدولة رحلة",

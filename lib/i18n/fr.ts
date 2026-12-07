@@ -307,6 +307,7 @@ export const fr = {
   menu_plan_sub: "Choisir le jour et l'heure",
   menu_other_sub: "Prénom et numéro",
   menu_hist: "Mes courses",
+  you_label: "Vous",
   nav_plan: "Planifier",
   nav_other: "Un proche",
   plan_title: "Planifier une course",

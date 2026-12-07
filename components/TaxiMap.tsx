@@ -14,6 +14,8 @@ type Props = {
   dest?: LatLng | null;
   /** Textes affichés au-dessus des repères de départ et de destination. */
   userLabel?: string;
+  /** « client » : épingle dorée avec une personne ; sinon simple point. */
+  userKind?: "client" | "dot";
   destLabel?: string;
   drivers: MapDriver[];
   onSelect?: (id: string) => void;
@@ -21,12 +23,15 @@ type Props = {
   bottomPad?: number;
 };
 
-const CAR_SVG =
-  '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v6h-2v-1.5H7V17H5v-6z" fill="currentColor"/><circle cx="8" cy="13.4" r="1.2" fill="#0f7a43"/><circle cx="16" cy="13.4" r="1.2" fill="#0f7a43"/></svg>';
+const TAXI_SVG =
+  '<svg viewBox="10 8 280 128" width="50" height="23" aria-hidden="true"><rect x="116" y="12" width="62" height="20" rx="6" fill="#f5b617"/><rect x="140" y="30" width="14" height="6" fill="#0b3a26"/><path d="M18 104 C16 90 24 82 40 78 L82 68 C94 50 112 40 132 40 L176 40 C198 40 214 52 224 68 L258 76 C272 80 280 90 280 104 L280 114 L18 114 Z" fill="#0f5a3a"/><path d="M18 98 C18 90 26 84 40 80 L82 70 L224 70 L258 78 C272 82 280 90 280 100 L18 100 Z" fill="#13724a"/><path d="M18 104 L280 104 L280 114 L18 114 Z" fill="#0b3a26"/><path d="M90 66 C100 52 114 46 132 46 L142 46 L142 66 Z" fill="#17231e"/><path d="M150 46 L176 46 C192 46 204 54 214 66 L150 66 Z" fill="#17231e"/><rect x="142" y="46" width="8" height="20" fill="#0f5a3a"/><path d="M142 70 L142 106 M222 72 L226 106 M96 72 L98 106" stroke="#0b3a26" stroke-width="2" fill="none"/><path d="M24 84 L46 78 L46 90 L24 92 Z" fill="#fff6d6"/><rect x="270" y="84" width="10" height="8" rx="3" fill="#e24b4a"/><circle cx="76" cy="114" r="20" fill="#161616"/><circle cx="76" cy="114" r="11" fill="#c9ccc7"/><circle cx="222" cy="114" r="20" fill="#161616"/><circle cx="222" cy="114" r="11" fill="#c9ccc7"/></svg>';
+
+const PIN_SVG =
+  '<svg viewBox="0 0 60 60" width="42" height="42" aria-hidden="true"><path d="M30 57 C18 43 12 35 12 25 A18 18 0 0 1 48 25 C48 35 42 43 30 57 Z" fill="#f5b617" stroke="#fff" stroke-width="3"/><circle cx="30" cy="21" r="5.5" fill="#0b3a26"/><path d="M20.5 35 C22 28 38 28 39.5 35 Z" fill="#0b3a26"/></svg>';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
 
-export default function TaxiMap({ focus, user, dest, userLabel, destLabel, drivers, onSelect, bottomPad = 0 }: Props) {
+export default function TaxiMap({ focus, user, dest, userLabel, userKind, destLabel, drivers, onSelect, bottomPad = 0 }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -83,7 +88,10 @@ export default function TaxiMap({ focus, user, dest, userLabel, destLabel, drive
     }
     if (user) {
       L.marker([user.lat, user.lng], {
-        icon: L.divIcon({ className: "", html: `<div class="tx-user"></div>${userLabel ? `<span class="tx-tag">${esc(userLabel)}</span>` : ""}`, iconSize: [16, 16], iconAnchor: [8, 8] }),
+        icon:
+          userKind === "client"
+            ? L.divIcon({ className: "", html: `<div class="tx-me">${PIN_SVG}</div>${userLabel ? `<span class="tx-tag">${esc(userLabel)}</span>` : ""}`, iconSize: [42, 42], iconAnchor: [21, 40] })
+            : L.divIcon({ className: "", html: `<div class="tx-user"></div>${userLabel ? `<span class="tx-tag">${esc(userLabel)}</span>` : ""}`, iconSize: [16, 16], iconAnchor: [8, 8] }),
         interactive: false,
       }).addTo(g);
     }
@@ -97,11 +105,9 @@ export default function TaxiMap({ focus, user, dest, userLabel, destLabel, drive
       const marker = L.marker([d.lat, d.lng], {
         icon: L.divIcon({
           className: "",
-          html: d.photo
-            ? `<div class="tx-pin tx-pin--photo ${d.selected ? "tx-pin--on" : ""}"><img src="${esc(d.photo)}" alt="" /></div>`
-            : `<div class="tx-pin ${d.selected ? "tx-pin--on" : ""}">${CAR_SVG}</div>`,
-          iconSize: d.photo ? [44, 44] : [34, 34],
-          iconAnchor: d.photo ? [22, 22] : [17, 17],
+          html: `<div class="tx-taxi ${d.selected ? "tx-taxi--on" : ""}">${TAXI_SVG}</div>`,
+          iconSize: [58, 31],
+          iconAnchor: [29, 15],
         }),
         keyboard: false,
         zIndexOffset: d.selected ? 1000 : 0,
@@ -110,7 +116,7 @@ export default function TaxiMap({ focus, user, dest, userLabel, destLabel, drive
       marker.on("click", () => onSelectRef.current?.(d.id));
       marker.addTo(g);
     }
-  }, [drivers, user, dest, userLabel, destLabel]);
+  }, [drivers, user, dest, userLabel, userKind, destLabel]);
 
   return <div ref={el} dir="ltr" className="h-full w-full" />;
 }
