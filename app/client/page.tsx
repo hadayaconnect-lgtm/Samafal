@@ -108,7 +108,7 @@ function Client({ me }: { me: Profile }) {
     : MIN_OFFER;
   const setPrice = (fn: (p: number) => number) => setPriceText(String(fn(price)));
   const [rideId, setRideId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"home" | "history" | "profile">("home");
+  const [tab, setTab] = useState<"home" | "plan" | "other" | "history" | "profile">("home");
   useEffect(() => setSavedAddrs(loadAddrs()), [tab]);
 
   const sheetRef = useRef<HTMLElement>(null);
@@ -284,6 +284,15 @@ function Client({ me }: { me: Profile }) {
   }
 
   const [booking, setBooking] = useState(false);
+
+  useEffect(() => {
+    setForOther(tab === "other");
+    setWhen(tab === "plan" ? "later" : "now");
+    if (tab === "plan") setWp((p) => p ?? defaultParts(Date.now()));
+    setWhenError(false);
+    setPlaceError(false);
+    setStep(1);
+  }, [tab]);
 
   function reserve() {
     if (!sel || booking) return;
@@ -524,23 +533,11 @@ function Client({ me }: { me: Profile }) {
                 {mode !== "sambil" && gpsError && <p className="text-sm text-bad">{t("gps_error")}</p>}
                 {placeError && <p className="text-sm text-bad">{t(mode === "sambil" ? "sambil_need" : "place_need")}</p>}
               </section>
-                  <section className="card grid gap-4 p-4" aria-label={t("who_title")}>
-                {mode === "taxi" && (
+                  {tab !== "home" && (
+                  <section className="card grid gap-4 p-4" aria-label={t(tab === "plan" ? "plan_title" : "other_title")}>
+                    <h2 className="text-lg font-bold">{t(tab === "plan" ? "plan_title" : "other_title")}</h2>
+                {tab === "other" && mode === "taxi" && (
                   <div className="grid gap-2">
-                    <span className="label">{t("who_title")}</span>
-                    <div className="grid grid-cols-2 gap-2" role="group">
-                      {[false, true].map((v) => (
-                        <button
-                          key={String(v)}
-                          type="button"
-                          aria-pressed={forOther === v}
-                          onClick={() => setForOther(v)}
-                          className={`btn btn-sm border ${forOther === v ? "border-ink bg-ink text-white" : "border-line bg-white text-ink"}`}
-                        >
-                          {t(v ? "who_other" : "who_me")}
-                        </button>
-                      ))}
-                    </div>
                     {forOther && (
                       <div className="grid gap-2 rounded-2xl bg-mist p-3">
                         <label className="label" htmlFor="other-name">{t("who_name")}</label>
@@ -557,7 +554,7 @@ function Client({ me }: { me: Profile }) {
                 )}
                   <section aria-label={t("when_label")}>
                     <span className="label">{t("when_label")}</span>
-                    <div className="grid grid-cols-2 gap-2" role="group">
+                    <div className="grid grid-cols-2 gap-2" role="group" hidden={tab === "plan"}>
                       {(["now", "later"] as const).map((w) => (
                         <button
                           key={w}
@@ -575,7 +572,7 @@ function Client({ me }: { me: Profile }) {
                         </button>
                       ))}
                     </div>
-                    {when === "later" && (
+                    {(tab === "plan" || when === "later") && (
                       <div className="mt-2">
                         {wp && (
                           <div className="grid grid-cols-3 gap-2">
@@ -619,6 +616,7 @@ function Client({ me }: { me: Profile }) {
                     )}
                   </section>
                   </section>
+                  )}
                   <section aria-label={t("pay_method")}>
                     <span className="label">{t("pay_method")}</span>
                     <div className="grid grid-cols-2 gap-2" role="group">
@@ -779,6 +777,8 @@ function Client({ me }: { me: Profile }) {
         onChange={setTab}
         tabs={[
           { id: "home", label: t("nav_home"), icon: NavIcons.home },
+          { id: "plan", label: t("nav_plan"), icon: NavIcons.calendar },
+          { id: "other", label: t("nav_other"), icon: NavIcons.users },
           { id: "history", label: t("nav_history"), icon: NavIcons.history },
           { id: "profile", label: t("nav_profile"), icon: NavIcons.profile },
         ]}
