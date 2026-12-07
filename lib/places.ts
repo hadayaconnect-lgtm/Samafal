@@ -38,3 +38,18 @@ export async function searchPlaces(q: string, near: { lat: number; lng: number }
     return [];
   }
 }
+
+/** Coordonnées de la première adresse trouvée (OpenStreetMap via Photon), ou null. */
+export async function geocodePlace(q: string, near: { lat: number; lng: number }, signal: AbortSignal): Promise<{ lat: number; lng: number } | null> {
+  if (norm(q).length < 3) return null;
+  try {
+    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1&lang=fr&lat=${near.lat}&lon=${near.lng}&bbox=41.7,10.9,43.5,12.8`;
+    const res = await fetch(url, { signal });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { features?: { geometry?: { coordinates?: number[] } }[] };
+    const c = j.features?.[0]?.geometry?.coordinates;
+    return c && Number.isFinite(c[0]) && Number.isFinite(c[1]) ? { lat: c[1], lng: c[0] } : null;
+  } catch {
+    return null;
+  }
+}

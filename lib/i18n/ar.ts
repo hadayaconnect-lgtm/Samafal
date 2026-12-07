@@ -309,6 +309,7 @@ export const ar: Partial<Record<Key, string>> = {
   menu_other_sub: "الاسم ورقم الهاتف",
   menu_hist: "رحلاتي",
   you_label: "أنت",
+  pickup_other_ph: "العنوان الذي سيُقلّ منه الشخص",
   nav_plan: "جدولة",
   nav_other: "لشخص آخر",
   plan_title: "جدولة رحلة",

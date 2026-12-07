@@ -17,7 +17,7 @@ import type { Profile } from "@/lib/auth";
 import { useRideAlerts } from "@/lib/useRideAlerts";
 import { claimPaid, commentRide, rateRide, requestRide, setRideStatus } from "@/lib/store";
 import { reverseAddress } from "@/lib/geocode";
-import { localPlaces, searchPlaces } from "@/lib/places";
+import { geocodePlace, localPlaces, searchPlaces } from "@/lib/places";
 import { loadAddrs, type SavedAddr } from "@/lib/saved-addresses";
 import { nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
 import { etaMin, roadKm, type LatLng } from "@/lib/geo";
@@ -79,6 +79,7 @@ function Client({ me }: { me: Profile }) {
   const [otherPhone, setOtherPhone] = useState("");
   const [parcel, setParcel] = useState("");
   const [fromText, setFromText] = useState("");
+  const [otherPt, setOtherPt] = useState<LatLng | null>(null);
   const [step, setStep] = useState<1 | 2>(1);
   const [destOpen, setDestOpen] = useState(false);
   const [savedAddrs, setSavedAddrs] = useState<SavedAddr[]>([]);
@@ -143,8 +144,30 @@ function Client({ me }: { me: Profile }) {
   }
 
   // La position GPS est obligatoire (LocationGate) : elle donne les coordonnées de départ.
-  const pos: LatLng = gps ?? zoneCoords("centre");
-  const pickupZone: ZoneId = gps ? nearestZone(gps) : "centre";
+  // Onglet « Un proche » : le départ est l'adresse saisie (géocodée), pas la position du client.
+  const base: LatLng = gps ?? zoneCoords("centre");
+  const pos: LatLng = tab === "other" && otherPt ? otherPt : base;
+  const pickupZone: ZoneId = tab === "other" && otherPt ? nearestZone(otherPt) : gps ? nearestZone(gps) : "centre";
+
+  useEffect(() => {
+    if (tab !== "other") {
+      setOtherPt(null);
+      return;
+    }
+    if (fromText.trim().length < 3) {
+      setOtherPt(null);
+      return;
+    }
+    const ac = new AbortController();
+    const id = setTimeout(() => {
+      void geocodePlace(fromText.trim(), base, ac.signal).then(setOtherPt);
+    }, 700);
+    return () => {
+      clearTimeout(id);
+      ac.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, fromText]);
 
   const nearby = useMemo(
     () =>
@@ -226,6 +249,7 @@ function Client({ me }: { me: Profile }) {
 
   // Départ rempli automatiquement avec le nom de la rue et du quartier (le client peut le corriger).
   useEffect(() => {
+    if (tab === "other") return;
     if (!gps || fromTouched.current) return;
     let alive = true;
     void reverseAddress(gps.lat, gps.lng, lang === "ar" ? "ar" : lang === "en" ? "en" : "fr").then((txt) => {
@@ -238,7 +262,7 @@ function Client({ me }: { me: Profile }) {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gps?.lat, gps?.lng]);
+  }, [gps?.lat, gps?.lng, tab]);
 
   // Suggestions de destination : liste locale tout de suite, puis résultats OpenStreetMap.
   useEffect(() => {
@@ -304,6 +328,10 @@ function Client({ me }: { me: Profile }) {
 
   useEffect(() => {
     setForOther(tab === "other");
+    if (tab === "other") {
+      setFromText("");
+      setFromAuto(false);
+    }
     setWhen(tab === "plan" ? "later" : "now");
     if (tab === "plan") setWp((p) => p ?? defaultParts(Date.now()));
     setWhenError(false);
@@ -388,7 +416,7 @@ function Client({ me }: { me: Profile }) {
           focus={focus}
           user={startPt}
           userKind="client"
-          userLabel={t("you_label")}
+          userLabel={t(tab === "other" ? "pickup" : "you_label")}
           drivers={mapDrivers}
           onSelect={showRide ? undefined : setSelectedId}
           bottomPad={sheetH + 16}
@@ -531,13 +559,13 @@ function Client({ me }: { me: Profile }) {
                 <div className="flex items-center gap-3">
                   <span className="h-3 w-3 shrink-0 rounded-full bg-[#2563eb] ring-4 ring-[#2563eb]/20" aria-hidden="true" />
                   <label htmlFor="pickup" className="w-24 shrink-0 text-sm font-semibold">{mode === "sambil" ? t("sambil_from") : t("pickup")}</label>
-                  {mode === "sambil" ? (
+                  {mode === "sambil" || tab === "other" ? (
                     <input
                       id="pickup"
                       className={`field ${placeError && fromText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`}
                       value={fromText}
                       maxLength={80}
-                      placeholder={t("sambil_from_ph")}
+                      placeholder={t(tab === "other" && mode !== "sambil" ? "pickup_other_ph" : "sambil_from_ph")}
                       autoComplete="off"
                       onChange={(e) => setFromText(e.target.value)}
                     />

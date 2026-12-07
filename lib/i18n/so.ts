@@ -310,6 +310,7 @@ export const so: Partial<Record<Key, string>> = {
   menu_other_sub: "Magaca iyo lambarka",
   menu_hist: "Safarradayda",
   you_label: "Adiga",
+  pickup_other_ph: "Cinwaanka laga qaadayo qofka",
   nav_plan: "Qorshee",
   nav_other: "Qof kale",
   plan_title: "Qorshee safar",

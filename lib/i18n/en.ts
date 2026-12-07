@@ -309,6 +309,7 @@ export const en: Partial<Record<Key, string>> = {
   menu_other_sub: "Name and phone number",
   menu_hist: "My rides",
   you_label: "You",
+  pickup_other_ph: "Address to pick them up",
   nav_plan: "Schedule",
   nav_other: "Someone else",
   plan_title: "Schedule a ride",

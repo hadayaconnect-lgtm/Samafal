@@ -308,6 +308,7 @@ export const fr = {
   menu_other_sub: "Prénom et numéro",
   menu_hist: "Mes courses",
   you_label: "Vous",
+  pickup_other_ph: "Adresse où prendre la personne",
   nav_plan: "Planifier",
   nav_other: "Un proche",
   plan_title: "Planifier une course",
