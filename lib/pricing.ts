@@ -9,7 +9,7 @@ export const WALLET_OPERATORS = ["D-Money", "Waafi", "CAC Pay", "Sabapay", "Daha
 
 /** Date et heure lisibles (ex. « 21 nov. 2026, 07:30 »). */
 export const fmtDateTime = (ms: number, lang: string) =>
-  new Date(ms).toLocaleString(lang === "ar" ? "ar" : "fr-FR", { dateStyle: "medium", timeStyle: "short" });
+  new Date(ms).toLocaleString(lang === "ar" ? "ar" : lang === "en" ? "en-GB" : "fr-FR", { dateStyle: "medium", timeStyle: "short" });
 
 /** Une course planifiée devient « en cours » dans l'application une heure avant l'heure du rendez-vous. */
 export const PLAN_WINDOW_MS = 60 * 60 * 1000;

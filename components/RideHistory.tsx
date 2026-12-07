@@ -25,7 +25,7 @@ const STATUS_KEY = {
 export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: "client" | "driver"; limit?: number }) {
   const { t, lang } = useT();
   const app = useApp();
-  const locale = lang === "ar" ? "ar" : lang === "so" ? "so" : "fr-FR";
+  const locale = lang === "ar" ? "ar" : lang === "so" ? "so" : lang === "en" ? "en-GB" : "fr-FR";
   const past = rides
     .filter((r) => r.status === "completed" || r.status === "cancelled" || r.status === "declined")
     .sort((a, b) => b.createdAt - a.createdAt);

@@ -7,7 +7,7 @@ import type { ComponentType } from "react";
 import { ChevronIcon, PinIcon, WheelIcon } from "@/components/Icons";
 import { LangSwitcher } from "@/components/TopBar";
 import { LogoMark } from "@/components/Logo";
-import { LocationGate } from "@/components/LocationGate";
+import { Onboarding } from "@/components/Onboarding";
 import { StreetMap } from "@/components/StreetMap";
 import { useT } from "@/components/LangProvider";
 import { useApp } from "@/lib/useApp";
@@ -29,13 +29,9 @@ const ROLES: Role[] = [
   // L'administration reste joignable à l'adresse /admin, mais n'est plus proposée au public.
 ];
 
-/** La localisation est demandée dès l'ouverture de l'application, avant tout autre écran. */
+/** Premier lancement : langue, puis « taxi ou chauffeur ». La localisation est demandée ensuite, dans l'espace choisi. */
 export default function Home() {
-  return (
-    <LocationGate>
-      <HomeScreen />
-    </LocationGate>
-  );
+  return <HomeScreen />;
 }
 
 function HomeScreen() {
@@ -47,6 +43,8 @@ function HomeScreen() {
   // Une personne déjà connectée retrouve directement son espace (client ou chauffeur).
   // Le bouton « retour » des pages ouvre l'accueil avec ?home=1 pour pouvoir le revoir.
   const [checking, setChecking] = useState(true);
+  // Premier lancement (jamais passé par le choix langue / rôle) : on affiche l'accueil guidé.
+  const [firstRun, setFirstRun] = useState(false);
   // Le logo animé reste visible un court instant à l'ouverture de l'application (une fois par session).
   const [introDone, setIntroDone] = useState(false);
   useEffect(() => {
@@ -89,6 +87,11 @@ function HomeScreen() {
     }
     void supabase.auth.getSession().then(async ({ data }) => {
       if (!data.session) {
+        try {
+          if (!wantHome && localStorage.getItem("tb:onboarded") !== "1") setFirstRun(true);
+        } catch {
+          /* stockage indisponible */
+        }
         setChecking(false);
         return;
       }
@@ -121,6 +124,20 @@ function HomeScreen() {
           Powered by <span className="font-semibold text-white/85">Hadaya Connect</span>
         </p>
       </div>
+    );
+
+  if (firstRun)
+    return (
+      <Onboarding
+        onPick={(href) => {
+          try {
+            localStorage.setItem("tb:onboarded", "1");
+          } catch {
+            /* stockage indisponible */
+          }
+          router.push(href);
+        }}
+      />
     );
 
   return (

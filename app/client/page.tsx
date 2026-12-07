@@ -207,7 +207,7 @@ function Client({ me }: { me: Profile }) {
   useEffect(() => {
     if (!gps || fromTouched.current) return;
     let alive = true;
-    void reverseAddress(gps.lat, gps.lng, lang === "ar" ? "ar" : "fr").then((txt) => {
+    void reverseAddress(gps.lat, gps.lng, lang === "ar" ? "ar" : lang === "en" ? "en" : "fr").then((txt) => {
       if (!alive || fromTouched.current) return;
       // Adresse introuvable : on met le nom du secteur le plus proche, le champ n'est jamais vide.
       setFromText(txt || t(`zone_${nearestZone(gps)}`));
@@ -545,7 +545,7 @@ function Client({ me }: { me: Profile }) {
                                   label: "when_month",
                                   opts: Array.from({ length: 12 }, (_, i) => ({
                                     v: i + 1,
-                                    l: new Date(2000, i, 1).toLocaleDateString(lang === "ar" ? "ar" : "fr-FR", { month: "long" }),
+                                    l: new Date(2000, i, 1).toLocaleDateString(lang === "ar" ? "ar" : lang === "en" ? "en-GB" : "fr-FR", { month: "long" }),
                                   })),
                                 },
                                 { k: "y", label: "when_year", opts: [0, 1].map((i) => ({ v: new Date().getFullYear() + i, l: String(new Date().getFullYear() + i) })) },
@@ -917,7 +917,7 @@ function RidePanel({ ride, driver, onDone }: { ride: Ride; driver: Driver; onDon
 function RatingDetails({ driver }: { driver: Driver }) {
   const { t, lang } = useT();
   const app = useApp();
-  const fmt = (ts: number) => new Date(ts).toLocaleDateString(lang === "ar" ? "ar" : lang === "so" ? "so" : "fr-FR");
+  const fmt = (ts: number) => new Date(ts).toLocaleDateString(lang === "ar" ? "ar" : lang === "so" ? "so" : lang === "en" ? "en-GB" : "fr-FR");
   const comments = app.comments.filter((c) => c.driverId === driver.id).slice(0, 5);
   if (!driver.inspection && comments.length === 0) return null;
   return (
