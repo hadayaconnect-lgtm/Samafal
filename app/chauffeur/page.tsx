@@ -268,6 +268,15 @@ function Dashboard({ driver }: { driver: Driver }) {
   const target = active ? (active.status === "started" ? null : active.pickup) : (requests[0]?.pickup ?? null);
 
   const [changePhoto, setChangePhoto] = useState(false);
+  const band = (title: string, right?: React.ReactNode) => (
+    <div className="overflow-hidden rounded-2xl">
+      <div className="flex items-center gap-3 bg-ink px-4 py-3 text-white">
+        <h2 className="min-w-0 flex-1 truncate text-lg font-bold">{title}</h2>
+        {right}
+      </div>
+      <div className="h-1 bg-taxi" />
+    </div>
+  );
   const nav = (
     <BottomNav
       active={tab}
@@ -283,7 +292,7 @@ function Dashboard({ driver }: { driver: Driver }) {
   if (tab === "history")
     return (
       <>
-        <h2 className="text-lg font-bold">{t("history_title")}</h2>
+        {band(t("history_title"))}
         <RideHistory rides={mine} mode="driver" />
         {nav}
       </>
@@ -292,14 +301,15 @@ function Dashboard({ driver }: { driver: Driver }) {
   if (tab === "profile")
     return (
       <>
+        {band(t("nav_profile"))}
         <div className="grid justify-items-center gap-1 py-2 text-center">
-          <div className="relative">
+          <div className="relative rounded-full ring-4 ring-taxi">
             <Avatar name={driver.name} size={96} src={driver.photoUrl} />
             <button
               type="button"
               aria-label={t("taxi_photo_change")}
               onClick={() => setChangePhoto(true)}
-              className="absolute -bottom-1 -end-1 grid h-9 w-9 place-items-center rounded-full border-4 border-white bg-green text-white"
+              className="absolute -bottom-1 -end-1 grid h-9 w-9 place-items-center rounded-full border-4 border-white bg-taxi text-[#2b1f00]"
             >
               <PI.camera className="h-4 w-4" />
             </button>
@@ -328,6 +338,10 @@ function Dashboard({ driver }: { driver: Driver }) {
 
   return (
     <>
+      {band(
+        t("nav_rides"),
+        <span className={`rounded-full px-3 py-1 text-xs font-bold ${driver.available ? "bg-taxi text-[#2b1f00]" : "bg-white/20 text-white"}`}>{t(driver.available ? "state_online" : "state_offline")}</span>,
+      )}
       <section className="relative isolate h-[40dvh] min-h-64 overflow-hidden rounded-3xl border border-line" aria-label={t("driver_map")}>
         <TaxiMap
           focus={target ? [focusPos, target] : [focusPos]}

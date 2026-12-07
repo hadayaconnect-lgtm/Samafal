@@ -31,7 +31,7 @@ export function BottomNav<T extends string>({ tabs, active, onChange }: { tabs: 
             onClick={() => onChange(tb.id)}
             className={`flex flex-1 flex-col items-center justify-center gap-1 text-xs ${on ? "font-bold text-ink" : "text-ink/60"}`}
           >
-            <span className={`grid h-8 w-12 place-items-center rounded-2xl transition ${on ? "bg-green-soft text-ink" : ""}`}>{tb.icon}</span>
+            <span className={`grid h-8 w-12 place-items-center rounded-2xl transition ${on ? "bg-taxi text-[#2b1f00]" : ""}`}>{tb.icon}</span>
             {tb.label}
           </button>
         );
