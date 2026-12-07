@@ -523,6 +523,8 @@ function Client({ me }: { me: Profile }) {
                 {mode !== "sambil" && fromAuto && <p className="text-xs text-green-dark">{t("pickup_auto")}</p>}
                 {mode !== "sambil" && gpsError && <p className="text-sm text-bad">{t("gps_error")}</p>}
                 {placeError && <p className="text-sm text-bad">{t(mode === "sambil" ? "sambil_need" : "place_need")}</p>}
+              </section>
+                  <section className="card grid gap-4 p-4" aria-label={t("who_title")}>
                 {mode === "taxi" && (
                   <div className="grid gap-2">
                     <span className="label">{t("who_title")}</span>
@@ -553,7 +555,6 @@ function Client({ me }: { me: Profile }) {
                     )}
                   </div>
                 )}
-              </section>
                   <section aria-label={t("when_label")}>
                     <span className="label">{t("when_label")}</span>
                     <div className="grid grid-cols-2 gap-2" role="group">
@@ -616,6 +617,7 @@ function Client({ me }: { me: Profile }) {
                         {whenError && <p className="mt-1 text-sm text-bad">{t("sched_bad")}</p>}
                       </div>
                     )}
+                  </section>
                   </section>
                   <section aria-label={t("pay_method")}>
                     <span className="label">{t("pay_method")}</span>
