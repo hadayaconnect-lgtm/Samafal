@@ -67,7 +67,7 @@ export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: st
     <div className="grid gap-3">
       {who && (
         <div className="grid justify-items-center gap-1 py-2 text-center">
-          <span className="grid h-24 w-24 place-items-center rounded-full border-4 border-green bg-green-soft text-4xl font-extrabold text-green-dark" aria-hidden="true">
+          <span className="grid h-24 w-24 place-items-center rounded-full border-4 border-taxi bg-green text-4xl font-extrabold text-taxi" aria-hidden="true">
             {(who.name ?? "?").trim().charAt(0).toUpperCase()}
           </span>
           <p className="mt-1 max-w-full truncate text-2xl font-extrabold">{who.name ?? "—"}</p>
@@ -78,7 +78,7 @@ export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: st
       )}
       <section className="grid gap-2" aria-label={t("prof_appearance")}>
         <h2 className="text-sm font-extrabold">{t("prof_appearance")}</h2>
-        <div className="card flex items-center gap-3 p-3">
+        <div className="card flex items-center gap-3 border-s-4 border-s-taxi p-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-soft text-green-dark" aria-hidden="true"><PI.globe /></span>
           <label className="font-bold" htmlFor="nav-lang">{t("language")}</label>
           <select id="nav-lang" className="field ms-auto w-auto min-w-0 flex-1" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
@@ -90,7 +90,7 @@ export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: st
       </section>
       {addresses && <SavedAddresses />}
       {!hideDelete && (
-      <div className="card px-4 py-2">
+      <div className="card border-s-4 border-s-taxi px-4 py-2">
         <p className="pt-2 text-xs font-bold uppercase tracking-wide text-ink/60">{t("help_title")}</p>
           <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={`https://wa.me/${HELP_PHONE.replace("+", "")}`} target="_blank" rel="noopener noreferrer">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -105,7 +105,7 @@ export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: st
           </a>
       </div>
       )}
-      <div className="card px-4 py-2">
+      <div className="card border-s-4 border-s-taxi px-4 py-2">
         <p className="pt-2 text-xs font-bold uppercase tracking-wide text-ink/60">{t("about_title")}</p>
           <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={"/conditions"} target="_blank" rel="noopener noreferrer">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft text-green-dark" aria-hidden="true"><PI.doc className="h-5 w-5" /></span>

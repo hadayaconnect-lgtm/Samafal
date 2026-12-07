@@ -388,12 +388,16 @@ function Client({ me }: { me: Profile }) {
       >
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
         {tab !== "menu" && !showRide && (step === 1 || tab === "history" || tab === "profile") && (
-          <div className="flex items-center gap-2 px-4 pt-3">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTab("menu")}>
-              <ChevronIcon className="h-4 w-4 rotate-180 rtl:rotate-0" />
-              {t("btn_back")}
-            </button>
-            {(tab === "home" || tab === "plan" || tab === "other") && <h2 className="font-bold">{t(tab === "home" ? "menu_now" : tab === "plan" ? "plan_title" : "other_title")}</h2>}
+          <div className="sticky top-0 z-10">
+            <div className="flex items-center gap-3 bg-ink px-4 py-3 text-white">
+              <button type="button" aria-label={t("btn_back")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-taxi text-[#2b1f00]" onClick={() => setTab("menu")}>
+                <ChevronIcon className="h-5 w-5 rotate-180 rtl:rotate-0" />
+              </button>
+              <h2 className="min-w-0 flex-1 truncate text-lg font-bold">
+                {t(tab === "home" ? "menu_now" : tab === "plan" ? "plan_title" : tab === "other" ? "other_title" : tab === "history" ? "menu_hist" : "nav_profile")}
+              </h2>
+            </div>
+            <div className="h-1 bg-taxi" />
           </div>
         )}
 
@@ -405,8 +409,8 @@ function Client({ me }: { me: Profile }) {
             {(
               [
                 { id: "home", icon: NavIcons.car, title: "menu_now", sub: "menu_now_sub", cls: "bg-ink text-white", ic: "bg-taxi text-[#2b1f00]" },
-                { id: "plan", icon: NavIcons.calendar, title: "plan_title", sub: "menu_plan_sub", cls: "bg-green-soft", ic: "bg-white text-green-dark" },
-                { id: "other", icon: NavIcons.users, title: "other_title", sub: "menu_other_sub", cls: "bg-green-soft", ic: "bg-white text-green-dark" },
+                { id: "plan", icon: NavIcons.calendar, title: "plan_title", sub: "menu_plan_sub", cls: "bg-taxi text-[#2b1f00]", ic: "bg-ink text-taxi" },
+                { id: "other", icon: NavIcons.users, title: "other_title", sub: "menu_other_sub", cls: "border-2 border-taxi bg-green text-white", ic: "bg-taxi text-[#2b1f00]" },
               ] as const
             ).map((m) => (
               <button key={m.id} type="button" onClick={() => setTab(m.id)} className={`flex items-center gap-3 rounded-2xl p-4 text-start ${m.cls}`}>
@@ -466,8 +470,7 @@ function Client({ me }: { me: Profile }) {
           </div>
         ) : tab === "profile" ? (
           <div className="grid gap-4 p-4">
-            <h2 className="text-lg font-bold">{t("nav_profile")}</h2>
-            <SettingsPanel addresses who={{ name: me.full_name, phone: me.phone, email: me.email, role: t("role_client") }} />
+                        <SettingsPanel addresses who={{ name: me.full_name, phone: me.phone, email: me.email, role: t("role_client") }} />
           </div>
         ) : (
           <>
