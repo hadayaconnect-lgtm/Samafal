@@ -429,7 +429,7 @@ function Client({ me }: { me: Profile }) {
             <div className="grid gap-4 p-4">
               {step === 1 ? (
                 <>
-                  <p className="text-sm font-bold text-ink/60">{t("step_1")}</p>
+                  {tab !== "home" && <p className="text-sm font-bold text-ink/60">{t("step_1")}</p>}
               {SAMBIL_ON && (
               <div className="grid grid-cols-2 gap-1 rounded-2xl bg-mist p-1" role="tablist">
                 {(["taxi", "sambil"] as const).map((m) => (
@@ -529,7 +529,7 @@ function Client({ me }: { me: Profile }) {
                   </ul>
                 )}
                 {suggestions.length > 0 && <div aria-hidden="true" className="h-64" />}
-                {mode !== "sambil" && fromAuto && <p className="text-xs text-green-dark">{t("pickup_auto")}</p>}
+                {mode !== "sambil" && fromAuto && <p className="flex items-center gap-1.5 text-xs font-semibold text-green-dark"><CheckIcon className="h-3.5 w-3.5" />{t("pickup_auto")}</p>}
                 {mode !== "sambil" && gpsError && <p className="text-sm text-bad">{t("gps_error")}</p>}
                 {placeError && <p className="text-sm text-bad">{t(mode === "sambil" ? "sambil_need" : "place_need")}</p>}
               </section>
