@@ -299,6 +299,8 @@ function Client({ me }: { me: Profile }) {
       ? placeItems.find((p) => p.value.length > typed.length && flat(p.value).length === p.value.length && flat(p.value).startsWith(flat(typed)))?.value ?? null
       : null;
   const ghostRest = ghostFull ? ghostFull.slice(typed.length) : "";
+  // Mode saisie : le champ Destination reste visible en haut, la liste dessous, sans bouton en bas.
+  const typing = destOpen && step === 1 && tab !== "profile";
 
   // Quand la liste de suggestions s'ouvre, le champ Destination remonte en haut de la fiche : la liste reste visible au-dessus du clavier.
   const hasSugg = suggestions.length > 0;
@@ -439,7 +441,7 @@ function Client({ me }: { me: Profile }) {
       <main
         ref={sheetRef}
         style={{ bottom: 0, paddingBottom: "env(safe-area-inset-bottom)" }}
-        className="absolute inset-x-0 z-20 mx-auto max-h-[60dvh] max-w-xl overflow-x-hidden overflow-y-auto rounded-t-[2rem] bg-white shadow-[0_-14px_40px_rgba(11,58,38,0.20)]"
+        className={`absolute inset-x-0 z-20 mx-auto ${typing ? "max-h-[88dvh]" : "max-h-[60dvh]"} max-w-xl overflow-x-hidden overflow-y-auto rounded-t-[2rem] bg-white shadow-[0_-14px_40px_rgba(11,58,38,0.20)]`}
       >
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
         {tab !== "menu" && !showRide && (step === 1 || tab === "history" || tab === "profile") && (
@@ -591,10 +593,12 @@ function Client({ me }: { me: Profile }) {
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="h-3 w-3 shrink-0 rotate-45 rounded-[2px] bg-bad" aria-hidden="true" />
-                  <label htmlFor="dest" className="w-24 shrink-0 text-sm font-semibold">{mode === "sambil" ? t("sambil_to") : t("destination")}</label>
-                  <div className="relative min-w-0 flex-1">
+                <div className="sticky top-0 z-10 grid gap-1 bg-white py-1">
+                  <label htmlFor="dest" className="flex items-center gap-2 text-sm font-semibold">
+                    <span className="h-3 w-3 shrink-0 rotate-45 rounded-[2px] bg-bad" aria-hidden="true" />
+                    {mode === "sambil" ? t("sambil_to") : t("destination")}
+                  </label>
+                  <div className="relative min-w-0">
                   <input
                     id="dest"
                     className={`field ${placeError && destText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""} ${ghostRest ? "pe-14" : ""}`}
@@ -639,7 +643,7 @@ function Client({ me }: { me: Profile }) {
                   </div>
                 </div>
                 {suggestions.length > 0 && (
-                  <ul className="-mt-1 max-h-40 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white shadow-sm" role="listbox" aria-label={t("destination")}>
+                  <ul className="max-h-[45dvh] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white shadow-sm" role="listbox" aria-label={t("destination")}>
                     {suggestions.map((sg) => (
                       <li key={sg.label}>
                         <button
@@ -660,7 +664,7 @@ function Client({ me }: { me: Profile }) {
                     ))}
                   </ul>
                 )}
-                {suggestions.length > 0 && <div aria-hidden="true" className="h-64" />}
+                {suggestions.length > 0 && <div aria-hidden="true" className="h-8" />}
                 {mode !== "sambil" && fromAuto && <p className="flex items-center gap-1.5 text-xs font-semibold text-green-dark"><CheckIcon className="h-3.5 w-3.5" />{t("pickup_auto")}</p>}
                 {mode !== "sambil" && gpsError && <p className="text-sm text-bad">{t("gps_error")}</p>}
                 {placeError && <p className="text-sm text-bad">{t(mode === "sambil" ? "sambil_need" : "place_need")}</p>}
@@ -877,7 +881,7 @@ function Client({ me }: { me: Profile }) {
             </div>
 
             {step === 1 ? (
-              <div className="sticky bottom-0 flex gap-3 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              typing ? null : <div className="sticky bottom-0 flex gap-3 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <button type="button" className="btn btn-taxi flex-1" onClick={goNext}>
                   {t("btn_next")}
                 </button>
