@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackBar } from "@/components/BackBar";
 import { COMPANY, CONTACT_EMAIL } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Politique de confidentialité — TaxiBell" };
@@ -6,6 +7,7 @@ export const metadata: Metadata = { title: "Politique de confidentialité — Ta
 export default function Privacy() {
   return (
     <main className="mx-auto grid max-w-2xl gap-5 p-5 leading-relaxed">
+      <BackBar title="Confidentialité" />
       <h1 className="text-2xl font-bold">Politique de confidentialité — TaxiBell</h1>
       <p className="text-sm text-ink/60">Dernière mise à jour : novembre 2026</p>
 

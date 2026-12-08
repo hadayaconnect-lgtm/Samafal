@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackBar } from "@/components/BackBar";
 import { COMPANY, CONTACT_EMAIL, HELP_PHONE_LABEL } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Conditions d'utilisation — TaxiBell" };
@@ -6,6 +7,7 @@ export const metadata: Metadata = { title: "Conditions d'utilisation — TaxiBel
 export default function Terms() {
   return (
     <main className="mx-auto grid max-w-2xl gap-5 p-5 leading-relaxed">
+      <BackBar title="Conditions d’utilisation" />
       <h1 className="text-2xl font-bold">Conditions d’utilisation — TaxiBell</h1>
       <p className="text-sm text-ink/60">Dernière mise à jour : novembre 2026</p>
 
