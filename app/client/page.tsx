@@ -289,7 +289,16 @@ function Client({ me }: { me: Profile }) {
         .map((a) => ({ label: `${a.kind === "home" ? t("addr_home") : a.kind === "work" ? t("addr_work") : a.name || t("addr_other")} · ${a.text}`, value: a.text }))
     : [];
   const placeItems = destOpen && mode !== "sambil" ? [...localPlaces(destText), ...remote.filter((r) => !localPlaces(destText).includes(r))].map((x) => ({ label: x, value: x })) : [];
-  const suggestions = [...savedItems, ...placeItems].slice(0, 14);
+  const suggestions = [...savedItems, ...placeItems].slice(0, 30);
+
+  // Complétion en lettres grises : « har » → « amous » (premier lieu dont le nom commence par ce qui est tapé).
+  const flat = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const typed = destText;
+  const ghostFull =
+    destOpen && mode !== "sambil" && typed.trim().length >= 1 && typed === typed.trimStart()
+      ? placeItems.find((p) => p.value.length > typed.length && flat(p.value).length === p.value.length && flat(p.value).startsWith(flat(typed)))?.value ?? null
+      : null;
+  const ghostRest = ghostFull ? ghostFull.slice(typed.length) : "";
 
   // Quand la liste de suggestions s'ouvre, le champ Destination remonte en haut de la fiche : la liste reste visible au-dessus du clavier.
   const hasSugg = suggestions.length > 0;
@@ -430,7 +439,7 @@ function Client({ me }: { me: Profile }) {
       <main
         ref={sheetRef}
         style={{ bottom: 0, paddingBottom: "env(safe-area-inset-bottom)" }}
-        className="absolute inset-x-0 z-20 mx-auto max-h-[60dvh] max-w-xl overflow-y-auto rounded-t-[2rem] bg-white shadow-[0_-14px_40px_rgba(11,58,38,0.20)]"
+        className="absolute inset-x-0 z-20 mx-auto max-h-[60dvh] max-w-xl overflow-x-hidden overflow-y-auto rounded-t-[2rem] bg-white shadow-[0_-14px_40px_rgba(11,58,38,0.20)]"
       >
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
         {tab !== "menu" && !showRide && (step === 1 || tab === "history" || tab === "profile") && (
@@ -520,7 +529,7 @@ function Client({ me }: { me: Profile }) {
           </div>
         ) : (
           <>
-            <div className="grid gap-4 p-4">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-4">
               {step === 1 ? (
                 <>
                   {tab !== "home" && <p className="text-sm font-bold text-ink/60">{t("step_1")}</p>}
@@ -585,9 +594,10 @@ function Client({ me }: { me: Profile }) {
                 <div className="flex items-center gap-3">
                   <span className="h-3 w-3 shrink-0 rotate-45 rounded-[2px] bg-bad" aria-hidden="true" />
                   <label htmlFor="dest" className="w-24 shrink-0 text-sm font-semibold">{mode === "sambil" ? t("sambil_to") : t("destination")}</label>
+                  <div className="relative min-w-0 flex-1">
                   <input
                     id="dest"
-                    className={`field ${placeError && destText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""}`}
+                    className={`field ${placeError && destText.trim().length < 2 ? "border-bad ring-2 ring-bad/30" : ""} ${ghostRest ? "pe-14" : ""}`}
                     value={destText}
                     maxLength={80}
                     placeholder={mode === "sambil" ? t("sambil_to_ph") : t("place_dest_ph")}
@@ -598,10 +608,38 @@ function Client({ me }: { me: Profile }) {
                     }}
                     onFocus={() => setDestOpen(true)}
                     onBlur={() => setDestOpen(false)}
+                    onKeyDown={(e) => {
+                      if (ghostFull && (e.key === "Enter" || e.key === "Tab")) {
+                        e.preventDefault();
+                        setDestText(ghostFull.slice(0, 80));
+                        setDestOpen(false);
+                      }
+                    }}
                   />
+                  {ghostRest && (
+                    <>
+                      <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre px-4 text-base" dir="ltr">
+                        <span className="invisible">{typed}</span>
+                        <span className="text-ink/35">{ghostRest}</span>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={t("auth_verify")}
+                        className="absolute end-2 top-1/2 flex h-9 w-10 -translate-y-1/2 items-center justify-center rounded-xl bg-green-soft text-green-dark"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setDestText(ghostFull!.slice(0, 80));
+                          setDestOpen(false);
+                        }}
+                      >
+                        <CheckIcon className="h-5 w-5" />
+                      </button>
+                    </>
+                  )}
+                  </div>
                 </div>
                 {suggestions.length > 0 && (
-                  <ul className="-mt-1 max-h-56 overflow-y-auto rounded-2xl border border-line bg-white shadow-sm" role="listbox" aria-label={t("destination")}>
+                  <ul className="-mt-1 max-h-40 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white shadow-sm" role="listbox" aria-label={t("destination")}>
                     {suggestions.map((sg) => (
                       <li key={sg.label}>
                         <button
