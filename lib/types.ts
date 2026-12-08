@@ -21,6 +21,8 @@ export type Driver = {
   joinedAt: number;
   walletOperator: string;
   walletNumber: string;
+  /** Tous les paiements mobiles acceptés (le premier = walletOperator / walletNumber). */
+  wallets: { operator: string; number: string }[];
   /** Photo du taxi (null si pas encore ajoutée). */
   photoUrl: string | null;
   /** Dernière inspection du syndicat (null si jamais inspecté). */

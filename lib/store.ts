@@ -15,7 +15,7 @@ let cache: State = EMPTY;
 let started = false;
 let userId: string | null = null;
 let channel: RealtimeChannel | null = null;
-let wallets = new Map<string, { operator: string; number: string }>();
+let wallets = new Map<string, { operator: string; number: string }[]>();
 let rawDrivers: Record<string, unknown>[] = [];
 let rawRides: Record<string, unknown>[] = [];
 let rawComments: Record<string, unknown>[] = [];
@@ -31,7 +31,7 @@ function rebuild() {
   const myCommented = new Set(rawComments.filter((c) => c.client_id === userId).map((c) => c.ride_id as string));
   const starsByRide = new Map(rawStars.map((x) => [x.ride_id as string, x.stars as number]));
   const drivers: Driver[] = rawDrivers.map((r) => {
-    const w = wallets.get(r.id as string);
+    const ws = wallets.get(r.id as string) ?? [];
     const status = r.status as string;
     return {
       id: r.id as string,
@@ -50,8 +50,9 @@ function rebuild() {
       clientRating: r.client_rating == null ? null : Number(r.client_rating),
       clientRatings: Number(r.client_ratings_count ?? 0),
       joinedAt: new Date(r.created_at as string).getTime(),
-      walletOperator: w?.operator ?? "",
-      walletNumber: w?.number ?? "",
+      walletOperator: ws[0]?.operator ?? "",
+      walletNumber: ws[0]?.number ?? "",
+      wallets: ws,
       photoUrl: (r.photo_url as string | null) ?? null,
       inspection:
         r.inspected_at != null
@@ -106,7 +107,14 @@ async function loadDrivers() {
 }
 async function loadWallets() {
   const { data } = await supabase.from("driver_wallets").select("*");
-  if (data) wallets = new Map(data.map((w) => [w.driver_id as string, { operator: w.operator as string, number: w.number as string }]));
+  if (data) {
+    const m = new Map<string, { operator: string; number: string }[]>();
+    for (const w of data) {
+      const id = w.driver_id as string;
+      m.set(id, [...(m.get(id) ?? []), { operator: w.operator as string, number: w.number as string }]);
+    }
+    wallets = m;
+  }
 }
 async function loadPrices() {
   const { data } = await supabase.from("zone_prices").select("*");
@@ -209,8 +217,8 @@ export type NewDriver = {
   phone: string;
   plate: string;
   vehicle: string;
-  walletOperator: string;
-  walletNumber: string;
+  /** Paiements mobiles acceptés (au moins un). */
+  wallets: { operator: string; number: string }[];
   /** Adresse de la photo du taxi, déjà envoyée. */
   photoUrl?: string;
 };
@@ -254,11 +262,9 @@ export async function registerDriver(input: NewDriver): Promise<void> {
     ...(input.photoUrl ? { photo_url: input.photoUrl } : {}),
   });
   fail(error);
-  const { error: e2 } = await supabase.from("driver_wallets").insert({
-    driver_id: id,
-    operator: input.walletOperator,
-    number: input.walletNumber || input.phone,
-  });
+  const { error: e2 } = await supabase.from("driver_wallets").insert(
+    input.wallets.map((w) => ({ driver_id: id, operator: w.operator, number: w.number || input.phone })),
+  );
   fail(e2);
   await refreshAll();
 }

@@ -1055,10 +1055,15 @@ function RidePanel({ ride, driver, onDone }: { ride: Ride; driver: Driver; onDon
             {t("pay_mobile_note", {
               price: priceTxt,
               cur: t("currency"),
-              operator: driver.walletOperator,
-              number: driver.walletNumber,
+              operator: (driver.wallets.find((w) => w.operator === ride.payOperator) ?? driver.wallets[0] ?? { operator: driver.walletOperator }).operator,
+              number: (driver.wallets.find((w) => w.operator === ride.payOperator) ?? driver.wallets[0] ?? { number: driver.walletNumber }).number,
             })}
           </p>
+          {driver.wallets.length > 1 && (
+            <p className="text-sm text-ink/70" dir="ltr">
+              {t("pay_also", { list: driver.wallets.map((w) => `${w.operator} ${w.number}`).join(" · ") })}
+            </p>
+          )}
           {ride.payStatus === "pending" ? (
             <button type="button" className="btn btn-taxi" onClick={() => act(claimPaid(ride.id))}>
               {t("i_paid")}

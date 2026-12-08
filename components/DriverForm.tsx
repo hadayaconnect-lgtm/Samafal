@@ -12,8 +12,7 @@ const EMPTY: NewDriver = {
   phone: "",
   plate: "",
   vehicle: "",
-  walletOperator: "D-Money",
-  walletNumber: "",
+  wallets: [],
 };
 
 export function DriverForm({
@@ -32,8 +31,9 @@ export function DriverForm({
     ...EMPTY,
     name: initial?.name ?? "",
     phone: initial?.phone ?? "",
-    walletNumber: initial?.phone ?? "",
   }));
+  // Paiements mobiles acceptés : opérateur → numéro (D-Money coché au départ, avec le téléphone du chauffeur).
+  const [wal, setWal] = useState<Record<string, string>>({ "D-Money": initial?.phone ?? "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [photo, setPhoto] = useState<Blob | null>(null);
@@ -41,7 +41,7 @@ export function DriverForm({
   const set = (k: keyof NewDriver) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setF((p) => ({ ...p, [k]: e.target.value }));
 
-  const ok = f.name.trim().length > 1 && f.phone.trim().length > 5 && f.plate.trim().length > 0 && photo !== null;
+  const ok = f.name.trim().length > 1 && f.phone.trim().length > 5 && f.plate.trim().length > 0 && photo !== null && Object.keys(wal).length > 0;
 
   return (
     <form
@@ -58,11 +58,11 @@ export function DriverForm({
           phone: f.phone.trim(),
           plate: f.plate.trim(),
           vehicle: f.vehicle.trim(),
-          walletOperator: f.walletOperator,
-          walletNumber: f.walletNumber.trim(),
+          wallets: WALLET_OPERATORS.filter((o) => o in wal).map((o) => ({ operator: o, number: (wal[o] ?? "").trim() || f.phone.trim() })),
           photoUrl,
           });
           setF(EMPTY);
+          setWal({ "D-Money": "" });
           setPhoto(null);
         } catch {
           setError(true);
@@ -89,20 +89,43 @@ export function DriverForm({
           <input id={`${uid}-vehicle`} className="field" value={f.vehicle} onChange={set("vehicle")} dir="ltr" />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="label" htmlFor={`${uid}-op`}>{t("wallet_operator")}</label>
-          <select id={`${uid}-op`} className="field" value={f.walletOperator} onChange={set("walletOperator")}>
-            {WALLET_OPERATORS.map((o) => (
-              <option key={o}>{o}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="label" htmlFor={`${uid}-wn`}>{t("wallet_number")}</label>
-          <input id={`${uid}-wn`} className="field" value={f.walletNumber} onChange={set("walletNumber")} inputMode="tel" dir="ltr" />
-        </div>
-      </div>
+      <fieldset className="grid gap-2">
+        <legend className="label">{t("wallets_title")}</legend>
+        <p className="-mt-1 text-xs text-ink/60">{t("wallets_hint")}</p>
+        {WALLET_OPERATORS.map((o) => {
+          const on = o in wal;
+          return (
+            <div key={o} className={`grid gap-2 rounded-2xl border p-3 ${on ? "border-green bg-green-soft" : "border-line bg-white"}`}>
+              <label className="flex items-center gap-3 font-semibold">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-[#166534]"
+                  checked={on}
+                  onChange={(e) =>
+                    setWal((p) => {
+                      const n = { ...p };
+                      if (e.target.checked) n[o] = f.phone;
+                      else delete n[o];
+                      return n;
+                    })
+                  }
+                />
+                {o}
+              </label>
+              {on && (
+                <input
+                  className="field"
+                  aria-label={`${t("wallet_number")} ${o}`}
+                  value={wal[o]}
+                  onChange={(e) => setWal((p) => ({ ...p, [o]: e.target.value }))}
+                  inputMode="tel"
+                  dir="ltr"
+                />
+              )}
+            </div>
+          );
+        })}
+      </fieldset>
       {error && <p className="text-sm text-bad">{t("register_error")}</p>}
       <button type="submit" className="btn btn-primary" disabled={!ok || busy}>
         {t(submitKey)}
