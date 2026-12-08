@@ -743,6 +743,45 @@ function Client({ me }: { me: Profile }) {
                 <>
                   <p className="text-sm font-bold text-ink/60">{t("step_2")}</p>
                   <p className="truncate rounded-xl bg-mist px-3 py-2 text-sm font-semibold">{fromText.trim() || "…"} → {destText.trim() || "…"} · {t(payment === "cash" ? "pay_cash" : "pay_mobile")}</p>
+                  <section aria-label={t("offer_label")}>
+                    <span className="label">{t("offer_label")}</span>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        className="btn btn-ghost h-12 w-12 shrink-0 text-xl"
+                        aria-label={t("offer_less")}
+                        disabled={price <= MIN_OFFER}
+                        onClick={() => setPrice((p) => Math.max(MIN_OFFER, p - OFFER_STEP))}
+                      >
+                        −
+                      </button>
+                      <div className="flex flex-1 items-center justify-center gap-2" dir="ltr">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          enterKeyHint="done"
+                          className="w-28 rounded-xl border border-line bg-white px-2 py-2 text-center text-2xl font-bold tabular-nums outline-none focus:border-brand"
+                          aria-label={t("offer_label")}
+                          value={priceText}
+                          onFocus={(e) => e.currentTarget.select()}
+                          onChange={(e) => setPriceText(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                          onBlur={() => setPriceText(String(price))}
+                        />
+                        <span className="text-lg font-bold">{t("currency")}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-ghost h-12 w-12 shrink-0 text-xl"
+                        aria-label={t("offer_more")}
+                        disabled={price >= MAX_OFFER}
+                        onClick={() => setPrice((p) => Math.min(MAX_OFFER, p + OFFER_STEP))}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <p className="mt-2 text-center text-xs text-ink/60">{t("offer_hint")}</p>
+                  </section>
               <section>
                 <h2 className="mb-2 text-sm font-bold">{t("taxis_nearby")}</h2>
                 {nearby.length === 0 ? (
@@ -791,45 +830,6 @@ function Client({ me }: { me: Profile }) {
               </section>
                   {sel && (
                     <>
-                  <section aria-label={t("offer_label")}>
-                    <span className="label">{t("offer_label")}</span>
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        className="btn btn-ghost h-12 w-12 shrink-0 text-xl"
-                        aria-label={t("offer_less")}
-                        disabled={price <= MIN_OFFER}
-                        onClick={() => setPrice((p) => Math.max(MIN_OFFER, p - OFFER_STEP))}
-                      >
-                        −
-                      </button>
-                      <div className="flex flex-1 items-center justify-center gap-2" dir="ltr">
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          pattern="[0-9]*"
-                          enterKeyHint="done"
-                          className="w-28 rounded-xl border border-line bg-white px-2 py-2 text-center text-2xl font-bold tabular-nums outline-none focus:border-brand"
-                          aria-label={t("offer_label")}
-                          value={priceText}
-                          onFocus={(e) => e.currentTarget.select()}
-                          onChange={(e) => setPriceText(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                          onBlur={() => setPriceText(String(price))}
-                        />
-                        <span className="text-lg font-bold">{t("currency")}</span>
-                      </div>
-                      <button
-                        type="button"
-                        className="btn btn-ghost h-12 w-12 shrink-0 text-xl"
-                        aria-label={t("offer_more")}
-                        disabled={price >= MAX_OFFER}
-                        onClick={() => setPrice((p) => Math.min(MAX_OFFER, p + OFFER_STEP))}
-                      >
-                        +
-                      </button>
-                    </div>
-                    <p className="mt-2 text-center text-xs text-ink/60">{t("offer_hint")}</p>
-                  </section>
                       <RatingDetails driver={sel.d} />
                     </>
                   )}
@@ -853,7 +853,7 @@ function Client({ me }: { me: Profile }) {
                   <PhoneIcon className="h-5 w-5" />
                 </a>
                 <button type="button" className="btn btn-taxi flex-1 justify-between disabled:opacity-70" disabled={booking} onClick={reserve}>
-                  <span className="w-full text-center">{booking ? t("sending") : t(when === "later" ? "sched_book" : "book")}</span>
+                  <span className="w-full text-center">{booking ? t("sending") : `${t(when === "later" ? "sched_book" : "book")} · ${fmtNum(price)} ${t("currency")}`}</span>
                 </button>
               </div>
             ) : (
