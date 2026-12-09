@@ -209,6 +209,9 @@ function Dashboard() {
                         {r.clientName} · {r.pickupText || t(`zone_${r.pickupZone}`)} → {r.destText || t(`zone_${r.destZone}`)}
                       </span>
                       <span className="text-ink/70 break-words">{drv?.name}</span>
+                      <span className="text-ink/60 tabular-nums">
+                        {new Date(r.createdAt).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Djibouti" })}
+                      </span>
                       <strong className="tabular-nums">{fmtNum(r.price)} {t("currency")}</strong>
                     </div>
                   );
