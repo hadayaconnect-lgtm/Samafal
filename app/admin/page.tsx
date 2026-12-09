@@ -77,6 +77,9 @@ function Dashboard() {
   const [profileId, setProfileId] = useState<string | null>(null);
   const [tab, setTab] = useState<"dash" | "history" | "settings">("dash");
   const [histTab, setHistTab] = useState<"hist_done_col" | "hist_cancel_col">("hist_done_col");
+  const [hq, setHq] = useState("");
+  const [hRange, setHRange] = useState<"all" | "today" | "7" | "30">("all");
+  const [hLimit, setHLimit] = useState(20);
 
   // Les chauffeurs supprimés ne sont plus listés ; leurs courses restent dans l'historique.
   const active = app.drivers.filter((d) => !d.deleted);
@@ -161,69 +164,123 @@ function Dashboard() {
       </>
     );
 
-  if (tab === "history")
+  if (tab === "history") {
+    const DAY = 86400000;
+    const since = hRange === "today" ? new Date().setHours(0, 0, 0, 0) : hRange === "7" ? Date.now() - 7 * DAY : hRange === "30" ? Date.now() - 30 * DAY : 0;
+    const needle = hq.trim().toLowerCase();
+    const apply = (list: typeof app.rides) =>
+      list.filter((r) => {
+        if (r.createdAt < since) return false;
+        if (!needle) return true;
+        const drv = app.drivers.find((d) => d.id === r.driverId);
+        const text = `${r.clientName} ${r.clientPhone} ${drv?.name ?? ""} ${r.pickupText} ${r.destText}`.toLowerCase();
+        return text.includes(needle);
+      });
+    const fmtDay = (ts: number) => {
+      const k = (x: number) => new Date(x).toLocaleDateString("fr-FR", { timeZone: "Africa/Djibouti" });
+      if (k(ts) === k(Date.now())) return "Aujourd'hui";
+      if (k(ts) === k(Date.now() - DAY)) return "Hier";
+      return new Date(ts).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Djibouti" });
+    };
+    const cols = [
+      { key: "hist_done_col", list: apply(doneRides), chip: "chip-ok" },
+      { key: "hist_cancel_col", list: apply(cancelledRides), chip: "chip-bad" },
+    ] as const;
+    const ranges = [
+      { id: "all", label: "Tout" },
+      { id: "today", label: "Aujourd'hui" },
+      { id: "7", label: "7 jours" },
+      { id: "30", label: "30 jours" },
+    ] as const;
     return (
       <>
       <section className="grid gap-2">
         <h2 className="text-lg font-bold">{t("recent_rides")}</h2>
         <div className="grid grid-cols-2 gap-2 md:hidden">
-          {(
-            [
-              { key: "hist_done_col", n: doneRides.length, chip: "chip-ok" },
-              { key: "hist_cancel_col", n: cancelledRides.length, chip: "chip-bad" },
-            ] as const
-          ).map((b) => (
+          {cols.map((b) => (
             <button
               key={b.key}
               type="button"
-              onClick={() => setHistTab(b.key)}
+              onClick={() => { setHistTab(b.key); setHLimit(20); }}
               className={`flex items-center justify-center gap-2 rounded-full px-3 py-2.5 text-sm font-bold ${
                 histTab === b.key ? "bg-ink text-white" : "bg-white text-ink/70"
               }`}
             >
               <span>{t(b.key)}</span>
-              <span className={`chip ${b.chip}`}>{b.n}</span>
+              <span className={`chip ${b.chip}`}>{b.list.length}</span>
+            </button>
+          ))}
+        </div>
+        <input
+          className="field"
+          type="search"
+          placeholder="Client, chauffeur ou lieu"
+          aria-label="Rechercher dans l'historique"
+          value={hq}
+          onChange={(e) => { setHq(e.target.value); setHLimit(20); }}
+        />
+        <div className="flex flex-wrap gap-2" role="group">
+          {ranges.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={hRange === f.id}
+              onClick={() => { setHRange(f.id); setHLimit(20); }}
+              className={`btn btn-sm border ${hRange === f.id ? "border-ink bg-ink text-white" : "border-line bg-white"}`}
+            >
+              {f.label}
             </button>
           ))}
         </div>
         <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-2">
-          {(
-            [
-              { key: "hist_done_col", list: doneRides, chip: "chip-ok" },
-              { key: "hist_cancel_col", list: cancelledRides, chip: "chip-bad" },
-            ] as const
-          ).map((col) => (
-            <div key={col.key} className={`min-w-0 gap-2 ${histTab === col.key ? "grid" : "hidden md:grid"}`}>
-              <h3 className="hidden items-center justify-between text-sm font-bold md:flex">
-                <span>{t(col.key)}</span>
-                <span className={`chip ${col.chip}`}>{col.list.length}</span>
-              </h3>
-              {col.list.length === 0 ? (
-                <p className="rounded-2xl bg-white p-3 text-xs text-ink/70">{t("no_rides")}</p>
-              ) : (
-                col.list.slice(0, 10).map((r) => {
-                  const drv = app.drivers.find((d) => d.id === r.driverId);
-                  return (
-                    <div key={r.id} className="card grid gap-1 p-3 text-xs">
-                      <span className="font-semibold break-words">
-                        {r.clientName} · {r.pickupText || t(`zone_${r.pickupZone}`)} → {r.destText || t(`zone_${r.destZone}`)}
-                      </span>
-                      <span className="text-ink/70 break-words">{drv?.name}</span>
-                      <span className="text-ink/60 tabular-nums">
-                        {new Date(r.createdAt).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Djibouti" })}
-                      </span>
-                      <strong className="tabular-nums">{fmtNum(r.price)} {t("currency")}</strong>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          ))}
+          {cols.map((col) => {
+            const shown = col.list.slice(0, hLimit);
+            let lastDay = "";
+            return (
+              <div key={col.key} className={`min-w-0 gap-2 ${histTab === col.key ? "grid" : "hidden md:grid"}`}>
+                <h3 className="hidden items-center justify-between text-sm font-bold md:flex">
+                  <span>{t(col.key)}</span>
+                  <span className={`chip ${col.chip}`}>{col.list.length}</span>
+                </h3>
+                {col.list.length === 0 ? (
+                  <p className="rounded-2xl bg-white p-3 text-xs text-ink/70">{t("no_rides")}</p>
+                ) : (
+                  shown.map((r) => {
+                    const drv = app.drivers.find((d) => d.id === r.driverId);
+                    const day = fmtDay(r.createdAt);
+                    const header = day !== lastDay;
+                    lastDay = day;
+                    return (
+                      <div key={r.id} className="grid gap-2">
+                        {header && <p className="mt-1 text-xs font-bold capitalize text-ink/60">{day}</p>}
+                        <div className="card grid gap-1 p-3 text-xs">
+                          <span className="font-semibold break-words">
+                            {r.clientName} · {r.pickupText || t(`zone_${r.pickupZone}`)} → {r.destText || t(`zone_${r.destZone}`)}
+                          </span>
+                          <span className="text-ink/70 break-words">{drv?.name}</span>
+                          <span className="text-ink/60 tabular-nums">
+                            {new Date(r.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Djibouti" })}
+                          </span>
+                          <strong className="tabular-nums">{fmtNum(r.price)} {t("currency")}</strong>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+                {col.list.length > hLimit && (
+                  <button type="button" className="btn btn-sm border border-line bg-white" onClick={() => setHLimit(hLimit + 20)}>
+                    Voir plus ({Math.min(20, col.list.length - hLimit)} de plus)
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
         {nav}
       </>
     );
+  }
 
   return (
     <>
