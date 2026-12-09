@@ -111,6 +111,7 @@ export const fr = {
   loading: "Chargement…",
   online_count: "{n} taxis en ligne",
   search: "Rechercher",
+  search_drivers: "Nom, téléphone ou plaque",
   filter_all: "Tous",
   state_online: "En ligne",
   state_offline: "Hors ligne",

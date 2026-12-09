@@ -112,6 +112,7 @@ export const en: Partial<Record<Key, string>> = {
   loading: "Loading…",
   online_count: "{n} taxis online",
   search: "Search",
+  search_drivers: "Name, phone or plate",
   filter_all: "All",
   state_online: "Online",
   state_offline: "Offline",

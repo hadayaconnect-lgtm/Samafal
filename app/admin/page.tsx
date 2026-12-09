@@ -76,6 +76,7 @@ function Dashboard() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const [profileId, setProfileId] = useState<string | null>(null);
   const [tab, setTab] = useState<"dash" | "history" | "settings">("dash");
+  const [histTab, setHistTab] = useState<"hist_done_col" | "hist_cancel_col">("hist_done_col");
 
   // Les chauffeurs supprimés ne sont plus listés ; leurs courses restent dans l'historique.
   const active = app.drivers.filter((d) => !d.deleted);
@@ -165,15 +166,35 @@ function Dashboard() {
       <>
       <section className="grid gap-2">
         <h2 className="text-lg font-bold">{t("recent_rides")}</h2>
-        <div className="grid grid-cols-2 items-start gap-2">
+        <div className="grid grid-cols-2 gap-2 md:hidden">
+          {(
+            [
+              { key: "hist_done_col", n: doneRides.length, chip: "chip-ok" },
+              { key: "hist_cancel_col", n: cancelledRides.length, chip: "chip-bad" },
+            ] as const
+          ).map((b) => (
+            <button
+              key={b.key}
+              type="button"
+              onClick={() => setHistTab(b.key)}
+              className={`flex items-center justify-center gap-2 rounded-full px-3 py-2.5 text-sm font-bold ${
+                histTab === b.key ? "bg-ink text-white" : "bg-white text-ink/70"
+              }`}
+            >
+              <span>{t(b.key)}</span>
+              <span className={`chip ${b.chip}`}>{b.n}</span>
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 items-start gap-2 md:grid-cols-2">
           {(
             [
               { key: "hist_done_col", list: doneRides, chip: "chip-ok" },
               { key: "hist_cancel_col", list: cancelledRides, chip: "chip-bad" },
             ] as const
           ).map((col) => (
-            <div key={col.key} className="grid min-w-0 gap-2">
-              <h3 className="flex items-center justify-between text-sm font-bold">
+            <div key={col.key} className={`min-w-0 gap-2 ${histTab === col.key ? "grid" : "hidden md:grid"}`}>
+              <h3 className="hidden items-center justify-between text-sm font-bold md:flex">
                 <span>{t(col.key)}</span>
                 <span className={`chip ${col.chip}`}>{col.list.length}</span>
               </h3>
@@ -243,7 +264,7 @@ function Dashboard() {
             id="q"
             className="field"
             type="search"
-            placeholder={t("search")}
+            placeholder={t("search_drivers")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
