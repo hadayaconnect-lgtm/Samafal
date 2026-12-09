@@ -45,8 +45,6 @@ function HomeScreen() {
   const [checking, setChecking] = useState(true);
   // Premier lancement (jamais passé par le choix langue / rôle) : on affiche l'accueil guidé.
   const [firstRun, setFirstRun] = useState(false);
-  // Retour depuis l'écran de connexion (?choose=1) : on rouvre directement « taxi ou chauffeur ».
-  const [startStep, setStartStep] = useState<"lang" | "role">("lang");
   // Le logo animé reste visible un court instant à l'ouverture de l'application (une fois par session).
   const [introDone, setIntroDone] = useState(false);
   useEffect(() => {
@@ -90,11 +88,8 @@ function HomeScreen() {
     void supabase.auth.getSession().then(async ({ data }) => {
       if (!data.session) {
         try {
-          const choose = new URLSearchParams(window.location.search).has("choose");
-          if (choose) {
-            setStartStep("role");
-            setFirstRun(true);
-          } else if (!wantHome && localStorage.getItem("tb:onboarded") !== "1") setFirstRun(true);
+          // La langue doit avoir été confirmée une fois : sinon on la demande en premier, puis l'accueil.
+          if (!wantHome && localStorage.getItem("tb:langok") !== "1") setFirstRun(true);
         } catch {
           /* stockage indisponible */
         }
@@ -135,14 +130,13 @@ function HomeScreen() {
   if (firstRun)
     return (
       <Onboarding
-        start={startStep}
-        onPick={(href) => {
+        onDone={() => {
           try {
             localStorage.setItem("tb:onboarded", "1");
           } catch {
             /* stockage indisponible */
           }
-          router.push(href);
+          setFirstRun(false);
         }}
       />
     );

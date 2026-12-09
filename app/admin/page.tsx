@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AdminStats } from "@/components/AdminStats";
 import { Avatar } from "@/components/Avatar";
+import { DriverProfile } from "@/components/DriverProfile";
 import { AuthGate } from "@/components/AuthGate";
 import { ClientStars, RatingBadge, RatingInput } from "@/components/Rating";
 import { useT } from "@/components/LangProvider";
@@ -73,6 +74,7 @@ function Dashboard() {
   const [filter, setFilter] = useState<Filter>("all");
   const [inspecting, setInspecting] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [profileId, setProfileId] = useState<string | null>(null);
   const [tab, setTab] = useState<"dash" | "history" | "settings">("dash");
 
   // Les chauffeurs supprimés ne sont plus listés ; leurs courses restent dans l'historique.
@@ -122,6 +124,38 @@ function Dashboard() {
     return (
       <>
         <SettingsPanel hideDelete />
+        {nav}
+      </>
+    );
+
+  const profileDriver = profileId ? active.find((d) => d.id === profileId) : undefined;
+  if (tab === "dash" && profileDriver)
+    return (
+      <>
+        <DriverProfile
+          driver={profileDriver}
+          rides={app.rides}
+          comments={app.comments}
+          onBack={() => setProfileId(null)}
+          actions={
+            <>
+              <button
+                type="button"
+                className={`btn btn-sm ${profileDriver.verified ? "btn-ghost" : "btn-primary"}`}
+                onClick={() => act(setDriverStatus(profileDriver.id, profileDriver.verified ? "pending" : "verified"))}
+              >
+                {t(profileDriver.verified ? "unvalidate" : "validate")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                onClick={() => act(setDriverStatus(profileDriver.id, profileDriver.suspended ? "verified" : "suspended"))}
+              >
+                {t(profileDriver.suspended ? "reactivate" : "suspend")}
+              </button>
+            </>
+          }
+        />
         {nav}
       </>
     );
@@ -235,9 +269,13 @@ function Dashboard() {
         <div className="grid gap-2">
           {shown.map((d) => (
             <div key={d.id} className="card flex flex-wrap items-center gap-3 p-3">
-              <Avatar name={d.name} size={44} src={d.photoUrl} />
+              <button type="button" className="shrink-0" onClick={() => setProfileId(d.id)} aria-label={`${t("profile_open")} ${d.name}`}>
+                <Avatar name={d.name} size={44} src={d.photoUrl} />
+              </button>
               <div className="min-w-0 flex-1 basis-40">
-                <p className="truncate font-semibold">{d.name}</p>
+                <button type="button" className="block max-w-full truncate text-left font-semibold underline-offset-2 hover:underline" onClick={() => setProfileId(d.id)}>
+                  {d.name}
+                </button>
                 <p className="truncate text-sm text-ink/70" dir="ltr">
                   {d.vehicle} · {d.plate} · {d.phone}
                 </p>
@@ -260,6 +298,9 @@ function Dashboard() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setProfileId(d.id)}>
+                  {t("profile_open")}
+                </button>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => setInspecting(inspecting === d.id ? null : d.id)}>
                   {t("inspect")}
                 </button>

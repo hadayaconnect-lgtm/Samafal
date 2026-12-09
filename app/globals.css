@@ -282,6 +282,6 @@ a:focus-visible {
   display: block;
 }
 
-.tx-taxi { display: grid; place-items: center; width: 58px; height: 31px; border-radius: 12px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+.tx-taxi { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
 .tx-taxi--on { background: #fff; box-shadow: 0 0 0 3px #f5b617; }
 .tx-me { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }

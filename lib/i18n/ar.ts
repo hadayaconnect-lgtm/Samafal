@@ -261,7 +261,7 @@ export const ar: Partial<Record<Key, string>> = {
   delete_yes: "نعم، احذف",
   auth_admin_title: "فضاء المسؤول",
   auth_admin_sub: "أدخل بريدك الإلكتروني لتتلقى رمز الدخول.",
-  auth_welcome_sub: "احجز تاكسي موثوقًا في جيبوتي. أدخل بياناتك ليتمكن السائق من الاتصال بك.",
+  auth_welcome_sub: "احجز تاكسي موثوقًا في جيبوتي. أدخل بريدك الإلكتروني وسنرسل لك رمزًا.",
   auth_name_placeholder: "مثال: هدى أحمد",
   auth_not_union: "هذا الحساب لا يملك صلاحية الإدارة.",
   auth_not_union_help: "اطلب من مسؤول التطبيق منحك الصلاحية.",

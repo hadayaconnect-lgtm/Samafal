@@ -253,7 +253,7 @@ export const so: Partial<Record<Key, string>> = {
   delete_yes: "Haa, tirtir",
   auth_admin_title: "Goobta maamulka",
   auth_admin_sub: "Geli ciwaanka email-kaaga si aad u hesho koodka gelitaanka.",
-  auth_welcome_sub: "Buug taksi la xaqiijiyay oo ku yaal Jabuuti. Geli macluumaadkaaga si darawalku kuu helo.",
+  auth_welcome_sub: "Buug taksi la xaqiijiyay oo ku yaal Jabuuti. Geli iimeylkaaga, waxaan kuu soo diri doonaa koodh.",
   auth_name_placeholder: "Tusaale: Hodan Axmed",
   auth_not_union: "Akoonkan ma haysto marin u helka maamulka.",
   auth_not_union_help: "Weydii masuulka codsiga inuu ku siiyo marinka.",

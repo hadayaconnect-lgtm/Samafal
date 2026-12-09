@@ -76,7 +76,7 @@ export const en: Partial<Record<Key, string>> = {
   delete_yes: "Yes, delete",
   auth_admin_title: "Administrator area",
   auth_admin_sub: "Enter your e-mail address to receive your sign-in code.",
-  auth_welcome_sub: "Book a verified taxi in Djibouti. Enter your details so the driver can reach you.",
+  auth_welcome_sub: "Book a verified taxi in Djibouti. Enter your e-mail and we will send you a code.",
   auth_name_placeholder: "E.g. Hodan Ahmed",
   auth_logout: "Sign out",
   auth_not_union: "This account does not have administration access.",

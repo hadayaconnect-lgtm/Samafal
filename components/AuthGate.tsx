@@ -10,7 +10,6 @@ import {
   type Space,
   normalizePhone,
   SPACE_KEY,
-  saveLoginDetails,
   sendCode,
   sendEmailCode,
   signOut,
@@ -230,25 +229,33 @@ function CodeLogin({ mode, simple }: { mode: "phone" | "email"; simple?: boolean
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Première connexion par e-mail : nom et téléphone demandés avant l'envoi du code.
-  const [isNew, setIsNew] = useState(true);
-  const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
-  // Administration : seulement l'e-mail, sans nom ni téléphone.
-  const askDetails = isEmail && isNew && !simple;
-
+  // Attente avant de pouvoir redemander un code (évite la limite d'envois du service SMS).
+  const [waitUntil, setWaitUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const waitLeft = Math.max(0, Math.ceil((waitUntil - now) / 1000));
+  useEffect(() => {
+    if (waitUntil <= Date.now()) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [waitUntil]);
+  const waitLabel = `${Math.floor(waitLeft / 60)}:${String(waitLeft % 60).padStart(2, "0")}`;
   async function send() {
+    if (waitLeft > 0) return;
     const v = isEmail ? validEmail(input) : normalizePhone(input);
     if (!v) return setError(t(isEmail ? "auth_bad_email" : "auth_bad_phone"));
-    if (askDetails && name.trim().length < 2) return setError(t("auth_need_name"));
-    if (askDetails && !normalizePhone(contact)) return setError(t("auth_bad_phone"));
     setBusy(true);
     setError(null);
     try {
       await (isEmail ? sendEmailCode(v) : sendCode(v));
       setTarget(v);
-    } catch {
-      setError(t("auth_error"));
+      setNow(Date.now());
+      setWaitUntil(Date.now() + 60_000);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      const tooMany = /429|rate|too many|max send|attempt/i.test(msg);
+      setError(t(tooMany ? "auth_too_many" : "auth_error"));
+      setNow(Date.now());
+      setWaitUntil(Date.now() + (tooMany ? 600_000 : 30_000));
     }
     setBusy(false);
   }
@@ -259,8 +266,6 @@ function CodeLogin({ mode, simple }: { mode: "phone" | "email"; simple?: boolean
     setError(null);
     try {
       await (isEmail ? verifyEmailCode(target, code) : verifyCode(target, code));
-      const p = normalizePhone(contact);
-      if (askDetails && p) await saveLoginDetails(name.trim(), p).catch(() => {});
     } catch {
       setError(t("auth_wrong_code"));
       setBusy(false);
@@ -268,7 +273,6 @@ function CodeLogin({ mode, simple }: { mode: "phone" | "email"; simple?: boolean
   }
 
   const idOk = isEmail ? validEmail(input) !== null : normalizePhone(input) !== null;
-  const detailsOk = !askDetails || (name.trim().length >= 2 && normalizePhone(contact) !== null);
 
   const phoneField = (id: string, value: string, set: (v: string) => void) => (
     <div className="flex items-center gap-2" dir="ltr">
@@ -300,48 +304,6 @@ function CodeLogin({ mode, simple }: { mode: "phone" | "email"; simple?: boolean
         </p>
       </div>
 
-      {isEmail && !simple && (
-        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-mist p-1" role="group">
-          {([true, false] as const).map((v) => (
-            <button
-              key={String(v)}
-              type="button"
-              aria-pressed={isNew === v}
-              onClick={() => {
-                setIsNew(v);
-                setError(null);
-              }}
-              className={`rounded-xl px-3 py-2.5 text-sm transition ${
-                isNew === v ? "bg-white font-extrabold text-green-dark shadow" : "font-normal text-ink/70"
-              }`}
-            >
-              {t(v ? "auth_first_time" : "auth_have_account")}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {askDetails && (
-        <>
-          <div>
-            <label className="label" htmlFor="login-name">{t("your_name")}</label>
-            <input
-              id="login-name"
-              className="field"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="name"
-              placeholder={t("auth_name_placeholder")}
-            />
-          </div>
-          <div>
-            <label className="label" htmlFor="login-contact">{t("auth_contact_phone")}</label>
-            {phoneField("login-contact", contact, setContact)}
-            <p className="mt-1 text-xs text-ink/60">{t("auth_contact_phone_hint")}</p>
-          </div>
-        </>
-      )}
-
       <div>
         <label className="label" htmlFor="login-id">{t(isEmail ? "auth_email_label" : "auth_phone_label")}</label>
         {isEmail ? (
@@ -363,8 +325,8 @@ function CodeLogin({ mode, simple }: { mode: "phone" | "email"; simple?: boolean
       </div>
 
       {error && <p className="rounded-xl bg-bad/10 p-3 text-sm text-bad" role="alert">{error}</p>}
-      <button type="submit" className="btn btn-primary" disabled={busy || !idOk || !detailsOk}>
-        {busy ? t("loading") : t("auth_send_code")}
+      <button type="submit" className="btn btn-primary" disabled={busy || !idOk || waitLeft > 0}>
+        {busy ? t("loading") : waitLeft > 0 ? t("auth_wait", { s: waitLabel }) : t("auth_send_code")}
       </button>
     </form>
   ) : (

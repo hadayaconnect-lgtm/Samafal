@@ -27,7 +27,7 @@ export function normalizePhone(input: string): string | null {
 
 export async function sendCode(phone: string) {
   const { error } = await supabase.auth.signInWithOtp({ phone });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(`${error.status ?? ""} ${error.message}`.trim());
 }
 
 export async function verifyCode(phone: string, token: string) {
