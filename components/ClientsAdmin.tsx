@@ -151,7 +151,7 @@ export function ClientsAdmin() {
 
   return (
     <section className="grid gap-3">
-      <h2 className="text-lg font-bold">Clients</h2>
+      <h1 className="text-xl font-bold">Tableau de bord clients</h1>
       <div className="grid grid-cols-2 gap-2">
         {stat("Clients", clients.length)}
         {stat("Nouveaux (7 j)", clients.filter((c) => now - c.createdAt < 7 * DAY).length)}

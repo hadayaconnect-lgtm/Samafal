@@ -307,6 +307,7 @@ function Dashboard() {
 
   return (
     <>
+      <h1 className="text-xl font-bold">Tableau de bord chauffeurs</h1>
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-2xl bg-green p-4 text-white">
           <p className="text-xs font-semibold uppercase tracking-wide opacity-80">{t("stat_online")}</p>
