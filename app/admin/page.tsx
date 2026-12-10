@@ -131,7 +131,7 @@ function Dashboard() {
       active={tab}
       onChange={setTab}
       tabs={[
-        { id: "dash", label: t("nav_dashboard"), icon: NavIcons.chart },
+        { id: "dash", label: "Chauffeurs", icon: NavIcons.car },
         { id: "clients", label: "Clients", icon: NavIcons.users },
         { id: "history", label: t("nav_history"), icon: NavIcons.history },
         { id: "settings", label: t("nav_settings"), icon: NavIcons.gear },
