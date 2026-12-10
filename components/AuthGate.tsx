@@ -24,6 +24,9 @@ import { useT } from "./LangProvider";
 import { TopBar } from "./TopBar";
 import { ChevronIcon } from "./Icons";
 
+/** Vrai une fois le message de bienvenue montré pendant cette ouverture de l'app. */
+let welcomedThisLoad = false;
+
 export function AuthGate({
   title,
   role,
@@ -80,13 +83,12 @@ export function AuthGate({
     if (ready) void registerPush();
   }, [ready]);
 
-  // Message de bienvenue avec le prénom, affiché juste après une connexion (pas à chaque réouverture).
-  const wasOut = useRef(false);
+  // Message de bienvenue avec le prénom : une fois à chaque ouverture de l'app (et à chaque connexion).
   const [welcome, setWelcome] = useState<string | null>(null);
   useEffect(() => {
-    if (!loading && !session) wasOut.current = true;
-    if (ready && wasOut.current && profile?.full_name) {
-      wasOut.current = false;
+    if (!loading && !session) welcomedThisLoad = false;
+    if (ready && !welcomedThisLoad && profile?.full_name) {
+      welcomedThisLoad = true;
       setWelcome(profile.full_name);
     }
   }, [loading, session, ready, profile?.full_name]);
@@ -377,7 +379,8 @@ function NameStep({ profile, onSave }: { profile: Profile; onSave: (n: string, p
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const phone = normalizePhone(phoneInput);
-  const ready = (!needName || name.trim().length >= 2) && (!needPhone || phone !== null);
+  const nameLooksBad = /@/.test(name) || (name.match(/\d/g) ?? []).length >= 4;
+  const ready = (!needName || (name.trim().length >= 2 && !nameLooksBad)) && (!needPhone || phone !== null);
   return (
     <form
       className="card grid gap-3 p-5"
@@ -396,7 +399,18 @@ function NameStep({ profile, onSave }: { profile: Profile; onSave: (n: string, p
     >
       <h2 className="text-lg font-bold">{t("auth_name_title")}</h2>
       {needName && (
-        <input className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" aria-label={t("your_name")} />
+        <div>
+          <label className="label" htmlFor="full-name">{t("name_label")}</label>
+          <input
+            id="full-name"
+            className="field"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+            placeholder={t("name_placeholder")}
+          />
+          {nameLooksBad && <p className="mt-1 text-xs text-bad">{t("name_invalid")}</p>}
+        </div>
       )}
       {needPhone && (
         <div>

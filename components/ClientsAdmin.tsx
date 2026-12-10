@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { fmtNum } from "@/lib/pricing";
 import { Avatar } from "./Avatar";
+import { RenameBox } from "./RenameBox";
 
 type Client = { id: string; name: string; phone: string; email: string; createdAt: number; blocked: boolean };
 type Agg = { total: number; done: number; cancelled: number; spent: number; last: number };
@@ -135,6 +136,7 @@ export function ClientsAdmin() {
                 Appeler
               </a>
             )}
+            <RenameBox key={open.id} id={open.id} current={open.name} onDone={load} />
             <button
               type="button"
               disabled={busy}

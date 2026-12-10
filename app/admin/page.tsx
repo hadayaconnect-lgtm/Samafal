@@ -10,7 +10,8 @@ import { ClientStars, RatingBadge, RatingInput } from "@/components/Rating";
 import { useT } from "@/components/LangProvider";
 import { TopBar } from "@/components/TopBar";
 import { BottomNav, NavIcons, NAV_H, SettingsPanel } from "@/components/BottomNav";
-import { deleteComment, deleteDriver, inspectDriver, setDriverStatus } from "@/lib/store";
+import { deleteComment, deleteDriver, inspectDriver, refreshAll, setDriverStatus } from "@/lib/store";
+import { RenameBox } from "@/components/RenameBox";
 import { useAct, useApp } from "@/lib/useApp";
 import { fmtNum } from "@/lib/pricing";
 import type { RideStatus } from "@/lib/types";
@@ -166,6 +167,7 @@ function Dashboard() {
           onBack={() => setProfileId(null)}
           actions={
             <>
+              <RenameBox key={profileDriver.id} id={profileDriver.id} current={profileDriver.name} onDone={refreshAll} />
               <button
                 type="button"
                 className={`btn btn-sm ${profileDriver.verified ? "btn-ghost" : "btn-primary"}`}
