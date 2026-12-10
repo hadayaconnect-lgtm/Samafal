@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AdminStats } from "@/components/AdminStats";
 import { Avatar } from "@/components/Avatar";
 import { DriverProfile } from "@/components/DriverProfile";
+import { ClientsAdmin } from "@/components/ClientsAdmin";
 import { AuthGate } from "@/components/AuthGate";
 import { ClientStars, RatingBadge, RatingInput } from "@/components/Rating";
 import { useT } from "@/components/LangProvider";
@@ -71,11 +72,12 @@ function Dashboard() {
   const app = useApp();
   const act = useAct();
   const [q, setQ] = useState("");
+  const [qField, setQField] = useState<"all" | "name" | "plate" | "phone" | "car">("all");
   const [filter, setFilter] = useState<Filter>("all");
   const [inspecting, setInspecting] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [profileId, setProfileId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"dash" | "history" | "settings">("dash");
+  const [tab, setTab] = useState<"dash" | "clients" | "history" | "settings">("dash");
   const [histTab, setHistTab] = useState<"hist_done_col" | "hist_cancel_col">("hist_done_col");
   const [hq, setHq] = useState("");
   const [hRange, setHRange] = useState<"all" | "today" | "7" | "30">("all");
@@ -95,10 +97,22 @@ function Dashboard() {
     .reduce((sum, r) => sum + r.price, 0);
 
   const shown = [...active]
-    .sort((a, b) => Number(a.verified) - Number(b.verified))
+    .sort(
+      (a, b) =>
+        Number(a.verified) - Number(b.verified) ||
+        a.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").localeCompare(b.name.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "fr", { sensitivity: "base" }),
+    )
     .filter((d) => {
-      const text = `${d.name} ${d.plate} ${d.phone}`.toLowerCase();
-      if (q.trim() && !text.includes(q.trim().toLowerCase())) return false;
+      const strip = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      const compact = (x: string) => strip(x).replace(/[\s\-+.]/g, "");
+      const fields = { name: d.name, plate: d.plate, phone: d.phone, car: d.vehicle };
+      const needle = strip(q.trim());
+      const needleC = compact(q);
+      if (needle) {
+        const keys = qField === "all" ? (["name", "plate", "phone", "car"] as const) : ([qField] as const);
+        const hit = keys.some((k) => strip(fields[k]).includes(needle) || (needleC !== "" && compact(fields[k]).includes(needleC)));
+        if (!hit) return false;
+      }
       if (filter === "pending") return !d.verified;
       if (filter === "online") return d.verified && !d.suspended && d.available;
       if (filter === "suspended") return d.suspended;
@@ -118,11 +132,20 @@ function Dashboard() {
       onChange={setTab}
       tabs={[
         { id: "dash", label: t("nav_dashboard"), icon: NavIcons.chart },
+        { id: "clients", label: "Clients", icon: NavIcons.users },
         { id: "history", label: t("nav_history"), icon: NavIcons.history },
         { id: "settings", label: t("nav_settings"), icon: NavIcons.gear },
       ]}
     />
   );
+
+  if (tab === "clients")
+    return (
+      <>
+        <ClientsAdmin />
+        {nav}
+      </>
+    );
 
   if (tab === "settings")
     return (
@@ -328,6 +351,28 @@ function Dashboard() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
+        </div>
+
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Chercher dans">
+          {(
+            [
+              { id: "all", label: "Tout" },
+              { id: "name", label: "Nom" },
+              { id: "plate", label: "Plaque" },
+              { id: "phone", label: "Numéro" },
+              { id: "car", label: "Voiture" },
+            ] as const
+          ).map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={qField === f.id}
+              onClick={() => setQField(f.id)}
+              className={`btn btn-sm border ${qField === f.id ? "border-ink bg-ink text-white" : "border-line bg-white"}`}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
 
         <div className="flex flex-wrap gap-2" role="group">
