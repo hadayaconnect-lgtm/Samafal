@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AdminStats } from "@/components/AdminStats";
-import { Avatar } from "@/components/Avatar";
+import { DriverAvatar } from "@/components/Avatar";
 import { DriverProfile } from "@/components/DriverProfile";
 import { ClientsAdmin } from "@/components/ClientsAdmin";
 import { AuthGate } from "@/components/AuthGate";
@@ -12,6 +12,7 @@ import { TopBar } from "@/components/TopBar";
 import { BottomNav, NavIcons, NAV_H, SettingsPanel } from "@/components/BottomNav";
 import { deleteComment, deleteDriver, inspectDriver, refreshAll, setDriverStatus } from "@/lib/store";
 import { RenameBox } from "@/components/RenameBox";
+import { RequestTaxiPhoto } from "@/components/RequestTaxiPhoto";
 import { useAct, useApp } from "@/lib/useApp";
 import { fmtNum } from "@/lib/pricing";
 import type { RideStatus } from "@/lib/types";
@@ -168,6 +169,7 @@ function Dashboard() {
           actions={
             <>
               <RenameBox key={profileDriver.id} id={profileDriver.id} current={profileDriver.name} onDone={refreshAll} />
+              <RequestTaxiPhoto key={`p${profileDriver.id}`} id={profileDriver.id} />
               <button
                 type="button"
                 className={`btn btn-sm ${profileDriver.verified ? "btn-ghost" : "btn-primary"}`}
@@ -399,7 +401,7 @@ function Dashboard() {
           {shown.map((d) => (
             <div key={d.id} className="card flex flex-wrap items-center gap-3 p-3">
               <button type="button" className="shrink-0" onClick={() => setProfileId(d.id)} aria-label={`${t("profile_open")} ${d.name}`}>
-                <Avatar name={d.name} size={44} src={d.photoUrl} />
+                <DriverAvatar driver={d} size={44} />
               </button>
               <div className="min-w-0 flex-1 basis-40">
                 <button type="button" className="block max-w-full truncate text-left font-semibold underline-offset-2 hover:underline" onClick={() => setProfileId(d.id)}>

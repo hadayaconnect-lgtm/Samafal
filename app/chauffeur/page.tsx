@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { Avatar } from "@/components/Avatar";
+import { Avatar, DriverAvatar } from "@/components/Avatar";
 import { DriverForm } from "@/components/DriverForm";
 import { PhotoPicker } from "@/components/PhotoPicker";
 import { ChevronIcon, PhoneIcon } from "@/components/Icons";
@@ -25,7 +25,7 @@ import {
   stopNativeTracking,
   trackingInfoAccepted,
 } from "@/lib/tracking";
-import { confirmPaid, patchDriver, registerDriver, setRideStatus, setTaxiPhoto, uploadTaxiPhoto } from "@/lib/store";
+import { confirmPaid, patchDriver, registerDriver, setFacePhoto, setRideStatus, setTaxiPhoto, uploadTaxiPhoto } from "@/lib/store";
 import { useAct, useApp } from "@/lib/useApp";
 import { useRideAlerts } from "@/lib/useRideAlerts";
 import { fmtDateTime, fmtNum, PLAN_WINDOW_MS } from "@/lib/pricing";
@@ -102,14 +102,15 @@ function Inner({ meId, name, phone }: { meId: string; name: string; phone: strin
 }
 
 /** Ajout ou changement de la photo du taxi (obligatoire pour continuer si elle manque). */
-function PhotoStep({ driver, onDone }: { driver: Driver; onDone?: () => void }) {
+function PhotoStep({ driver, onDone, kind = "taxi" }: { driver: Driver; onDone?: () => void; kind?: "taxi" | "face" }) {
   const { t } = useT();
   const [blob, setBlob] = useState<Blob | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   return (
     <section className="card grid gap-3 p-4">
-      <PhotoPicker blob={blob} onChange={setBlob} />
+      {kind === "taxi" && !onDone && !driver.photoUrl && driver.joinedAt < Date.now() - 60000 && <p className="rounded-xl bg-taxi/20 p-3 text-sm">{t("taxi_photo_redo")}</p>}
+      <PhotoPicker blob={blob} onChange={setBlob} kind={kind} />
       {error && <p className="text-sm text-bad">{t("register_error")}</p>}
       <button
         type="button"
@@ -120,7 +121,9 @@ function PhotoStep({ driver, onDone }: { driver: Driver; onDone?: () => void }) 
           setBusy(true);
           setError(false);
           try {
-            await setTaxiPhoto(driver.id, await uploadTaxiPhoto(blob));
+            const url = await uploadTaxiPhoto(blob, kind);
+            if (kind === "face") await setFacePhoto(driver.id, url);
+            else await setTaxiPhoto(driver.id, url);
             onDone?.();
           } catch {
             setError(true);
@@ -128,7 +131,7 @@ function PhotoStep({ driver, onDone }: { driver: Driver; onDone?: () => void }) 
           setBusy(false);
         }}
       >
-        {t("taxi_photo_save")}
+        {t(kind === "face" ? "face_photo_save" : "taxi_photo_save")}
       </button>
       {onDone ? (
         <button type="button" className="btn btn-ghost btn-sm" onClick={onDone}>{t("switch_no")}</button>
@@ -267,7 +270,7 @@ function Dashboard({ driver }: { driver: Driver }) {
   // Cible affichée sur la carte : le client à aller chercher (course en cours avant le départ, sinon la 1re demande).
   const target = active ? (active.status === "started" ? null : active.pickup) : (requests[0]?.pickup ?? null);
 
-  const [changePhoto, setChangePhoto] = useState(false);
+  const [changePhoto, setChangePhoto] = useState<null | "taxi" | "face">(null);
   const band = (title: string, right?: React.ReactNode) => (
     <div className="overflow-hidden rounded-2xl">
       <div className="flex items-center gap-3 bg-ink px-4 py-3 text-white">
@@ -304,11 +307,11 @@ function Dashboard({ driver }: { driver: Driver }) {
         {band(t("nav_profile"))}
         <div className="grid justify-items-center gap-1 py-2 text-center">
           <div className="relative rounded-full ring-4 ring-taxi">
-            <Avatar name={driver.name} size={96} src={driver.photoUrl} />
+            <DriverAvatar driver={driver} size={96} />
             <button
               type="button"
-              aria-label={t("taxi_photo_change")}
-              onClick={() => setChangePhoto(true)}
+              aria-label={t("face_photo_change")}
+              onClick={() => setChangePhoto("face")}
               className="absolute -bottom-1 -end-1 grid h-9 w-9 place-items-center rounded-full border-4 border-white bg-taxi text-[#2b1f00]"
             >
               <PI.camera className="h-4 w-4" />
@@ -320,11 +323,16 @@ function Dashboard({ driver }: { driver: Driver }) {
           <ClientStars rating={driver.clientRating} count={driver.clientRatings} />
         </div>
         {changePhoto ? (
-          <PhotoStep driver={driver} onDone={() => setChangePhoto(false)} />
+          <PhotoStep driver={driver} kind={changePhoto} onDone={() => setChangePhoto(null)} />
         ) : (
           <section className="grid gap-2" aria-label={t("drv_my_taxi")}>
             <h2 className="text-sm font-extrabold">{t("drv_my_taxi")}</h2>
-            <button type="button" className="card flex w-full items-center gap-3 p-3 text-start" onClick={() => setChangePhoto(true)}>
+            <button type="button" className="card flex w-full items-center gap-3 p-3 text-start" onClick={() => setChangePhoto("face")}>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-soft text-green-dark" aria-hidden="true"><PI.camera /></span>
+              <span className="flex-1 font-bold">{t("face_photo_change")}</span>
+              <span className="text-ink/40" aria-hidden="true">›</span>
+            </button>
+            <button type="button" className="card flex w-full items-center gap-3 p-3 text-start" onClick={() => setChangePhoto("taxi")}>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-green-soft text-green-dark" aria-hidden="true"><PI.camera /></span>
               <span className="flex-1 font-bold">{t("taxi_photo_change")}</span>
               <span className="text-ink/40" aria-hidden="true">›</span>
@@ -342,6 +350,20 @@ function Dashboard({ driver }: { driver: Driver }) {
         t("nav_rides"),
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${driver.available ? "bg-taxi text-[#2b1f00]" : "bg-white/20 text-white"}`}>{t(driver.available ? "state_online" : "state_offline")}</span>,
       )}
+      {!driver.faceUrl && (
+        <button
+          type="button"
+          className="flex w-full items-center gap-3 rounded-2xl bg-taxi/25 p-3 text-start text-sm font-bold"
+          onClick={() => {
+            setTab("profile");
+            setChangePhoto("face");
+          }}
+        >
+          <PI.camera className="h-5 w-5 shrink-0" />
+          <span className="flex-1">{t("face_photo_missing")}</span>
+          <span aria-hidden="true">›</span>
+        </button>
+      )}
       <section className="relative isolate h-[40dvh] min-h-64 overflow-hidden rounded-3xl border border-line" aria-label={t("driver_map")}>
         <TaxiMap
           focus={target ? [focusPos, target] : [focusPos]}
@@ -354,7 +376,7 @@ function Dashboard({ driver }: { driver: Driver }) {
 
       <section className="card grid gap-4 p-4">
         <div className="flex items-center gap-3">
-          <Avatar name={driver.name} size={52} src={driver.photoUrl} />
+          <DriverAvatar driver={driver} size={52} />
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-lg font-bold">{driver.name}</h2>
             <p className="truncate text-sm text-ink/70" dir="ltr">{driver.vehicle} · {driver.plate}</p>

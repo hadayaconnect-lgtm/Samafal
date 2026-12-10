@@ -47,3 +47,23 @@ end;
 $$;
 revoke all on function public.admin_set_name(uuid, text) from public, anon;
 grant execute on function public.admin_set_name(uuid, text) to authenticated;
+
+-- Un utilisateur corrige son propre nom (profil et fiche chauffeur).
+create or replace function public.set_my_name(p_name text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  n text := trim(coalesce(p_name, ''));
+begin
+  if length(n) < 2 or n like '%@%' or length(regexp_replace(n, '\D', '', 'g')) >= 4 then
+    raise exception 'bad name';
+  end if;
+  update public.profiles set full_name = n where id = auth.uid() and role <> 'union';
+  update public.drivers set full_name = n where id = auth.uid();
+end;
+$$;
+revoke all on function public.set_my_name(text) from public, anon;
+grant execute on function public.set_my_name(text) to authenticated;

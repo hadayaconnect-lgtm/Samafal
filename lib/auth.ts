@@ -142,10 +142,16 @@ export function useAuth() {
     async (name: string, phone?: string) => {
       if (!session) return;
       const patch: { full_name?: string; phone?: string } = {};
-      if (name) patch.full_name = name;
       if (phone) patch.phone = phone;
-      const { error } = await supabase.from("profiles").update(patch).eq("id", session.user.id);
-      if (error) throw new Error(error.message);
+      if (name) {
+        // Met à jour le profil et la fiche chauffeur ; sans la migration, on retombe sur l'ancienne méthode.
+        const { error: rpcError } = await supabase.rpc("set_my_name", { p_name: name });
+        if (rpcError) patch.full_name = name;
+      }
+      if (Object.keys(patch).length > 0) {
+        const { error } = await supabase.from("profiles").update(patch).eq("id", session.user.id);
+        if (error) throw new Error(error.message);
+      }
       await loadProfile(session.user.id);
     },
     [session, loadProfile],

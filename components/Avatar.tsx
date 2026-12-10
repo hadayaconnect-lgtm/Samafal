@@ -20,3 +20,26 @@ export function Avatar({ name, size = 40, src }: { name: string; size?: number; 
     </span>
   );
 }
+
+/** Visage du chauffeur en grand, avec une petite vignette de son taxi. Sans visage, la photo du taxi sert d'avatar. */
+export function DriverAvatar({ driver, size = 40 }: { driver: { name: string; photoUrl: string | null; faceUrl: string | null }; size?: number }) {
+  const main = driver.faceUrl ?? driver.photoUrl;
+  const thumb = driver.faceUrl && driver.photoUrl ? driver.photoUrl : null;
+  const t = Math.round(size * 0.5);
+  return (
+    <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
+      <Avatar name={driver.name} size={size} src={main} />
+      {thumb && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={thumb}
+          alt=""
+          width={t}
+          height={t}
+          style={{ width: t, height: t, right: -t * 0.2, bottom: -t * 0.15 }}
+          className="absolute rounded-lg border-2 border-white bg-green-soft object-cover"
+        />
+      )}
+    </span>
+  );
+}

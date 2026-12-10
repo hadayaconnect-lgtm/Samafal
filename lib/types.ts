@@ -25,6 +25,8 @@ export type Driver = {
   wallets: { operator: string; number: string }[];
   /** Photo du taxi (null si pas encore ajoutée). */
   photoUrl: string | null;
+  /** Photo du visage du chauffeur (null si pas encore ajoutée). */
+  faceUrl: string | null;
   /** Dernière inspection du syndicat (null si jamais inspecté). */
   inspection: { car: number; clean: number; ac: number; at: number } | null;
 };

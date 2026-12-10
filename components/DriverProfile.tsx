@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar } from "./Avatar";
+import { DriverAvatar } from "./Avatar";
 import { ClientStars, RatingBadge } from "./Rating";
 import { useT } from "./LangProvider";
 import { fmtNum } from "@/lib/pricing";
@@ -54,7 +54,7 @@ export function DriverProfile({
 
       <div className="card grid gap-4 p-4">
         <div className="flex items-center gap-3">
-          <Avatar name={d.name} size={56} src={d.photoUrl} />
+          <DriverAvatar driver={d} size={56} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-lg font-bold">{d.name}</p>
             <p className="text-xs text-ink/60">

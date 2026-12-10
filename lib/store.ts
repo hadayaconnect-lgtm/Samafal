@@ -54,6 +54,7 @@ function rebuild() {
       walletNumber: ws[0]?.number ?? "",
       wallets: ws,
       photoUrl: (r.photo_url as string | null) ?? null,
+      faceUrl: (r.face_url as string | null) ?? null,
       inspection:
         r.inspected_at != null
           ? {
@@ -224,11 +225,11 @@ export type NewDriver = {
 };
 
 /** Envoie la photo du taxi (déjà réduite) et renvoie son adresse publique. */
-export async function uploadTaxiPhoto(blob: Blob): Promise<string> {
+export async function uploadTaxiPhoto(blob: Blob, kind: "taxi" | "face" = "taxi"): Promise<string> {
   const { data } = await supabase.auth.getUser();
   const id = data.user?.id;
   if (!id) throw new Error("Non connecté");
-  const path = `${id}/taxi-${Date.now()}.jpg`;
+  const path = `${id}/${kind}-${Date.now()}.jpg`;
   const { error } = await supabase.storage.from("taxi-photos").upload(path, blob, { contentType: "image/jpeg", upsert: true });
   fail(error);
   return supabase.storage.from("taxi-photos").getPublicUrl(path).data.publicUrl;
@@ -237,6 +238,22 @@ export async function uploadTaxiPhoto(blob: Blob): Promise<string> {
 /** Le chauffeur change la photo de son taxi. */
 export async function setTaxiPhoto(id: string, url: string) {
   const { error } = await supabase.from("drivers").update({ photo_url: url }).eq("id", id);
+  fail(error);
+  await loadDrivers();
+  rebuild();
+}
+
+/** Le chauffeur change la photo de son visage. */
+export async function setFacePhoto(id: string, url: string) {
+  const { error } = await supabase.from("drivers").update({ face_url: url }).eq("id", id);
+  fail(error);
+  await loadDrivers();
+  rebuild();
+}
+
+/** Administration : retire la photo du taxi (le chauffeur devra en envoyer une nouvelle). */
+export async function requestTaxiPhoto(id: string) {
+  const { error } = await supabase.rpc("admin_request_taxi_photo", { p_id: id });
   fail(error);
   await loadDrivers();
   rebuild();

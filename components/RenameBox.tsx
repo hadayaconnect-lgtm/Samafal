@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { badName } from "@/lib/names";
 
 /** Administration : corriger le nom d'un client ou d'un chauffeur (ex. numéro écrit à la place du nom). */
 export function RenameBox({ id, current, onDone }: { id: string; current: string; onDone: () => void | Promise<void> }) {
@@ -9,7 +10,7 @@ export function RenameBox({ id, current, onDone }: { id: string; current: string
   const [name, setName] = useState(current);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
-  const bad = name.trim().length < 2 || /@/.test(name) || (name.match(/\d/g) ?? []).length >= 4;
+  const bad = name.trim().length < 2 || badName(name);
 
   if (!open)
     return (

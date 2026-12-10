@@ -1,5 +1,6 @@
 "use client";
 
+import { badName } from "@/lib/names";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,6 +24,7 @@ import { registerPush } from "@/lib/push";
 import { useT } from "./LangProvider";
 import { TopBar } from "./TopBar";
 import { ChevronIcon } from "./Icons";
+
 
 /** Vrai une fois le message de bienvenue montré pendant cette ouverture de l'app. */
 let welcomedThisLoad = false;
@@ -101,7 +103,7 @@ export function AuthGate({
   let body: ReactNode;
   if (loading || (session && !profile)) body = <p className="p-4">{t("loading")}</p>;
   else if (!session || !profile) body = <Login methods={role === "union" ? ["email"] : methods} simple={role === "union"} />;
-  else if (role !== "union" && (!profile.full_name || !profile.phone)) body = <NameStep profile={profile} onSave={saveName} />;
+  else if (role !== "union" && (!profile.full_name || badName(profile.full_name) || !profile.phone)) body = <NameStep profile={profile} onSave={saveName} />;
   else if (role !== "union" && space && mySpace && mySpace !== space) body = <p className="p-4">{t("loading")}</p>;
   else if (role === "union" && profile.role !== "union") {
     body = (
@@ -372,14 +374,14 @@ function CodeLogin({ mode, simple }: { mode: "phone" | "email"; simple?: boolean
 
 function NameStep({ profile, onSave }: { profile: Profile; onSave: (n: string, phone?: string) => Promise<void> }) {
   const { t } = useT();
-  const needName = !profile.full_name;
+  const needName = !profile.full_name || badName(profile.full_name);
   const needPhone = !profile.phone;
   const [name, setName] = useState("");
   const [phoneInput, setPhoneInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const phone = normalizePhone(phoneInput);
-  const nameLooksBad = /@/.test(name) || (name.match(/\d/g) ?? []).length >= 4;
+  const nameLooksBad = badName(name);
   const ready = (!needName || (name.trim().length >= 2 && !nameLooksBad)) && (!needPhone || phone !== null);
   return (
     <form
@@ -398,6 +400,7 @@ function NameStep({ profile, onSave }: { profile: Profile; onSave: (n: string, p
       }}
     >
       <h2 className="text-lg font-bold">{t("auth_name_title")}</h2>
+      {needName && profile.full_name && <p className="rounded-xl bg-taxi/20 p-3 text-sm">{t("name_fix_info")}</p>}
       {needName && (
         <div>
           <label className="label" htmlFor="full-name">{t("name_label")}</label>

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Avatar } from "@/components/Avatar";
+import { DriverAvatar } from "@/components/Avatar";
 import { CheckIcon, ChevronIcon, PhoneIcon, PinIcon } from "@/components/Icons";
 import { TopBar } from "@/components/TopBar";
 import { NavIcons, SettingsPanel } from "@/components/BottomNav";
@@ -842,7 +842,7 @@ function Client({ me }: { me: Profile }) {
                               on ? "border-green bg-green-soft ring-2 ring-green" : "border-line bg-white"
                             }`}
                           >
-                            <Avatar name={d.name} src={d.photoUrl} />
+                            <DriverAvatar driver={d} />
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-semibold">{d.name}</span>
                               <span className="block truncate text-sm text-ink/70" dir="ltr">
@@ -936,7 +936,7 @@ function RidePanel({ ride, driver, onDone }: { ride: Ride; driver: Driver; onDon
 
   const header = (
     <div className="flex items-center gap-3">
-      <Avatar name={driver.name} size={48} src={driver.photoUrl} />
+      <DriverAvatar driver={driver} size={48} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-lg font-bold">{driver.name}</p>
         <p className="truncate text-sm text-ink/70" dir="ltr">{driver.vehicle} · {driver.plate}</p>
