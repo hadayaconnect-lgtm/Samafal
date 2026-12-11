@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { AdminStats } from "@/components/AdminStats";
 import { DriverAvatar } from "@/components/Avatar";
 import { DriverProfile } from "@/components/DriverProfile";
 import { ClientsAdmin } from "@/components/ClientsAdmin";
+import { AlphaRail, alphaOf } from "@/components/AlphaRail";
 import { AuthGate } from "@/components/AuthGate";
 import { ClientStars, RatingBadge, RatingInput } from "@/components/Rating";
 import { useT } from "@/components/LangProvider";
@@ -397,9 +398,15 @@ function Dashboard() {
           ))}
         </div>
 
-        <div className="grid gap-2">
-          {shown.map((d) => (
-            <div key={d.id} className="card flex flex-wrap items-center gap-3 p-3">
+        <div id="drivers-list" className="grid gap-2">
+          {shown.map((d, i) => (
+            <Fragment key={d.id}>
+              {d.verified && (i === 0 || !shown[i - 1].verified || alphaOf(shown[i - 1].name) !== alphaOf(d.name)) && (
+                <p id={`alpha-${alphaOf(d.name)}`} className="scroll-mt-4 px-1 pt-2 text-sm font-extrabold text-ink/60">
+                  {alphaOf(d.name)}
+                </p>
+              )}
+            <div className="card flex flex-wrap items-center gap-3 p-3">
               <button type="button" className="shrink-0" onClick={() => setProfileId(d.id)} aria-label={`${t("profile_open")} ${d.name}`}>
                 <DriverAvatar driver={d} size={44} />
               </button>
@@ -501,8 +508,10 @@ function Dashboard() {
                 </details>
               )}
             </div>
+            </Fragment>
           ))}
         </div>
+        <AlphaRail anchorId="drivers-list" letters={new Set(shown.filter((d) => d.verified).map((d) => alphaOf(d.name)))} />
 
       </section>
 

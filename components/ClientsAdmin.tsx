@@ -6,6 +6,8 @@ import { fmtNum } from "@/lib/pricing";
 import { Avatar } from "./Avatar";
 import { RenameBox } from "./RenameBox";
 import { badName } from "@/lib/names";
+import { AlphaRail, alphaOf, scrollToLetter } from "./AlphaRail";
+import { Fragment } from "react";
 
 type Client = { id: string; name: string; phone: string; email: string; createdAt: number; blocked: boolean };
 type Agg = { total: number; done: number; cancelled: number; spent: number; last: number };
@@ -79,6 +81,14 @@ export function ClientsAdmin() {
       .filter((c) => !needle || norm(`${c.name} ${c.phone} ${c.email}`).includes(needle))
       .sort((a, b) => Number(!realName(a)) - Number(!realName(b)) || norm(label(a)).localeCompare(norm(label(b)), "fr"));
   }, [clients, q]);
+
+  const letterOf = (c: Client) => (realName(c) ? alphaOf(realName(c)) : "#");
+  const pickLetter = (l: string) => {
+    const idx = sorted.findIndex((c) => letterOf(c) === l);
+    if (idx < 0) return;
+    if (idx >= limit) setLimit(idx + 30);
+    setTimeout(() => scrollToLetter(l), idx >= limit ? 80 : 0);
+  };
 
   const toggleBlock = async (c: Client) => {
     setBusy(true);
@@ -177,6 +187,7 @@ export function ClientsAdmin() {
           setLimit(30);
         }}
       />
+      <div id="clients-list" className="grid gap-3">
       {sorted.length === 0 ? (
         <p className="rounded-2xl bg-white p-3 text-xs text-ink/70">Aucun client.</p>
       ) : (
@@ -185,8 +196,16 @@ export function ClientsAdmin() {
           const name = realName(c);
           const isNew = now - c.createdAt < 7 * DAY;
           const active = (a?.last ?? 0) > now - 30 * DAY;
+          const i = sorted.indexOf(c);
+          const L = letterOf(c);
           return (
-            <div key={c.id} className="card flex flex-wrap items-center gap-3 p-3">
+            <Fragment key={c.id}>
+              {(i === 0 || letterOf(sorted[i - 1]) !== L) && (
+                <p id={`alpha-${L}`} className="scroll-mt-4 px-1 pt-2 text-sm font-extrabold text-ink/60">
+                  {L}
+                </p>
+              )}
+            <div className="card flex flex-wrap items-center gap-3 p-3">
               <button type="button" className="shrink-0" onClick={() => setOpenId(c.id)} aria-label={`Profil ${label(c)}`}>
                 <Avatar name={name || "?"} size={44} src={null} />
               </button>
@@ -219,9 +238,12 @@ export function ClientsAdmin() {
                 </button>
               </div>
             </div>
+            </Fragment>
           );
         })
       )}
+      </div>
+      <AlphaRail anchorId="clients-list" letters={new Set(sorted.map(letterOf))} onPick={pickLetter} />
       {sorted.length > limit && (
         <button type="button" className="btn btn-sm border border-line bg-white" onClick={() => setLimit(limit + 30)}>
           Voir plus ({Math.min(30, sorted.length - limit)} de plus)
