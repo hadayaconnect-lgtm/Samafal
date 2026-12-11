@@ -161,6 +161,7 @@ export const en: Partial<Record<Key, string>> = {
   help_title: "Help",
   help_whatsapp: "Message us on WhatsApp",
   help_call: "Call us",
+  union_president: "Taxi union president",
   about_title: "About",
   about_terms: "Terms of use",
   about_privacy: "Privacy policy",

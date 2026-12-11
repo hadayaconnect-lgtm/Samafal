@@ -73,6 +73,7 @@ export const so: Partial<Record<Key, string>> = {
   help_title: "Caawimaad",
   help_whatsapp: "Noogu qor WhatsApp",
   help_call: "Naga wac",
+  union_president: "Madaxa ururka tagsiyada",
   about_title: "Ku saabsan",
   about_terms: "Shuruudaha isticmaalka",
   about_privacy: "Siyaasadda arrimaha gaarka ah",

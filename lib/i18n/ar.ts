@@ -73,6 +73,7 @@ export const ar: Partial<Record<Key, string>> = {
   help_title: "المساعدة",
   help_whatsapp: "راسلنا على واتساب",
   help_call: "اتصل بنا",
+  union_president: "رئيس نقابة سائقي التاكسي",
   about_title: "حول التطبيق",
   about_terms: "شروط الاستخدام",
   about_privacy: "سياسة الخصوصية",

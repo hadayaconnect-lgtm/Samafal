@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { LANGS, type Lang } from "@/lib/i18n";
 import { signOut } from "@/lib/auth";
 import { deleteMyAccount } from "@/lib/store";
-import { HELP_PHONE, HELP_PHONE_LABEL } from "@/lib/config";
+import { HELP_PHONE, HELP_PHONE_LABEL, UNION_PHONE, UNION_PHONE_LABEL } from "@/lib/config";
 import { useT } from "./LangProvider";
 import { SavedAddresses } from "./SavedAddresses";
 import { PI } from "./ProfileIcons";
@@ -89,7 +89,7 @@ export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: st
         </div>
       </section>
       {addresses && <SavedAddresses />}
-      {!hideDelete && (
+      <>
       <div className="card border-s-4 border-s-taxi px-4 py-2">
         <p className="pt-2 text-xs font-bold uppercase tracking-wide text-ink/60">{t("help_title")}</p>
           <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={`https://wa.me/${HELP_PHONE.replace("+", "")}`} target="_blank" rel="noopener noreferrer">
@@ -104,7 +104,21 @@ export function SettingsPanel({ who, hideDelete, addresses }: { who?: { name: st
             <span className="text-ink/40" aria-hidden="true">›</span>
           </a>
       </div>
-      )}
+      <div className="card border-s-4 border-s-taxi px-4 py-2">
+        <p className="pt-2 text-xs font-bold uppercase tracking-wide text-ink/60">{t("union_president")}</p>
+          <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={`https://wa.me/${UNION_PHONE.replace("+", "")}`} target="_blank" rel="noopener noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/whatsapp.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-lg" aria-hidden="true" />
+            <span className="flex-1 font-semibold">{t("help_whatsapp")}</span>
+            <span className="text-ink/40" aria-hidden="true">›</span>
+          </a>
+          <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={`tel:${UNION_PHONE}`}>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-soft text-green-dark" aria-hidden="true"><PI.phone className="h-5 w-5" /></span>
+            <span className="flex-1 font-semibold" dir="ltr">{`${t("help_call")} · ${UNION_PHONE_LABEL}`}</span>
+            <span className="text-ink/40" aria-hidden="true">›</span>
+          </a>
+      </div>
+      </>
       <div className="card border-s-4 border-s-taxi px-4 py-2">
         <p className="pt-2 text-xs font-bold uppercase tracking-wide text-ink/60">{t("about_title")}</p>
           <a className="flex items-center gap-3 border-t border-line py-3 first:border-t-0" href={"/conditions"} target="_blank" rel="noopener noreferrer">

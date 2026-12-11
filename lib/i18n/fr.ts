@@ -160,6 +160,7 @@ export const fr = {
   help_title: "Aide",
   help_whatsapp: "Nous écrire sur WhatsApp",
   help_call: "Nous appeler",
+  union_president: "Président du syndicat",
   about_title: "À propos",
   about_terms: "Conditions d'utilisation",
   about_privacy: "Politique de confidentialité",
