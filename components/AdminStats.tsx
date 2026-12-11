@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { useT } from "./LangProvider";
 import { fmtNum } from "@/lib/pricing";
 import type { Driver, Ride, RideStatus } from "@/lib/types";
@@ -46,7 +48,18 @@ export function AdminStats({ rides, drivers }: { rides: Ride[]; drivers: Driver[
     { label: t("adm_all"), value: sum(done) },
   ];
 
-  const clients = new Set(rides.map((r) => r.clientPhone || r.clientName)).size;
+  const [clientTotal, setClientTotal] = useState<number | null>(null);
+  useEffect(() => {
+    void supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "client")
+      .or("space.eq.client,space.is.null")
+      .then(({ count }) => {
+        if (typeof count === "number") setClientTotal(count);
+      });
+  }, []);
+  const clients = clientTotal ?? new Set(rides.map((r) => r.clientPhone || r.clientName)).size;
   const avg = done.length ? Math.round(sum(done) / done.length) : 0;
 
   const statuses = (Object.keys(STATUS_KEY) as RideStatus[]).map((s) => ({

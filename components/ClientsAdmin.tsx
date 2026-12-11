@@ -5,12 +5,17 @@ import { supabase } from "@/lib/supabase";
 import { fmtNum } from "@/lib/pricing";
 import { Avatar } from "./Avatar";
 import { RenameBox } from "./RenameBox";
+import { badName } from "@/lib/names";
 
 type Client = { id: string; name: string; phone: string; email: string; createdAt: number; blocked: boolean };
 type Agg = { total: number; done: number; cancelled: number; spent: number; last: number };
 
 const DAY = 86400000;
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const fmtPhone = (p: string) => {
+  const d = p.replace(/\D/g, "");
+  return d.length === 11 && d.startsWith("253") ? `+253 ${d.slice(3, 5)} ${d.slice(5, 7)} ${d.slice(7, 9)} ${d.slice(9, 11)}` : p;
+};
 const fmtDate = (ts: number) =>
   new Date(ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Djibouti" });
 
@@ -64,14 +69,15 @@ export function ClientsAdmin() {
     void load();
   }, []);
 
-  const label = (c: Client) => c.name || c.phone || c.email || "Client";
+  const realName = (c: Client) => (c.name && !badName(c.name) ? c.name : "");
+  const label = (c: Client) => realName(c) || c.phone || c.email || "Client";
 
   const sorted = useMemo(() => {
     if (!clients) return [];
     const needle = norm(q.trim());
     return clients
       .filter((c) => !needle || norm(`${c.name} ${c.phone} ${c.email}`).includes(needle))
-      .sort((a, b) => norm(label(a)).localeCompare(norm(label(b)), "fr"));
+      .sort((a, b) => Number(!realName(a)) - Number(!realName(b)) || norm(label(a)).localeCompare(norm(label(b)), "fr"));
   }, [clients, q]);
 
   const toggleBlock = async (c: Client) => {
@@ -112,9 +118,9 @@ export function ClientsAdmin() {
         </button>
         <div className="card grid gap-3 p-4">
           <div className="flex items-center gap-3">
-            <Avatar name={label(open)} size={56} src={null} />
+            <Avatar name={realName(open) || "?"} size={56} src={null} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-lg font-bold">{label(open)}</p>
+              <p className={`truncate text-lg font-bold ${realName(open) ? "" : "text-ink/60"}`}>{realName(open) || "Nom non renseigné"}</p>
               {open.blocked && <span className="chip chip-bad">Bloqué</span>}
             </div>
           </div>
@@ -176,21 +182,39 @@ export function ClientsAdmin() {
       ) : (
         sorted.slice(0, limit).map((c) => {
           const a = aggs.get(c.id);
+          const name = realName(c);
+          const isNew = now - c.createdAt < 7 * DAY;
+          const active = (a?.last ?? 0) > now - 30 * DAY;
           return (
-            <div key={c.id} className="card grid gap-2 p-3">
-              <div className="min-w-0">
-                <p className="truncate font-bold">
-                  {label(c)} {c.blocked && <span className="chip chip-bad">Bloqué</span>}
+            <div key={c.id} className="card flex flex-wrap items-center gap-3 p-3">
+              <button type="button" className="shrink-0" onClick={() => setOpenId(c.id)} aria-label={`Profil ${label(c)}`}>
+                <Avatar name={name || "?"} size={44} src={null} />
+              </button>
+              <div className="min-w-0 flex-1 basis-40">
+                <button type="button" className={`block max-w-full truncate text-left font-semibold underline-offset-2 hover:underline ${name ? "" : "text-ink/60"}`} onClick={() => setOpenId(c.id)}>
+                  {name || "Nom non renseigné"}
+                </button>
+                <p className="truncate text-sm text-ink/70 tabular-nums" dir="ltr">
+                  {c.phone ? fmtPhone(c.phone) : c.email || "—"}
                 </p>
-                <p className="text-xs text-ink/60 tabular-nums" dir="ltr">
-                  {c.phone || c.email || "—"} · {a?.total ?? 0} course(s) · {a?.cancelled ?? 0} annulée(s)
-                </p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {c.blocked && <span className="chip chip-bad">Bloqué</span>}
+                  {isNew && <span className="chip chip-warn">Nouveau</span>}
+                  {active && <span className="chip chip-ok">Actif</span>}
+                  <span className="chip">{a?.total ?? 0} course(s)</span>
+                  {(a?.cancelled ?? 0) > 0 && <span className="chip">{a?.cancelled} annulée(s)</span>}
+                </div>
               </div>
-              <div className="flex gap-2">
-                <button type="button" className="btn btn-sm bg-ink text-white" onClick={() => setOpenId(c.id)}>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpenId(c.id)}>
                   Profil
                 </button>
-                <button type="button" disabled={busy} className="btn btn-sm border border-line bg-white" onClick={() => void toggleBlock(c)}>
+                {c.phone && (
+                  <a className="btn btn-sm border border-line bg-white" href={`tel:${c.phone.startsWith("+") ? c.phone : `+${c.phone.replace(/\D/g, "")}`}`}>
+                    Appeler
+                  </a>
+                )}
+                <button type="button" disabled={busy} className={`btn btn-sm border bg-white ${c.blocked ? "border-line" : "border-red-700 text-red-700"}`} onClick={() => void toggleBlock(c)}>
                   {c.blocked ? "Débloquer" : "Bloquer"}
                 </button>
               </div>
