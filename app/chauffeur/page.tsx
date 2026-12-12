@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackStack } from "@/lib/useBackStack";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Avatar, DriverAvatar } from "@/components/Avatar";
@@ -190,6 +191,7 @@ function Dashboard({ driver }: { driver: Driver }) {
   const app = useApp();
   const act = useAct();
   const [tab, setTab] = useState<"rides" | "history" | "profile">("rides");
+  useBackStack(tab !== "rides" ? 1 : 0, () => setTab("rides"));
   useRideAlerts("driver", driver.id);
 
   const canWork = driver.verified && !driver.suspended;

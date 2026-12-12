@@ -30,6 +30,7 @@ export function ClientsAdmin() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [limit, setLimit] = useState(30);
+  const [showDel, setShowDel] = useState(false);
 
   const load = async () => {
     const [p, r] = await Promise.all([
@@ -74,10 +75,12 @@ export function ClientsAdmin() {
   const realName = (c: Client) => (c.name && !badName(c.name) ? c.name : "");
   const label = (c: Client) => realName(c) || c.phone || c.email || "Client";
 
+  const deleted = useMemo(() => (clients ?? []).filter((c) => c.name.trim() === "Compte supprimé"), [clients]);
   const sorted = useMemo(() => {
     if (!clients) return [];
     const needle = norm(q.trim());
     return clients
+      .filter((c) => c.name.trim() !== "Compte supprimé")
       .filter((c) => !needle || norm(`${c.name} ${c.phone} ${c.email}`).includes(needle))
       .sort((a, b) => Number(!realName(a)) - Number(!realName(b)) || norm(label(a)).localeCompare(norm(label(b)), "fr"));
   }, [clients, q]);
@@ -167,6 +170,57 @@ export function ClientsAdmin() {
     );
   }
 
+  const card = (c: Client) => {
+        const a = aggs.get(c.id);
+        const name = realName(c);
+        const isNew = now - c.createdAt < 7 * DAY;
+        const active = (a?.last ?? 0) > now - 30 * DAY;
+        const i = sorted.indexOf(c);
+        const L = letterOf(c);
+        return (
+          <Fragment key={c.id}>
+            {i >= 0 && (i === 0 || letterOf(sorted[i - 1]) !== L) && (
+              <p id={`alpha-${L}`} className="scroll-mt-4 px-1 pt-2 text-sm font-extrabold text-ink/60">
+                {L}
+              </p>
+            )}
+          <div className="card flex flex-wrap items-center gap-3 p-3">
+            <button type="button" className="shrink-0" onClick={() => setOpenId(c.id)} aria-label={`Profil ${label(c)}`}>
+              <Avatar name={name || "?"} size={44} src={null} />
+            </button>
+            <div className="min-w-0 flex-1 basis-40">
+              <button type="button" className={`block max-w-full truncate text-left font-semibold underline-offset-2 hover:underline ${name ? "" : "text-ink/60"}`} onClick={() => setOpenId(c.id)}>
+                {name || "Nom non renseigné"}
+              </button>
+              <p className="truncate text-sm text-ink/70 tabular-nums" dir="ltr">
+                {c.phone ? fmtPhone(c.phone) : c.email || "—"}
+              </p>
+              <div className="mt-1 flex flex-wrap gap-1">
+                {c.blocked && <span className="chip chip-bad">Bloqué</span>}
+                {isNew && <span className="chip chip-warn">Nouveau</span>}
+                {active && <span className="chip chip-ok">Actif</span>}
+                <span className="chip">{a?.total ?? 0} course(s)</span>
+                {(a?.cancelled ?? 0) > 0 && <span className="chip">{a?.cancelled} annulée(s)</span>}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpenId(c.id)}>
+                Profil
+              </button>
+              {c.phone && (
+                <a className="btn btn-sm border border-line bg-white" href={`tel:${c.phone.startsWith("+") ? c.phone : `+${c.phone.replace(/\D/g, "")}`}`}>
+                  Appeler
+                </a>
+              )}
+              <button type="button" disabled={busy} className={`btn btn-sm border bg-white ${c.blocked ? "border-line" : "border-red-700 text-red-700"}`} onClick={() => void toggleBlock(c)}>
+                {c.blocked ? "Débloquer" : "Bloquer"}
+              </button>
+            </div>
+          </div>
+          </Fragment>
+        );
+  };
+
   return (
     <section className="grid gap-3">
       <h1 className="text-xl font-bold">Tableau de bord clients</h1>
@@ -191,56 +245,7 @@ export function ClientsAdmin() {
       {sorted.length === 0 ? (
         <p className="rounded-2xl bg-white p-3 text-xs text-ink/70">Aucun client.</p>
       ) : (
-        sorted.slice(0, limit).map((c) => {
-          const a = aggs.get(c.id);
-          const name = realName(c);
-          const isNew = now - c.createdAt < 7 * DAY;
-          const active = (a?.last ?? 0) > now - 30 * DAY;
-          const i = sorted.indexOf(c);
-          const L = letterOf(c);
-          return (
-            <Fragment key={c.id}>
-              {(i === 0 || letterOf(sorted[i - 1]) !== L) && (
-                <p id={`alpha-${L}`} className="scroll-mt-4 px-1 pt-2 text-sm font-extrabold text-ink/60">
-                  {L}
-                </p>
-              )}
-            <div className="card flex flex-wrap items-center gap-3 p-3">
-              <button type="button" className="shrink-0" onClick={() => setOpenId(c.id)} aria-label={`Profil ${label(c)}`}>
-                <Avatar name={name || "?"} size={44} src={null} />
-              </button>
-              <div className="min-w-0 flex-1 basis-40">
-                <button type="button" className={`block max-w-full truncate text-left font-semibold underline-offset-2 hover:underline ${name ? "" : "text-ink/60"}`} onClick={() => setOpenId(c.id)}>
-                  {name || "Nom non renseigné"}
-                </button>
-                <p className="truncate text-sm text-ink/70 tabular-nums" dir="ltr">
-                  {c.phone ? fmtPhone(c.phone) : c.email || "—"}
-                </p>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {c.blocked && <span className="chip chip-bad">Bloqué</span>}
-                  {isNew && <span className="chip chip-warn">Nouveau</span>}
-                  {active && <span className="chip chip-ok">Actif</span>}
-                  <span className="chip">{a?.total ?? 0} course(s)</span>
-                  {(a?.cancelled ?? 0) > 0 && <span className="chip">{a?.cancelled} annulée(s)</span>}
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpenId(c.id)}>
-                  Profil
-                </button>
-                {c.phone && (
-                  <a className="btn btn-sm border border-line bg-white" href={`tel:${c.phone.startsWith("+") ? c.phone : `+${c.phone.replace(/\D/g, "")}`}`}>
-                    Appeler
-                  </a>
-                )}
-                <button type="button" disabled={busy} className={`btn btn-sm border bg-white ${c.blocked ? "border-line" : "border-red-700 text-red-700"}`} onClick={() => void toggleBlock(c)}>
-                  {c.blocked ? "Débloquer" : "Bloquer"}
-                </button>
-              </div>
-            </div>
-            </Fragment>
-          );
-        })
+        sorted.slice(0, limit).map((c) => card(c))
       )}
       </div>
       <AlphaRail anchorId="clients-list" letters={new Set(sorted.map(letterOf))} onPick={pickLetter} />
@@ -248,6 +253,20 @@ export function ClientsAdmin() {
         <button type="button" className="btn btn-sm border border-line bg-white" onClick={() => setLimit(limit + 30)}>
           Voir plus ({Math.min(30, sorted.length - limit)} de plus)
         </button>
+      )}
+      {deleted.length > 0 && (
+        <div className="grid gap-2">
+          <button
+            type="button"
+            className="flex items-center justify-between rounded-2xl border border-line bg-white p-3 text-start text-sm font-semibold"
+            onClick={() => setShowDel(!showDel)}
+            aria-expanded={showDel}
+          >
+            <span>Comptes supprimés ({deleted.length})</span>
+            <span className="text-ink/60">{showDel ? "Masquer ▴" : "Afficher ▾"}</span>
+          </button>
+          {showDel && <div className="grid gap-2 opacity-80">{deleted.map((c) => card(c))}</div>}
+        </div>
       )}
     </section>
   );

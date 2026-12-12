@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackStack } from "@/lib/useBackStack";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DriverAvatar } from "@/components/Avatar";
@@ -110,6 +111,7 @@ function Client({ me }: { me: Profile }) {
   const setPrice = (fn: (p: number) => number) => setPriceText(String(fn(price)));
   const [rideId, setRideId] = useState<string | null>(null);
   const [tab, setTab] = useState<"menu" | "home" | "plan" | "other" | "history" | "profile">("menu");
+  useBackStack(tab !== "menu" ? 1 : 0, () => setTab("menu"));
   useEffect(() => setSavedAddrs(loadAddrs()), [tab]);
 
   const sheetRef = useRef<HTMLElement>(null);

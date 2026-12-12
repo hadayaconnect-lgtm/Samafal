@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackStack } from "@/lib/useBackStack";
 import { Fragment, useState } from "react";
 import { AdminStats } from "@/components/AdminStats";
 import { DriverAvatar } from "@/components/Avatar";
@@ -80,7 +81,17 @@ function Dashboard() {
   const [inspecting, setInspecting] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [profileId, setProfileId] = useState<string | null>(null);
+  const [fromHist, setFromHist] = useState(false);
   const [tab, setTab] = useState<"dash" | "clients" | "history" | "settings">("dash");
+  useBackStack((profileId ? 1 : 0) + (tab !== "dash" ? 1 : 0), () => {
+    if (profileId) {
+      setProfileId(null);
+      if (fromHist) {
+        setFromHist(false);
+        setTab("history");
+      }
+    } else if (tab !== "dash") setTab("dash");
+  });
   const [histTab, setHistTab] = useState<"hist_done_col" | "hist_cancel_col">("hist_done_col");
   const [hq, setHq] = useState("");
   const [hRange, setHRange] = useState<"all" | "today" | "7" | "30">("all");
@@ -166,7 +177,13 @@ function Dashboard() {
           driver={profileDriver}
           rides={app.rides}
           comments={app.comments}
-          onBack={() => setProfileId(null)}
+          onBack={() => {
+            setProfileId(null);
+            if (fromHist) {
+              setFromHist(false);
+              setTab("history");
+            }
+          }}
           actions={
             <>
               <RenameBox key={profileDriver.id} id={profileDriver.id} current={profileDriver.name} onDone={refreshAll} />
@@ -281,15 +298,37 @@ function Dashboard() {
                     return (
                       <div key={r.id} className="grid gap-2">
                         {header && <p className="mt-1 text-xs font-bold capitalize text-ink/60">{day}</p>}
-                        <div className="card grid gap-1 p-3 text-xs">
+                        <div className="card grid gap-2 p-3 text-xs">
                           <span className="font-semibold break-words">
                             {r.clientName} · {r.pickupText || t(`zone_${r.pickupZone}`)} → {r.destText || t(`zone_${r.destZone}`)}
                           </span>
-                          <span className="text-ink/70 break-words">{drv?.name}</span>
-                          <span className="text-ink/60 tabular-nums">
-                            {new Date(r.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Djibouti" })}
-                          </span>
-                          <strong className="tabular-nums">{fmtNum(r.price)} {t("currency")}</strong>
+                          <div className="flex items-center gap-2">
+                            {drv && <DriverAvatar driver={drv} size={36} />}
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-semibold">{drv?.name ?? "Chauffeur supprimé"}</p>
+                              <p className="text-ink/60 tabular-nums">
+                                Chauffeur · {new Date(r.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Djibouti" })}
+                              </p>
+                            </div>
+                            <strong className="tabular-nums">{fmtNum(r.price)} {t("currency")}</strong>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {drv && (
+                              <button type="button" className="btn btn-primary btn-sm" onClick={() => { setFromHist(true); setProfileId(drv.id); setTab("dash"); }}>
+                                Profil chauffeur
+                              </button>
+                            )}
+                            {drv?.phone && (
+                              <a className="btn btn-ghost btn-sm border border-line" href={`tel:${drv.phone}`}>
+                                Appeler chauffeur
+                              </a>
+                            )}
+                            {r.clientPhone && (
+                              <a className="btn btn-ghost btn-sm border border-line" href={`tel:${r.clientPhone}`}>
+                                Appeler client
+                              </a>
+                            )}
+                          </div>
                         </div>
                       </div>
                     );

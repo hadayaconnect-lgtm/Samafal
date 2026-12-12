@@ -55,6 +55,7 @@ export function AdminStats({ rides, drivers }: { rides: Ride[]; drivers: Driver[
       .select("id", { count: "exact", head: true })
       .eq("role", "client")
       .or("space.eq.client,space.is.null")
+      .or('full_name.is.null,full_name.neq."Compte supprimé"')
       .then(({ count }) => {
         if (typeof count === "number") setClientTotal(count);
       });
