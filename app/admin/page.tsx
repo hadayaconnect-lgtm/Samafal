@@ -7,6 +7,7 @@ import { DriverAvatar } from "@/components/Avatar";
 import { DriverProfile } from "@/components/DriverProfile";
 import { ClientsAdmin } from "@/components/ClientsAdmin";
 import { AlphaRail, alphaOf } from "@/components/AlphaRail";
+import { AdminMap } from "@/components/AdminMap";
 import { AuthGate } from "@/components/AuthGate";
 import { ClientStars, RatingBadge, RatingInput } from "@/components/Rating";
 import { useT } from "@/components/LangProvider";
@@ -81,14 +82,14 @@ function Dashboard() {
   const [inspecting, setInspecting] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [profileId, setProfileId] = useState<string | null>(null);
-  const [fromHist, setFromHist] = useState(false);
-  const [tab, setTab] = useState<"dash" | "clients" | "history" | "settings">("dash");
+  const [fromTab, setFromTab] = useState<"history" | "map" | null>(null);
+  const [tab, setTab] = useState<"dash" | "clients" | "map" | "history" | "settings">("dash");
   useBackStack((profileId ? 1 : 0) + (tab !== "dash" ? 1 : 0), () => {
     if (profileId) {
       setProfileId(null);
-      if (fromHist) {
-        setFromHist(false);
-        setTab("history");
+      if (fromTab) {
+        setTab(fromTab);
+        setFromTab(null);
       }
     } else if (tab !== "dash") setTab("dash");
   });
@@ -147,6 +148,7 @@ function Dashboard() {
       tabs={[
         { id: "dash", label: "Chauffeurs", icon: NavIcons.car },
         { id: "clients", label: "Clients", icon: NavIcons.users },
+        { id: "map", label: "Carte", icon: NavIcons.map },
         { id: "history", label: t("nav_history"), icon: NavIcons.history },
         { id: "settings", label: t("nav_settings"), icon: NavIcons.gear },
       ]}
@@ -157,6 +159,20 @@ function Dashboard() {
     return (
       <>
         <ClientsAdmin />
+        {nav}
+      </>
+    );
+
+  if (tab === "map")
+    return (
+      <>
+        <AdminMap
+          onProfile={(id) => {
+            setFromTab("map");
+            setProfileId(id);
+            setTab("dash");
+          }}
+        />
         {nav}
       </>
     );
@@ -179,9 +195,9 @@ function Dashboard() {
           comments={app.comments}
           onBack={() => {
             setProfileId(null);
-            if (fromHist) {
-              setFromHist(false);
-              setTab("history");
+            if (fromTab) {
+              setTab(fromTab);
+              setFromTab(null);
             }
           }}
           actions={
@@ -314,7 +330,7 @@ function Dashboard() {
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {drv && (
-                              <button type="button" className="btn btn-primary btn-sm" onClick={() => { setFromHist(true); setProfileId(drv.id); setTab("dash"); }}>
+                              <button type="button" className="btn btn-primary btn-sm" onClick={() => { setFromTab("history"); setProfileId(drv.id); setTab("dash"); }}>
                                 Profil chauffeur
                               </button>
                             )}

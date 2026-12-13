@@ -284,4 +284,6 @@ a:focus-visible {
 
 .tx-taxi { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
 .tx-taxi--on { background: #fff; box-shadow: 0 0 0 3px #f5b617; }
+.tx-taxi--busy { filter: hue-rotate(-95deg) saturate(1.6) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+.tx-taxi--off { filter: grayscale(1) opacity(0.75) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
 .tx-me { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }

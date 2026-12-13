@@ -45,6 +45,7 @@ function rebuild() {
       suspended: status === "suspended",
       deleted: status === "deleted",
       available: r.available as boolean,
+      seenAt: r.location_updated_at ? new Date(r.location_updated_at as string).getTime() : 0,
       rating: Number(r.rating),
       rides: r.rides_count as number,
       clientRating: r.client_rating == null ? null : Number(r.client_rating),

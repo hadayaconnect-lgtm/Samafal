@@ -13,6 +13,8 @@ export type Driver = {
   /** Supprimé par l'administrateur : masqué des listes, mais ses anciennes courses restent. */
   deleted: boolean;
   available: boolean;
+  /** Dernière mise à jour de sa position (ms, 0 si inconnue). */
+  seenAt: number;
   rating: number;
   rides: number;
   /** Moyenne des étoiles données par les clients (null si aucun avis). */
