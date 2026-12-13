@@ -6,14 +6,13 @@ import { NAV_H } from "./BottomNav";
 import { DriverAvatar } from "./Avatar";
 import { useApp } from "@/lib/useApp";
 import type { LatLng } from "@/lib/geo";
+import { isLive } from "@/lib/live";
 
 const TaxiMap = dynamic(() => import("@/components/TaxiMap"), {
   ssr: false,
   loading: () => <div className="h-full w-full bg-mist" />,
 });
 
-/** Au-delà, la position d'un chauffeur est considérée comme ancienne (il est traité « hors ligne »). */
-const STALE_MS = 10 * 60 * 1000;
 const DJIBOUTI: LatLng = { lat: 11.5886, lng: 43.145 };
 
 function ago(ms: number, now: number) {
@@ -41,7 +40,7 @@ export function AdminMap({ onProfile }: { onProfile: (id: string) => void }) {
     return app.drivers
       .filter((d) => d.verified && !d.suspended && !d.deleted && d.lat && d.lng)
       .map((d) => {
-        const live = d.available && now - d.seenAt < STALE_MS;
+        const live = isLive(d, now);
         const state: "free" | "busy" | "off" = busy.has(d.id) && live ? "busy" : live ? "free" : "off";
         return { d, state };
       });

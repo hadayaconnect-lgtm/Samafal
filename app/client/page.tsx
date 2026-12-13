@@ -1,6 +1,7 @@
 "use client";
 
 import { useBackStack } from "@/lib/useBackStack";
+import { isLive } from "@/lib/live";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DriverAvatar } from "@/components/Avatar";
@@ -171,14 +172,20 @@ function Client({ me }: { me: Profile }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, fromText]);
 
+  // Les taxis dont la position est ancienne (appli fermée) ne sont pas proposés : la course ne leur arriverait pas.
+  const [liveTick, setLiveTick] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setLiveTick(Date.now()), 30000);
+    return () => clearInterval(id);
+  }, []);
   const nearby = useMemo(
     () =>
       app.drivers
-        .filter((d) => d.verified && !d.suspended && d.available)
+        .filter((d) => d.verified && !d.suspended && isLive(d, liveTick))
         .map((d) => ({ d, km: roadKm(pos, d) }))
         .sort((a, b) => a.km - b.km),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [app.drivers, pos.lat, pos.lng],
+    [app.drivers, pos.lat, pos.lng, liveTick],
   );
 
   const sel = nearby.find((n) => n.d.id === selectedId) ?? nearby[0];

@@ -253,6 +253,20 @@ function Dashboard({ driver }: { driver: Driver }) {
     return () => navigator.geolocation.clearWatch(watch);
   }, [driver.id, tracking, bg]);
 
+  // Signe de vie : même immobile, l'appli ouverte rafraîchit la position toutes les 2 minutes
+  // (sinon le chauffeur serait vu « hors ligne » par l'administrateur et les clients).
+  useEffect(() => {
+    if (!tracking || !("geolocation" in navigator)) return;
+    const id = setInterval(() => {
+      navigator.geolocation.getCurrentPosition(
+        (p) => patchDriver(driver.id, { lat: p.coords.latitude, lng: p.coords.longitude }).catch(() => {}),
+        () => {},
+        { enableHighAccuracy: false, maximumAge: 60000, timeout: 15000 },
+      );
+    }, 120000);
+    return () => clearInterval(id);
+  }, [driver.id, tracking]);
+
   const toggleDisabled = !canWork || Boolean(active);
 
   // Position du chauffeur pour la carte (suivie sur l'onglet Courses, même hors ligne).

@@ -1,13 +1,14 @@
 "use client";
 
 import { useBackStack } from "@/lib/useBackStack";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { AdminStats } from "@/components/AdminStats";
 import { DriverAvatar } from "@/components/Avatar";
 import { DriverProfile } from "@/components/DriverProfile";
 import { ClientsAdmin } from "@/components/ClientsAdmin";
 import { AlphaRail, alphaOf } from "@/components/AlphaRail";
 import { AdminMap } from "@/components/AdminMap";
+import { isLive } from "@/lib/live";
 import { AuthGate } from "@/components/AuthGate";
 import { ClientStars, RatingBadge, RatingInput } from "@/components/Rating";
 import { useT } from "@/components/LangProvider";
@@ -101,7 +102,12 @@ function Dashboard() {
   // Les chauffeurs supprimés ne sont plus listés ; leurs courses restent dans l'historique.
   const active = app.drivers.filter((d) => !d.deleted);
   const verified = active.filter((d) => d.verified);
-  const online = active.filter((d) => d.verified && !d.suspended && d.available);
+  const [nowTick, setNowTick] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowTick(Date.now()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  const online = active.filter((d) => d.verified && !d.suspended && isLive(d, nowTick));
   const pending = active.filter((d) => !d.verified);
   const suspended = active.filter((d) => d.suspended);
   const doneRides = app.rides.filter((r) => r.status === "completed");
@@ -129,7 +135,7 @@ function Dashboard() {
         if (!hit) return false;
       }
       if (filter === "pending") return !d.verified;
-      if (filter === "online") return d.verified && !d.suspended && d.available;
+      if (filter === "online") return d.verified && !d.suspended && isLive(d, nowTick);
       if (filter === "suspended") return d.suspended;
       return true;
     });
@@ -480,7 +486,7 @@ function Dashboard() {
                   ) : (
                     <span className="chip chip-warn">{t("stat_pending")}</span>
                   )}
-                  {d.available && !d.suspended && d.verified && <span className="chip">{t("state_online")}</span>}
+                  {isLive(d, nowTick) && !d.suspended && d.verified && <span className="chip">{t("state_online")}</span>}
                   <RatingBadge rating={d.rating} inspected={d.inspection !== null} />
                   <ClientStars rating={d.clientRating} count={d.clientRatings} />
                 </div>
