@@ -28,6 +28,7 @@ import {
 } from "@/lib/tracking";
 import { confirmPaid, patchDriver, registerDriver, setFacePhoto, setRideStatus, setTaxiPhoto, uploadTaxiPhoto } from "@/lib/store";
 import { useAct, useApp } from "@/lib/useApp";
+import { setOfflineReminder } from "@/lib/reminder";
 import { useRideAlerts } from "@/lib/useRideAlerts";
 import { fmtDateTime, fmtNum, PLAN_WINDOW_MS } from "@/lib/pricing";
 import { zoneCoords } from "@/lib/zones";
@@ -269,6 +270,13 @@ function Dashboard({ driver }: { driver: Driver }) {
 
   const toggleDisabled = !canWork || Boolean(active);
 
+  // Rappel quotidien (8 h) tant que le chauffeur est hors ligne ; annulé dès qu'il passe disponible.
+  const offline = canWork && !driver.available;
+  useEffect(() => {
+    void setOfflineReminder(offline, t("offline_notif_title"), t("offline_notif_body"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offline]);
+
   // Position du chauffeur pour la carte (suivie sur l'onglet Courses, même hors ligne).
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
   useEffect(() => {
@@ -379,6 +387,25 @@ function Dashboard({ driver }: { driver: Driver }) {
           <span className="flex-1">{t("face_photo_missing")}</span>
           <span aria-hidden="true">›</span>
         </button>
+      )}
+      {offline && !active && (
+        <div className="grid gap-2 rounded-2xl bg-taxi/25 p-3">
+          <p className="font-bold">{t("offline_banner_title")}</p>
+          <p className="text-sm text-ink/80">{t("offline_banner_body")}</p>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm w-fit"
+            onClick={() => {
+              if (nativeTrackingAvailable() && !trackingInfoAccepted()) {
+                setShowInfo(true);
+                return;
+              }
+              act(patchDriver(driver.id, { available: true }));
+            }}
+          >
+            {t("offline_banner_btn")}
+          </button>
+        </div>
       )}
       <section className="relative isolate h-[40dvh] min-h-64 overflow-hidden rounded-3xl border border-line" aria-label={t("driver_map")}>
         <TaxiMap
