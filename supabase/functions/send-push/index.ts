@@ -83,11 +83,37 @@ Deno.serve(async (req) => {
   let title = "";
   let body = "";
   let rideId = "";
+  let announce = false;
+
+  // Annonce de l'administrateur : notification a tous les chauffeurs verifies (ou seulement ceux hors ligne).
+  const isAnnounce =
+    payload.table === "announcements" || (payload.record && "audience" in payload.record && "message" in payload.record);
+  if (isAnnounce) {
+    const a = payload.record as { message?: string; audience?: string } | undefined;
+    if (payload.type !== "INSERT" || !a?.message) return new Response("rien \u00e0 envoyer");
+    const { data: drivers } = await db
+      .from("drivers")
+      .select("id, available, location_updated_at")
+      .eq("status", "verified");
+    const stale = Date.now() - 10 * 60 * 1000;
+    userIds = (drivers ?? [])
+      .filter(
+        (d: { available: boolean; location_updated_at: string }) =>
+          a.audience !== "offline" || !d.available || new Date(d.location_updated_at).getTime() < stale,
+      )
+      .map((d: { id: string }) => d.id);
+    title = "TaxiBell";
+    body = a.message;
+    announce = true;
+  }
 
   // Le branchement existant n'envoie pas le nom de la table : on reconnait un chauffeur a sa forme.
   const isDriver =
-    payload.table === "drivers" || (payload.record && "plate" in payload.record && "full_name" in payload.record);
-  if (isDriver) {
+    !isAnnounce &&
+    (payload.table === "drivers" || (payload.record && "plate" in payload.record && "full_name" in payload.record));
+  if (isAnnounce) {
+    // userIds, title et body sont deja remplis ci-dessus
+  } else if (isDriver) {
     // Nouveau chauffeur a valider : on previent tous les administrateurs.
     const drv = payload.record as { full_name?: string; plate?: string; status?: string } | undefined;
     if (payload.type !== "INSERT" || !drv || drv.status !== "pending") return new Response("rien \u00e0 envoyer");
@@ -136,7 +162,7 @@ Deno.serve(async (req) => {
           token,
           notification: { title, body },
           data: { rideId },
-          android: { priority: "HIGH", notification: { channel_id: "taxibell-rides-v2", sound: "default", icon: "ic_stat_taxibell", color: "#1fa65b" } },
+          android: { priority: "HIGH", notification: announce ? { sound: "default", icon: "ic_stat_taxibell", color: "#1fa65b" } : { channel_id: "taxibell-rides-v2", sound: "default", icon: "ic_stat_taxibell", color: "#1fa65b" } },
         },
       }),
     });

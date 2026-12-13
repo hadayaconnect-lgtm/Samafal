@@ -8,6 +8,7 @@ import { DriverProfile } from "@/components/DriverProfile";
 import { ClientsAdmin } from "@/components/ClientsAdmin";
 import { AlphaRail, alphaOf } from "@/components/AlphaRail";
 import { AdminMap } from "@/components/AdminMap";
+import { AnnounceBox } from "@/components/AnnounceBox";
 import { isLive } from "@/lib/live";
 import { AuthGate } from "@/components/AuthGate";
 import { ClientStars, RatingBadge, RatingInput } from "@/components/Rating";
@@ -186,7 +187,10 @@ function Dashboard() {
   if (tab === "settings")
     return (
       <>
-        <SettingsPanel hideDelete />
+        <div className="grid gap-3">
+          <AnnounceBox />
+          <SettingsPanel hideDelete />
+        </div>
         {nav}
       </>
     );
