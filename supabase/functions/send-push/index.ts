@@ -91,17 +91,27 @@ Deno.serve(async (req) => {
   if (isAnnounce) {
     const a = payload.record as { message?: string; audience?: string } | undefined;
     if (payload.type !== "INSERT" || !a?.message) return new Response("rien \u00e0 envoyer");
-    const { data: drivers } = await db
-      .from("drivers")
-      .select("id, available, location_updated_at")
-      .eq("status", "verified");
-    const stale = Date.now() - 10 * 60 * 1000;
-    userIds = (drivers ?? [])
-      .filter(
-        (d: { available: boolean; location_updated_at: string }) =>
-          a.audience !== "offline" || !d.available || new Date(d.location_updated_at).getTime() < stale,
-      )
-      .map((d: { id: string }) => d.id);
+    if (a.audience === "clients") {
+      // Clients : profils clients (hors chauffeurs et hors comptes supprim\u00e9s).
+      const { data: drv } = await db.from("drivers").select("id");
+      const driverIds = new Set((drv ?? []).map((d: { id: string }) => d.id));
+      const { data: cl } = await db.from("profiles").select("id, full_name").eq("role", "client");
+      userIds = (cl ?? [])
+        .filter((c: { id: string; full_name: string | null }) => !driverIds.has(c.id) && c.full_name !== "Compte supprim\u00e9")
+        .map((c: { id: string }) => c.id);
+    } else {
+      const { data: drivers } = await db
+        .from("drivers")
+        .select("id, available, location_updated_at")
+        .eq("status", "verified");
+      const stale = Date.now() - 10 * 60 * 1000;
+      userIds = (drivers ?? [])
+        .filter(
+          (d: { available: boolean; location_updated_at: string }) =>
+            a.audience !== "offline" || !d.available || new Date(d.location_updated_at).getTime() < stale,
+        )
+        .map((d: { id: string }) => d.id);
+    }
     title = "TaxiBell";
     body = a.message;
     announce = true;
