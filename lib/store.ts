@@ -187,6 +187,10 @@ function start() {
   setInterval(() => {
     if (document.visibilityState === "visible") void refreshAll();
   }, 20000);
+  // À chaque réouverture de l'application : taxis et courses sont relus tout de suite.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void refreshAll();
+  });
 }
 
 /** Prix lu dans la base (null tant que non chargé). */

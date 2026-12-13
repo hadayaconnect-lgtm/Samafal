@@ -183,6 +183,12 @@ function Client({ me }: { me: Profile }) {
 
   const sel = nearby.find((n) => n.d.id === selectedId) ?? nearby[0];
 
+  // Un taxi touché sur la carte ne reste choisi que le temps de cette commande :
+  // en changeant de page ou de course, on repart du taxi le plus proche.
+  useEffect(() => {
+    setSelectedId(null);
+  }, [tab, rideId]);
+
   // Un rendez-vous accepté devient « course en cours » une heure avant l'heure prévue.
   const dueRide = app.rides.find(
     (r) => r.scheduledAt !== null && ["accepted", "arrived", "started"].includes(r.status) && r.scheduledAt - nowMs < PLAN_WINDOW_MS,
@@ -245,7 +251,15 @@ function Client({ me }: { me: Profile }) {
       () => {},
       { enableHighAccuracy: true, maximumAge: 5000 },
     );
-    return () => navigator.geolocation.clearWatch(id);
+    // À chaque réouverture de l'app : nouvelle position tout de suite (le suivi est endormi en arrière-plan).
+    const onVisible = () => {
+      if (document.visibilityState === "visible") locate();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      navigator.geolocation.clearWatch(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
