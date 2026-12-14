@@ -471,7 +471,7 @@ function Client({ me }: { me: Profile }) {
         const { d, km } = pk;
         return (
           <div className="absolute inset-x-3 z-30 mx-auto max-w-xl rounded-2xl border border-line bg-white p-3 shadow-[0_8px_28px_rgba(11,58,38,0.25)]" style={{ bottom: sheetH + 12 }}>
-            <button type="button" aria-label={t("taxi_back")} className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-mist text-lg leading-none" onClick={() => setPeekId(null)}>×</button>
+            <button type="button" aria-label={t("taxi_back")} className="absolute end-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-bad text-2xl font-bold leading-none text-white shadow-md" onClick={() => setPeekId(null)}>×</button>
             <div className="grid grid-cols-2 gap-2 pe-8">
               {d.faceUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
