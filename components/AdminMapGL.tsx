@@ -178,7 +178,12 @@ export default function AdminMapGL({ focus, drivers, onSelect, bottomPad = 0 }: 
         markers.current.set(d.id, entry);
       }
       entry.marker.setLngLat([d.lng, d.lat]);
-      entry.node.className = `tx-taxi ${d.selected ? "tx-taxi--on" : ""} ${d.tone ? `tx-taxi--${d.tone}` : ""}`;
+      // On ajoute/retire seulement nos classes : celles de MapLibre (position sur la carte) doivent rester.
+      const cl = entry.node.classList;
+      cl.add("tx-taxi");
+      cl.toggle("tx-taxi--on", Boolean(d.selected));
+      cl.toggle("tx-taxi--busy", d.tone === "busy");
+      cl.toggle("tx-taxi--off", d.tone === "off");
       entry.node.title = d.label;
       entry.node.style.cursor = "pointer";
       entry.node.style.zIndex = d.selected ? "10" : "1";
