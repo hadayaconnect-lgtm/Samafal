@@ -91,6 +91,7 @@ function Client({ me }: { me: Profile }) {
   const [placeError, setPlaceError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [profileId, setProfileId] = useState<string | null>(null);
+  const [peekId, setPeekId] = useState<string | null>(null);
   useBackStack(profileId ? 1 : 0, () => setProfileId(null));
   const [payment, setPayment] = useState<Payment>("cash");
   const [payOperator, setPayOperator] = useState(WALLET_OPERATORS[0]);
@@ -455,7 +456,7 @@ function Client({ me }: { me: Profile }) {
           userKind="client"
           userLabel={t(tab === "other" ? "pickup" : "you_label")}
           drivers={mapDrivers}
-          onSelect={showRide ? undefined : setSelectedId}
+          onSelect={showRide ? undefined : (id) => { setSelectedId(id); setPeekId(id); }}
           bottomPad={sheetH + 16}
         />
       </div>
@@ -463,6 +464,49 @@ function Client({ me }: { me: Profile }) {
       <div className="absolute inset-x-0 top-0 z-20">
         <TopBar title={t("client_title")} right={<HowButton role="client" />} />
       </div>
+
+      {!showRide && peekId && (() => {
+        const pk = nearby.find((n) => n.d.id === peekId);
+        if (!pk) return null;
+        const { d, km } = pk;
+        return (
+          <div className="absolute inset-x-3 z-30 mx-auto max-w-xl rounded-2xl border border-line bg-white p-3 shadow-[0_8px_28px_rgba(11,58,38,0.25)]" style={{ bottom: sheetH + 12 }}>
+            <button type="button" aria-label={t("taxi_back")} className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-mist text-lg leading-none" onClick={() => setPeekId(null)}>×</button>
+            <div className="grid grid-cols-2 gap-2 pe-8">
+              {d.faceUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={d.faceUrl} alt={d.name} className="h-24 w-full rounded-xl object-cover" />
+              ) : (
+                <div className="flex h-24 items-center justify-center rounded-xl bg-mist"><DriverAvatar driver={d} size={56} /></div>
+              )}
+              {d.photoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={d.photoUrl} alt={t("taxi_photo")} className="h-24 w-full rounded-xl object-cover" />
+              ) : (
+                <div className="h-24 rounded-xl bg-mist" />
+              )}
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate font-bold">{d.name}</p>
+                <p className="truncate text-sm text-ink/70" dir="ltr">{d.vehicle} · {d.plate}</p>
+                <span className="flex flex-wrap items-center gap-x-3">
+                  <RatingBadge rating={d.rating} inspected={d.inspection !== null} />
+                  <ClientStars rating={d.clientRating} count={d.clientRatings} />
+                </span>
+              </div>
+              <div className="shrink-0 text-end" dir="ltr">
+                <p className="text-xl font-bold leading-none tabular-nums">{etaMin(km)} min</p>
+                <p className="mt-1 text-xs text-ink/60">{km < 1 ? `${Math.max(5, Math.round((km * 1000) / 5) * 5)} m` : `${km.toFixed(1)} km`}</p>
+              </div>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" className="btn btn-sm border border-line bg-white" onClick={() => { setProfileId(d.id); setPeekId(null); }}>{t("taxi_view_profile")}</button>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => { setSelectedId(d.id); setPeekId(null); }}>{t("taxi_choose")}</button>
+            </div>
+          </div>
+        );
+      })()}
 
       <main
         ref={sheetRef}
