@@ -89,44 +89,61 @@ export function AdminMap({ onProfile }: { onProfile: (id: string) => void }) {
   );
 
   const chip = "rounded-full px-3 py-1.5 text-xs font-bold shadow-sm";
+  const order = { free: 0, busy: 1, off: 2 } as const;
+  const list = [...shown].sort((a, b) => order[a.state] - order[b.state] || b.d.seenAt - a.d.seenAt);
+  const dot = (st: string) => (st === "free" ? "bg-green" : st === "busy" ? "bg-taxi" : "bg-ink/30");
+  const pick = (r: { d: { id: string; lat: number; lng: number } }) => {
+    setSelId(r.d.id);
+    setFocus([{ lat: r.d.lat, lng: r.d.lng }]);
+  };
   return (
-    <div className="relative h-dvh overflow-hidden" style={{ paddingBottom: NAV_H }}>
-      <div className="absolute inset-0 isolate" style={{ bottom: NAV_H }}>
-        {gl === null ? (
-          <div className="h-full w-full bg-mist" />
-        ) : gl ? (
-          <AdminMapGL focus={focus} drivers={mapDrivers} onSelect={setSelId} bottomPad={sel ? 150 : 0} />
-        ) : (
-          <TaxiMap satellite focus={focus} drivers={mapDrivers} onSelect={setSelId} bottomPad={sel ? 150 : 0} />
-        )}
-      </div>
-      <div className="absolute inset-x-0 top-0 z-20 flex flex-wrap gap-2 p-3">
+    <div className="mx-auto grid max-w-3xl gap-3 p-3" style={{ paddingBottom: `calc(${NAV_H} + 1rem)` }}>
+      <div className="flex flex-wrap gap-2">
         <span className={`${chip} bg-green-soft text-green-dark`}>{count("free")} disponibles</span>
         <span className={`${chip} bg-taxi/30 text-[#5a4000]`}>{count("busy")} en course</span>
         <button type="button" aria-pressed={showOff} className={`${chip} border ${showOff ? "border-green bg-white text-green-dark" : "border-line bg-white/90 text-ink/60"}`} onClick={() => setShowOff(!showOff)}>
           {count("off")} hors ligne {showOff ? "· masquer" : "· afficher"}
         </button>
       </div>
-      {sel && (
-        <div className="absolute inset-x-3 z-20 grid gap-2 rounded-2xl bg-white p-3 shadow-[0_8px_30px_rgba(11,58,38,0.25)]" style={{ bottom: `calc(${NAV_H} + 0.75rem)` }}>
-          <div className="flex items-center gap-3">
-            <DriverAvatar driver={sel.d} size={40} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{sel.d.name} · <span dir="ltr">{sel.d.plate}</span></p>
-              <p className="text-xs text-ink/70">
-                {sel.state === "free" ? "Disponible" : sel.state === "busy" ? "En course" : "Hors ligne"} · position {ago(sel.d.seenAt, now)}
-              </p>
-            </div>
-            <button type="button" aria-label="Fermer" className="grid h-8 w-8 place-items-center rounded-full text-ink/60" onClick={() => setSelId(null)}>✕</button>
-          </div>
-          <div className="flex gap-2">
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => onProfile(sel.d.id)}>Profil</button>
-            {sel.d.phone && (
-              <a className="btn btn-sm border border-line bg-white" href={`tel:${sel.d.phone.startsWith("+") ? sel.d.phone : `+${sel.d.phone.replace(/\D/g, "")}`}`}>Appeler</a>
-            )}
-          </div>
-        </div>
-      )}
+      <div className="relative isolate h-[50dvh] min-h-[280px] overflow-hidden rounded-2xl border border-line">
+        {gl === null ? (
+          <div className="h-full w-full bg-mist" />
+        ) : gl ? (
+          <AdminMapGL focus={focus} drivers={mapDrivers} onSelect={setSelId} />
+        ) : (
+          <TaxiMap satellite focus={focus} drivers={mapDrivers} onSelect={setSelId} />
+        )}
+      </div>
+      <ul className="grid gap-2">
+        {list.length === 0 && <li className="rounded-2xl bg-white p-3 text-sm text-ink/60">Aucun taxi à afficher.</li>}
+        {list.map((r) => {
+          const on = r.d.id === selId;
+          return (
+            <li key={r.d.id} className={`rounded-2xl border bg-white p-3 ${on ? "border-green" : "border-line"}`}>
+              <button type="button" className="flex w-full items-center gap-3 text-start" aria-pressed={on} onClick={() => pick(r)}>
+                <DriverAvatar driver={r.d} size={40} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">
+                    {r.d.name} · <span dir="ltr">{r.d.plate}</span>
+                  </span>
+                  <span className="block text-xs text-ink/70">
+                    {r.state === "free" ? "Disponible" : r.state === "busy" ? "En course" : "Hors ligne"} · position {ago(r.d.seenAt, now)}
+                  </span>
+                </span>
+                <span className={`h-3 w-3 flex-none rounded-full ${dot(r.state)}`} aria-hidden="true" />
+              </button>
+              {on && (
+                <div className="mt-2 flex gap-2">
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => onProfile(r.d.id)}>Profil</button>
+                  {r.d.phone && (
+                    <a className="btn btn-sm border border-line bg-white" href={`tel:${r.d.phone.startsWith("+") ? r.d.phone : `+${r.d.phone.replace(/\D/g, "")}`}`}>Appeler</a>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

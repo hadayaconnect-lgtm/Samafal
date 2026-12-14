@@ -447,6 +447,7 @@ function Client({ me }: { me: Profile }) {
     <div className="relative h-dvh overflow-hidden">
       <div className="absolute inset-0 isolate">
         <TaxiMap
+          satellite
           focus={focus}
           user={startPt}
           userKind="client"

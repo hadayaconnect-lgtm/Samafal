@@ -409,6 +409,7 @@ function Dashboard({ driver }: { driver: Driver }) {
       )}
       <section className="relative isolate h-[40dvh] min-h-64 overflow-hidden rounded-3xl border border-line" aria-label={t("driver_map")}>
         <TaxiMap
+          satellite
           focus={target ? [focusPos, target] : [focusPos]}
           user={myPos}
           dest={target}
