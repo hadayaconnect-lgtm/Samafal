@@ -8,6 +8,7 @@ import { DriverProfile } from "@/components/DriverProfile";
 import { ClientsAdmin } from "@/components/ClientsAdmin";
 import { AlphaRail, alphaOf } from "@/components/AlphaRail";
 import { AdminMap } from "@/components/AdminMap";
+import { NewClientsBell } from "@/components/NewClientsBell";
 import { AnnounceBox } from "@/components/AnnounceBox";
 import { isLive } from "@/lib/live";
 import { AuthGate } from "@/components/AuthGate";
@@ -64,7 +65,7 @@ export default function AdminPage() {
     <AuthGate title={t("union_title")} role="union">
       {() => (
         <div className="min-h-dvh" style={{ paddingBottom: NAV_H }}>
-          <TopBar title={t("union_title")} />
+          <TopBar title={t("union_title")} right={<NewClientsBell />} />
           <main className="mx-auto grid max-w-3xl gap-5 p-4">
             <Dashboard />
           </main>
