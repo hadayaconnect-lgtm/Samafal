@@ -97,7 +97,7 @@ export function AdminMap({ onProfile }: { onProfile: (id: string) => void }) {
     setFocus([{ lat: r.d.lat, lng: r.d.lng }]);
   };
   return (
-    <div className="mx-auto grid max-w-3xl gap-3 p-3" style={{ paddingBottom: `calc(${NAV_H} + 1rem)` }}>
+    <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] gap-3 overflow-x-hidden p-3" style={{ paddingBottom: `calc(${NAV_H} + 1rem)` }}>
       <div className="flex flex-wrap gap-2">
         <span className={`${chip} bg-green-soft text-green-dark`}>{count("free")} disponibles</span>
         <span className={`${chip} bg-taxi/30 text-[#5a4000]`}>{count("busy")} en course</span>
@@ -105,7 +105,7 @@ export function AdminMap({ onProfile }: { onProfile: (id: string) => void }) {
           {count("off")} hors ligne {showOff ? "· masquer" : "· afficher"}
         </button>
       </div>
-      <div className="relative isolate h-[50dvh] min-h-[280px] overflow-hidden rounded-2xl border border-line">
+      <div className="relative isolate h-[50dvh] min-h-[280px] w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-line">
         {gl === null ? (
           <div className="h-full w-full bg-mist" />
         ) : gl ? (
@@ -114,7 +114,7 @@ export function AdminMap({ onProfile }: { onProfile: (id: string) => void }) {
           <TaxiMap satellite focus={focus} drivers={mapDrivers} onSelect={setSelId} />
         )}
       </div>
-      <ul className="grid gap-2">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-2">
         {list.length === 0 && <li className="rounded-2xl bg-white p-3 text-sm text-ink/60">Aucun taxi à afficher.</li>}
         {list.map((r) => {
           const on = r.d.id === selId;
