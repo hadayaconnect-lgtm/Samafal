@@ -66,6 +66,7 @@ export function AdminMap({ onProfile }: { onProfile: (id: string) => void }) {
     <div className="relative h-dvh overflow-hidden" style={{ paddingBottom: NAV_H }}>
       <div className="absolute inset-0 isolate" style={{ bottom: NAV_H }}>
         <TaxiMap
+          satellite
           focus={focus}
           drivers={shown.map(({ d, state }) => ({
             id: d.id,

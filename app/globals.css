@@ -287,3 +287,10 @@ a:focus-visible {
 .tx-taxi--busy { filter: hue-rotate(-95deg) saturate(1.6) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
 .tx-taxi--off { filter: grayscale(1) opacity(0.75) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3)); }
 .tx-me { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); }
+
+
+/* Bouton Plan / Satellite des cartes */
+.tx-mode { display: flex; flex-direction: column; overflow: hidden; border-radius: 10px; margin-top: 8px !important; }
+.tx-mode button { background: #fff; color: #1f2937; border: 0; padding: 9px 10px; font: 600 12px/1 system-ui, sans-serif; min-width: 74px; min-height: 36px; cursor: pointer; }
+.tx-mode button + button { border-top: 1px solid rgba(0, 0, 0, 0.12); }
+.tx-mode button.on { background: #1fa65b; color: #fff; }

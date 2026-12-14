@@ -21,6 +21,8 @@ type Props = {
   onSelect?: (id: string) => void;
   /** Hauteur (en px) masquée en bas par la feuille de réservation. */
   bottomPad?: number;
+  /** Affiche le bouton Plan / Satellite (réservé pour l'instant à l'administrateur). */
+  satellite?: boolean;
 };
 
 const TAXI_SVG =
@@ -31,7 +33,7 @@ const PIN_SVG =
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
 
-export default function TaxiMap({ focus, user, dest, userLabel, userKind, destLabel, drivers, onSelect, bottomPad = 0 }: Props) {
+export default function TaxiMap({ focus, user, dest, userLabel, userKind, destLabel, drivers, onSelect, bottomPad = 0, satellite = false }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -47,11 +49,68 @@ export default function TaxiMap({ focus, user, dest, userLabel, userKind, destLa
   useEffect(() => {
     if (!el.current || map.current) return;
     const m = L.map(el.current, { zoomControl: false }).setView([first.lat, first.lng], 14);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const plan = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "© OpenStreetMap",
-    }).addTo(m);
+    });
+    const sat = L.layerGroup([
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        maxNativeZoom: 18,
+        attribution: "Imagery © Esri",
+      }),
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        maxNativeZoom: 18,
+      }),
+    ]);
+    let mode: "plan" | "sat" = "plan";
+    try {
+      if (satellite && localStorage.getItem("taxibell-map-mode") === "sat") mode = "sat";
+    } catch {
+      /* stockage indisponible */
+    }
+    (mode === "sat" ? sat : plan).addTo(m);
     L.control.zoom({ position: "topright" }).addTo(m);
+    if (satellite) {
+    const switcher = new L.Control({ position: "topright" });
+    switcher.onAdd = () => {
+      const box = L.DomUtil.create("div", "leaflet-bar tx-mode");
+      const mk = (id: "plan" | "sat", label: string) => {
+        const b = L.DomUtil.create("button", "", box) as HTMLButtonElement;
+        b.type = "button";
+        b.textContent = label;
+        b.dataset.mode = id;
+        return b;
+      };
+      const bPlan = mk("plan", "Plan");
+      const bSat = mk("sat", "Satellite");
+      const paint = () => {
+        bPlan.className = mode === "plan" ? "on" : "";
+        bSat.className = mode === "sat" ? "on" : "";
+        bPlan.setAttribute("aria-pressed", String(mode === "plan"));
+        bSat.setAttribute("aria-pressed", String(mode === "sat"));
+      };
+      const set = (next: "plan" | "sat") => {
+        if (next === mode) return;
+        m.removeLayer(mode === "sat" ? sat : plan);
+        mode = next;
+        (mode === "sat" ? sat : plan).addTo(m);
+        try {
+          localStorage.setItem("taxibell-map-mode", mode);
+        } catch {
+          /* stockage indisponible */
+        }
+        paint();
+      };
+      L.DomEvent.disableClickPropagation(box);
+      L.DomEvent.on(bPlan, "click", () => set("plan"));
+      L.DomEvent.on(bSat, "click", () => set("sat"));
+      paint();
+      return box;
+    };
+    switcher.addTo(m);
+    }
     layer.current = L.layerGroup().addTo(m);
     map.current = m;
     return () => {
