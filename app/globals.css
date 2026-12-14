@@ -294,3 +294,4 @@ a:focus-visible {
 .tx-mode button { background: #fff; color: #1f2937; border: 0; padding: 9px 10px; font: 600 12px/1 system-ui, sans-serif; min-width: 74px; min-height: 36px; cursor: pointer; }
 .tx-mode button + button { border-top: 1px solid rgba(0, 0, 0, 0.12); }
 .tx-mode button.on { background: #1fa65b; color: #fff; }
+.maplibregl-ctrl.tx-mode { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1); margin-top: 8px; }

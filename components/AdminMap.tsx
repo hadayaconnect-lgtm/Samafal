@@ -12,6 +12,10 @@ const TaxiMap = dynamic(() => import("@/components/TaxiMap"), {
   ssr: false,
   loading: () => <div className="h-full w-full bg-mist" />,
 });
+const AdminMapGL = dynamic(() => import("@/components/AdminMapGL"), {
+  ssr: false,
+  loading: () => <div className="h-full w-full bg-mist" />,
+});
 
 const DJIBOUTI: LatLng = { lat: 11.5886, lng: 43.145 };
 
@@ -61,24 +65,40 @@ export function AdminMap({ onProfile }: { onProfile: (id: string) => void }) {
     setFocus(live.map((r) => ({ lat: r.d.lat, lng: r.d.lng })));
   }, [rows, app.ready]);
 
+  // MapLibre dessine la carte avec WebGL : si le téléphone ne sait pas, on garde l'ancienne carte.
+  const [gl, setGl] = useState<boolean | null>(null);
+  useEffect(() => {
+    try {
+      const c = document.createElement("canvas");
+      setGl(Boolean(c.getContext("webgl2") || c.getContext("webgl")));
+    } catch {
+      setGl(false);
+    }
+  }, []);
+  const mapDrivers = useMemo(
+    () =>
+      shown.map(({ d, state }) => ({
+        id: d.id,
+        lat: d.lat,
+        lng: d.lng,
+        label: d.name,
+        selected: d.id === selId,
+        tone: (state === "busy" ? "busy" : state === "off" ? "off" : undefined) as "busy" | "off" | undefined,
+      })),
+    [shown, selId],
+  );
+
   const chip = "rounded-full px-3 py-1.5 text-xs font-bold shadow-sm";
   return (
     <div className="relative h-dvh overflow-hidden" style={{ paddingBottom: NAV_H }}>
       <div className="absolute inset-0 isolate" style={{ bottom: NAV_H }}>
-        <TaxiMap
-          satellite
-          focus={focus}
-          drivers={shown.map(({ d, state }) => ({
-            id: d.id,
-            lat: d.lat,
-            lng: d.lng,
-            label: d.name,
-            selected: d.id === selId,
-            tone: state === "busy" ? "busy" : state === "off" ? "off" : undefined,
-          }))}
-          onSelect={setSelId}
-          bottomPad={sel ? 150 : 0}
-        />
+        {gl === null ? (
+          <div className="h-full w-full bg-mist" />
+        ) : gl ? (
+          <AdminMapGL focus={focus} drivers={mapDrivers} onSelect={setSelId} bottomPad={sel ? 150 : 0} />
+        ) : (
+          <TaxiMap satellite focus={focus} drivers={mapDrivers} onSelect={setSelId} bottomPad={sel ? 150 : 0} />
+        )}
       </div>
       <div className="absolute inset-x-0 top-0 z-20 flex flex-wrap gap-2 p-3">
         <span className={`${chip} bg-green-soft text-green-dark`}>{count("free")} disponibles</span>
