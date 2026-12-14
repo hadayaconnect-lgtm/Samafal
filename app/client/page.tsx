@@ -90,6 +90,8 @@ function Client({ me }: { me: Profile }) {
   const [fromAuto, setFromAuto] = useState(false);
   const [placeError, setPlaceError] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [profileId, setProfileId] = useState<string | null>(null);
+  useBackStack(profileId ? 1 : 0, () => setProfileId(null));
   const [payment, setPayment] = useState<Payment>("cash");
   const [payOperator, setPayOperator] = useState(WALLET_OPERATORS[0]);
   // Rendez-vous : « maintenant » ou une date et une heure choisies à l'avance.
@@ -888,6 +890,11 @@ function Client({ me }: { me: Profile }) {
                               <span className="mt-1 block text-xs text-ink/60" dir="ltr">{km < 1 ? `${Math.max(5, Math.round((km * 1000) / 5) * 5)} m` : `${km.toFixed(1)} km`}</span>
                             </span>
                           </button>
+                          {on && (
+                            <button type="button" className="btn btn-ghost btn-sm mt-1 w-fit" onClick={() => setProfileId(d.id)}>
+                              {t("taxi_view_profile")}
+                            </button>
+                          )}
                         </li>
                       );
                     })}
@@ -899,6 +906,10 @@ function Client({ me }: { me: Profile }) {
                       <RatingDetails driver={sel.d} />
                     </>
                   )}
+                  {profileId && (() => {
+                    const pd = nearby.find((n) => n.d.id === profileId)?.d;
+                    return pd ? <DriverSheet driver={pd} onClose={() => setProfileId(null)} onChoose={() => { setSelectedId(pd.id); setProfileId(null); }} /> : null;
+                  })()}
                 </>
               )}
 
@@ -1106,6 +1117,37 @@ function RidePanel({ ride, driver, onDone }: { ride: Ride; driver: Driver; onDon
       <button type="button" className="btn btn-primary" onClick={onDone}>
         {t("new_ride")}
       </button>
+    </div>
+  );
+}
+
+function DriverSheet({ driver: d, onClose, onChoose }: { driver: Driver; onClose: () => void; onChoose: () => void }) {
+  const { t } = useT();
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose} role="dialog" aria-modal="true" aria-label={d.name}>
+      <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-4" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }} onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="btn btn-ghost btn-sm w-fit" onClick={onClose}>← {t("taxi_back")}</button>
+        <div className="mt-2 grid justify-items-center gap-1 text-center">
+          <DriverAvatar driver={d} size={72} />
+          <p className="text-lg font-bold">{d.name}</p>
+          <p className="text-sm text-ink/70" dir="ltr">{d.vehicle} · {d.plate}</p>
+          <span className="flex items-center gap-1 text-xs font-semibold text-green-dark"><CheckIcon className="h-3.5 w-3.5" />{t("verified")}</span>
+          <span className="flex flex-wrap items-center justify-center gap-x-3">
+            <RatingBadge rating={d.rating} inspected={d.inspection !== null} />
+            <ClientStars rating={d.clientRating} count={d.clientRatings} />
+          </span>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="rounded-xl bg-mist p-3"><p className="text-xs text-ink/60">{t("profile_rides")}</p><p className="text-lg font-bold tabular-nums">{d.rides}</p></div>
+          <div className="rounded-xl bg-mist p-3"><p className="text-xs text-ink/60">{t("profile_joined", { date: new Date(d.joinedAt).toLocaleDateString("fr-FR") })}</p></div>
+        </div>
+        {d.photoUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={d.photoUrl} alt={t("taxi_photo")} className="mt-3 max-h-56 w-full rounded-2xl object-cover" />
+        )}
+        <RatingDetails driver={d} />
+        <button type="button" className="btn btn-primary mt-4 w-full" onClick={onChoose}>{t("taxi_choose")}</button>
+      </div>
     </div>
   );
 }
