@@ -108,7 +108,7 @@ export function NewClientsBell() {
   };
 
   return (
-    <div ref={box} className="relative">
+    <div ref={box}>
       <button
         type="button"
         aria-label={fresh > 0 ? `${fresh} nouveau(x) client(s)` : "Nouveaux clients"}
@@ -130,7 +130,7 @@ export function NewClientsBell() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-[min(88vw,22rem)] rounded-2xl border border-line bg-white p-3 text-ink shadow-[0_12px_32px_rgba(11,58,38,0.22)]">
+        <div className="fixed inset-x-3 top-[4.9rem] z-50 mx-auto max-w-sm rounded-2xl border border-line bg-white p-3 text-ink shadow-[0_12px_32px_rgba(11,58,38,0.22)]">
           <div className="mb-1 flex items-center justify-between gap-2">
             <p className="text-sm font-bold">Nouveaux clients</p>
             {fresh > 0 && (
