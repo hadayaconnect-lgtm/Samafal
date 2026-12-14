@@ -54,17 +54,21 @@ export function NewClientsBell() {
       .eq("role", "client")
       .or("space.eq.client,space.is.null")
       .order("created_at", { ascending: false })
-      .limit(15);
+      .limit(40);
     if (error || !data) return;
     setList(
       data
-        .filter((x) => ((x.full_name as string | null) ?? "").trim() !== "Compte supprimé")
+        .filter((x) => {
+          const n = ((x.full_name as string | null) ?? "").trim();
+          return n !== "" && n !== "Compte supprimé";
+        })
         .map((x) => ({
           id: x.id as string,
           name: ((x.full_name as string | null) ?? "").trim(),
           phone: (x.phone as string | null) ?? "",
           at: new Date(x.created_at as string).getTime(),
-        })),
+        }))
+        .slice(0, 15),
     );
     setNow(Date.now());
   }, []);
@@ -149,7 +153,7 @@ export function NewClientsBell() {
                     {(c.name || "?").slice(0, 1).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">{c.name || "Sans nom"}</span>
+                    <span className="block truncate text-sm font-semibold">{c.name}</span>
                     <span className="block truncate text-xs text-ink/60">
                       {c.phone ? `${fmtPhone(c.phone)} · ` : ""}
                       {ago(c.at, now)}
