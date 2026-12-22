@@ -295,3 +295,56 @@ a:focus-visible {
 .tx-mode button + button { border-top: 1px solid rgba(0, 0, 0, 0.12); }
 .tx-mode button.on { background: #1fa65b; color: #fff; }
 .maplibregl-ctrl.tx-mode { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1); margin-top: 8px; }
+
+/* Mode sombre (essai côté administrateur) : on redéfinit les couleurs du thème dans la zone .tb-dark */
+.tb-dark {
+  --color-ink: #e8f0eb;
+  --color-mist: #0e1512;
+  --color-line: #2b3a33;
+  --color-green-soft: #1f3a2e;
+  --color-green-dark: #7fd4a8;
+  --color-bad: #f08a7e;
+  color-scheme: dark;
+}
+.tb-dark .bg-white,
+.tb-dark .card,
+.tb-dark .btn-ghost,
+.tb-dark .btn-danger {
+  background-color: #1a2420;
+}
+.tb-dark .bg-white\/90 {
+  background-color: rgba(26, 36, 32, 0.9);
+}
+.tb-dark .field {
+  background: #121a16;
+  color: var(--color-ink);
+}
+.tb-dark .field:focus {
+  background: #1a2420;
+}
+.tb-dark .label {
+  color: #9fb0a5;
+}
+.tb-dark .bg-ink {
+  background-color: #2b3a33;
+}
+.tb-dark .bg-green-dark {
+  background-color: #2fa36b;
+}
+.tb-dark .border-ink {
+  border-color: #6b7a70;
+}
+.tb-dark .chip-warn {
+  background: #3a3216;
+  color: #f5d77a;
+}
+.tb-dark .chip-bad {
+  background: #3d1f1b;
+  color: #f08a7e;
+}
+.tb-dark .btn-primary {
+  background: #1e7a50;
+}
+.tb-dark .card {
+  box-shadow: none;
+}

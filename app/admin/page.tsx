@@ -7,6 +7,8 @@ import { DriverAvatar } from "@/components/Avatar";
 import { DriverProfile } from "@/components/DriverProfile";
 import { ClientsAdmin } from "@/components/ClientsAdmin";
 import { AlphaRail, alphaOf } from "@/components/AlphaRail";
+import { ThemeCord } from "@/components/ThemeCord";
+import { useTheme } from "@/lib/theme";
 import { AdminMap } from "@/components/AdminMap";
 import { NewClientsBell } from "@/components/NewClientsBell";
 import { AnnounceBox } from "@/components/AnnounceBox";
@@ -60,17 +62,25 @@ const STATUS_KEY = {
 
 type Filter = "all" | "pending" | "online" | "suspended";
 
+function AdminShell({ title }: { title: string }) {
+  const [theme, toggle] = useTheme();
+  return (
+    <div className={`relative min-h-dvh bg-mist text-ink ${theme === "dark" ? "tb-dark" : ""}`} style={{ paddingBottom: NAV_H }}>
+      <TopBar title={title} right={<NewClientsBell />} />
+      <ThemeCord theme={theme} onToggle={toggle} />
+      <main className="mx-auto grid max-w-3xl gap-5 p-4">
+        <Dashboard />
+      </main>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const { t } = useT();
   return (
     <AuthGate title={t("union_title")} role="union">
       {() => (
-        <div className="min-h-dvh" style={{ paddingBottom: NAV_H }}>
-          <TopBar title={t("union_title")} right={<NewClientsBell />} />
-          <main className="mx-auto grid max-w-3xl gap-5 p-4">
-            <Dashboard />
-          </main>
-        </div>
+        <AdminShell title={t("union_title")} />
       )}
     </AuthGate>
   );
