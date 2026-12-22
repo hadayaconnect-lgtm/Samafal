@@ -353,15 +353,23 @@ html.tb-dark-page,
 html.tb-dark-page body {
   background: #0e1512;
 }
-/* Corde de lampe : léger balancement, comme suspendue */
+/* Corde de lampe : balancement bien visible, comme suspendue (le bas retarde un peu sur le haut) */
 @keyframes tb-sway {
-  0%, 100% { transform: rotate(2.2deg); }
-  50% { transform: rotate(-2.2deg); }
+  0%, 100% { transform: rotate(8deg); }
+  50% { transform: rotate(-8deg); }
+}
+@keyframes tb-wob {
+  0%, 100% { transform: rotate(7deg); }
+  50% { transform: rotate(-7deg); }
 }
 .tb-sway {
   transform-origin: 50% 0;
-  animation: tb-sway 4.5s ease-in-out infinite;
+  animation: tb-sway 3.2s ease-in-out infinite;
+}
+.tb-sway > button {
+  transform-origin: 50% 0;
+  animation: tb-wob 3.2s ease-in-out -0.5s infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tb-sway { animation: none; }
+  .tb-sway, .tb-sway > button { animation: none; }
 }

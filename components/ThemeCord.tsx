@@ -22,7 +22,7 @@ export function ThemeCord({ theme, onToggle }: { theme: Theme; onToggle: () => v
   };
 
   return (
-    <div className="tb-sway pointer-events-none fixed end-[5px] top-0 z-[60] flex flex-col items-center" style={{ width: 28, animationPlayState: drag ? "paused" : "running" }}>
+    <div className="tb-sway pointer-events-none fixed end-[5px] top-0 z-[60] flex flex-col items-center" style={{ width: 28 }}>
       <span
         aria-hidden="true"
         className="block w-[2px] rounded-full"
