@@ -8,6 +8,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DriverAvatar } from "@/components/Avatar";
 import { CheckIcon, ChevronIcon, PhoneIcon, PinIcon } from "@/components/Icons";
 import { TopBar } from "@/components/TopBar";
+import { ThemeCord } from "@/components/ThemeCord";
+import { useTheme, useThemePage } from "@/lib/theme";
 import { NavIcons, SettingsPanel } from "@/components/BottomNav";
 import { useT } from "@/components/LangProvider";
 import { AuthGate } from "@/components/AuthGate";
@@ -66,6 +68,8 @@ export default function ClientPage() {
 const SAMBIL_ON = false;
 
 function Client({ me }: { me: Profile }) {
+  const [theme, toggleTheme] = useTheme();
+  useThemePage(theme);
   const { t, lang } = useT();
   const app = useApp();
   const act = useAct();
@@ -510,7 +514,8 @@ function Client({ me }: { me: Profile }) {
   const focus: LatLng[] = [plain(startPt), ...(focusDriver ? [plain(focusDriver)] : [])];
 
   return (
-    <div className="relative h-dvh overflow-hidden">
+    <div className={`relative h-dvh overflow-hidden bg-mist text-ink ${theme === "dark" ? "tb-dark" : ""}`}>
+      <ThemeCord theme={theme} onToggle={toggleTheme} side="start" />
       <div className="absolute inset-0 isolate">
         <TaxiMap
           satellite

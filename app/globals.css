@@ -373,3 +373,22 @@ html.tb-dark-page body {
 @media (prefers-reduced-motion: reduce) {
   .tb-sway, .tb-sway > button { animation: none; }
 }
+
+/* Carte en mode sombre : le plan (OpenStreetMap) est assombri, le satellite reste tel quel */
+.tb-dark .leaflet-tile[src*="openstreetmap"] {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88);
+}
+.tb-dark .leaflet-container {
+  background: #0e1512;
+}
+.tb-dark .leaflet-bar a,
+.tb-dark .tx-mode button {
+  background-color: #1a2420;
+  color: #e8f0eb;
+  border-color: #2b3a33;
+}
+.tb-dark .tx-mode button[aria-pressed="true"],
+.tb-dark .tx-mode button.on {
+  background-color: #1e7a50;
+  color: #fff;
+}

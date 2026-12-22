@@ -8,7 +8,7 @@ import { DriverProfile } from "@/components/DriverProfile";
 import { ClientsAdmin } from "@/components/ClientsAdmin";
 import { AlphaRail, alphaOf } from "@/components/AlphaRail";
 import { ThemeCord } from "@/components/ThemeCord";
-import { useTheme } from "@/lib/theme";
+import { useTheme, useThemePage } from "@/lib/theme";
 import { AdminMap } from "@/components/AdminMap";
 import { NewClientsBell } from "@/components/NewClientsBell";
 import { AnnounceBox } from "@/components/AnnounceBox";
@@ -64,18 +64,7 @@ type Filter = "all" | "pending" | "online" | "suspended";
 
 function AdminShell({ title }: { title: string }) {
   const [theme, toggle] = useTheme();
-  // La page entière (pas seulement la zone admin) prend la couleur du thème : plus de bande claire en haut.
-  useEffect(() => {
-    const el = document.documentElement;
-    el.classList.toggle("tb-dark-page", theme === "dark");
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const old = meta?.getAttribute("content") ?? null;
-    meta?.setAttribute("content", theme === "dark" ? "#0e1512" : "#0b3a26");
-    return () => {
-      el.classList.remove("tb-dark-page");
-      if (meta && old) meta.setAttribute("content", old);
-    };
-  }, [theme]);
+  useThemePage(theme);
   return (
     <div className={`relative min-h-dvh bg-mist text-ink ${theme === "dark" ? "tb-dark" : ""}`} style={{ paddingBottom: NAV_H }}>
       <TopBar title={title} right={<NewClientsBell />} />

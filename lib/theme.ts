@@ -29,3 +29,18 @@ export function useTheme(): [Theme, () => void] {
   }, []);
   return [theme, toggle];
 }
+
+/** La page entière prend la couleur du thème (plus de bande claire derrière la zone sombre). */
+export function useThemePage(theme: Theme) {
+  useEffect(() => {
+    const el = document.documentElement;
+    el.classList.toggle("tb-dark-page", theme === "dark");
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const old = meta?.getAttribute("content") ?? null;
+    meta?.setAttribute("content", theme === "dark" ? "#0e1512" : "#0b3a26");
+    return () => {
+      el.classList.remove("tb-dark-page");
+      if (meta && old) meta.setAttribute("content", old);
+    };
+  }, [theme]);
+}

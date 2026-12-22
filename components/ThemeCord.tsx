@@ -7,7 +7,7 @@ const REST = 96; // longueur de la corde au repos (px)
 const PULL = 22; // étirement qui déclenche le changement
 
 /** Petite corde de lampe : on la tire (ou on la touche) pour passer du clair au sombre. */
-export function ThemeCord({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
+export function ThemeCord({ theme, onToggle, side = "end" }: { theme: Theme; onToggle: () => void; side?: "start" | "end" }) {
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
   const dark = theme === "dark";
@@ -22,7 +22,7 @@ export function ThemeCord({ theme, onToggle }: { theme: Theme; onToggle: () => v
   };
 
   return (
-    <div className="tb-sway pointer-events-none fixed end-[5px] top-0 z-[60] flex flex-col items-center" style={{ width: 28 }}>
+    <div className={`tb-sway pointer-events-none fixed ${side === "start" ? "start-[5px]" : "end-[5px]"} top-0 z-[60] flex flex-col items-center`} style={{ width: 28 }}>
       <span
         aria-hidden="true"
         className="block w-[2px] rounded-full"
