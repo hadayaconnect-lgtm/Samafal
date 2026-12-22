@@ -231,7 +231,29 @@ function Client({ me }: { me: Profile }) {
     [app.drivers, pos.lat, pos.lng, liveTick],
   );
 
-  const sel = nearby.find((n) => n.d.id === selectedId) ?? nearby[0];
+  // Course planifiée : on propose les chauffeurs vérifiés au choix du client (pas seulement les plus proches).
+  const [planSort, setPlanSort] = useState<"top" | "az">("top");
+  const [planQ, setPlanQ] = useState("");
+  const planDrivers = useMemo(
+    () =>
+      app.drivers
+        .filter((d) => d.verified && !d.suspended && !d.deleted)
+        .map((d) => ({ d, km: roadKm(pos, d) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [app.drivers, pos.lat, pos.lng],
+  );
+  const pool = when === "later" ? planDrivers : nearby;
+  const sel = pool.find((n) => n.d.id === selectedId) ?? (when === "later" ? undefined : nearby[0]);
+  const shown = useMemo(() => {
+    if (when !== "later") return nearby.slice(0, 6);
+    const q = planQ.trim().toLowerCase();
+    const list = planDrivers.filter(({ d }) => !q || d.name.toLowerCase().includes(q) || d.plate.toLowerCase().includes(q));
+    return [...list].sort((a, b) =>
+      planSort === "az"
+        ? a.d.name.localeCompare(b.d.name)
+        : (b.d.clientRating ?? 0) - (a.d.clientRating ?? 0) || b.d.clientRatings - a.d.clientRatings || a.d.name.localeCompare(b.d.name),
+    );
+  }, [when, nearby, planDrivers, planQ, planSort]);
 
   // Un taxi touché sur la carte ne reste choisi que le temps de cette commande :
   // en changeant de page ou de course, on repart du taxi le plus proche.
@@ -909,7 +931,7 @@ function Client({ me }: { me: Profile }) {
               ) : (
                 <>
                   <p className="text-sm font-bold text-ink/60">{t("step_2")}</p>
-                  <p className="truncate rounded-xl bg-mist px-3 py-2 text-sm font-semibold">{fromText.trim() || "…"} → {destText.trim() || "…"} · {t(payment === "cash" ? "pay_cash" : "pay_mobile")}</p>
+                  <p className="rounded-2xl border-2 border-green-dark bg-green-soft px-4 py-3 text-lg font-extrabold leading-snug text-green-dark">{fromText.trim() || "…"} → {destText.trim() || "…"} · {t(payment === "cash" ? "pay_cash" : "pay_mobile")}</p>
                   <section aria-label={t("offer_label")}>
                     <span className="label">{t("offer_label")}</span>
                     <div className="flex items-center gap-3">
@@ -928,14 +950,14 @@ function Client({ me }: { me: Profile }) {
                           inputMode="numeric"
                           pattern="[0-9]*"
                           enterKeyHint="done"
-                          className="w-28 rounded-xl border border-line bg-white px-2 py-2 text-center text-2xl font-bold tabular-nums outline-none focus:border-brand"
+                          className="w-36 rounded-2xl border-2 border-green-dark bg-white px-2 py-2 text-center text-4xl font-extrabold tabular-nums text-green-dark outline-none focus:border-brand"
                           aria-label={t("offer_label")}
                           value={priceText}
                           onFocus={(e) => e.currentTarget.select()}
                           onChange={(e) => setPriceText(e.target.value.replace(/\D/g, "").slice(0, 6))}
                           onBlur={() => setPriceText(String(price))}
                         />
-                        <span className="text-lg font-bold">{t("currency")}</span>
+                        <span className="text-xl font-extrabold">{t("currency")}</span>
                       </div>
                       <button
                         type="button"
@@ -950,12 +972,37 @@ function Client({ me }: { me: Profile }) {
                     <p className="mt-2 text-center text-xs text-ink/60">{t("offer_hint")}</p>
                   </section>
               <section>
-                <h2 className="mb-2 text-sm font-bold">{t("taxis_nearby")}</h2>
-                {nearby.length === 0 ? (
-                  <p className="rounded-2xl bg-mist p-4 text-sm">{t("no_taxi")}</p>
+                <h2 className="mb-2 text-sm font-bold">{t(when === "later" ? "plan_pick" : "taxis_nearby")}</h2>
+                {when === "later" && (
+                  <div className="mb-2 grid gap-2">
+                    <input
+                      type="search"
+                      className="field"
+                      placeholder={t("plan_search")}
+                      value={planQ}
+                      onChange={(e) => setPlanQ(e.target.value)}
+                    />
+                    <div className="flex gap-2">
+                      {(["top", "az"] as const).map((k) => (
+                        <button
+                          key={k}
+                          type="button"
+                          aria-pressed={planSort === k}
+                          onClick={() => setPlanSort(k)}
+                          className={`btn btn-sm border ${planSort === k ? "border-green-dark bg-green-dark text-white" : "border-line bg-white"}`}
+                        >
+                          {t(k === "top" ? "plan_top" : "plan_az")}
+                        </button>
+                      ))}
+                    </div>
+                    {!sel && <p className="text-xs text-ink/60">{t("plan_choose_hint")}</p>}
+                  </div>
+                )}
+                {shown.length === 0 ? (
+                  <p className="rounded-2xl bg-mist p-4 text-sm">{t(when === "later" ? "plan_none" : "no_taxi")}</p>
                 ) : (
                   <ul className="grid gap-2">
-                    {nearby.slice(0, 6).map(({ d, km }) => {
+                    {shown.map(({ d, km }) => {
                       const on = d.id === sel?.d.id;
                       return (
                         <li key={d.id}>
@@ -982,12 +1029,14 @@ function Client({ me }: { me: Profile }) {
                                 <ClientStars rating={d.clientRating} count={d.clientRatings} />
                               </span>
                             </span>
-                            <span className="shrink-0 text-end">
-                              <span className="block text-xl font-bold leading-none tabular-nums" dir="ltr">
-                                {etaMin(km)} min
+                            {when !== "later" && (
+                              <span className="shrink-0 text-end">
+                                <span className="block text-xl font-bold leading-none tabular-nums" dir="ltr">
+                                  {etaMin(km)} min
+                                </span>
+                                <span className="mt-1 block text-xs text-ink/60" dir="ltr">{km < 1 ? `${Math.max(5, Math.round((km * 1000) / 5) * 5)} m` : `${km.toFixed(1)} km`}</span>
                               </span>
-                              <span className="mt-1 block text-xs text-ink/60" dir="ltr">{km < 1 ? `${Math.max(5, Math.round((km * 1000) / 5) * 5)} m` : `${km.toFixed(1)} km`}</span>
-                            </span>
+                            )}
                           </button>
                           {on && (
                             <button type="button" className="btn btn-ghost btn-sm mt-1 w-fit" onClick={() => setProfileId(d.id)}>
@@ -1037,7 +1086,7 @@ function Client({ me }: { me: Profile }) {
         )}
       </main>
       {profileId && (() => {
-        const pd = nearby.find((n) => n.d.id === profileId)?.d;
+        const pd = (when === "later" ? planDrivers : nearby).find((n) => n.d.id === profileId)?.d;
         return pd ? <DriverSheet driver={pd} onClose={() => setProfileId(null)} onChoose={() => { setSelectedId(pd.id); setProfileId(null); }} /> : null;
       })()}
 
