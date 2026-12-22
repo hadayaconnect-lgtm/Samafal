@@ -6,6 +6,7 @@ import { uploadTaxiPhoto, type NewDriver } from "@/lib/store";
 import { PhotoPicker } from "./PhotoPicker";
 import { WALLET_OPERATORS } from "@/lib/pricing";
 import { useT } from "./LangProvider";
+import { telHref, prettyPhone, intlPhone } from "@/lib/phone";
 
 const EMPTY: NewDriver = {
   name: "",
@@ -55,7 +56,7 @@ export function DriverForm({
           const photoUrl = await uploadTaxiPhoto(photo!);
           await onSubmit({
           name: f.name.trim(),
-          phone: f.phone.trim(),
+          phone: intlPhone(f.phone),
           plate: f.plate.trim(),
           vehicle: f.vehicle.trim(),
           wallets: WALLET_OPERATORS.filter((o) => o in wal).map((o) => ({ operator: o, number: (wal[o] ?? "").trim() || f.phone.trim() })),

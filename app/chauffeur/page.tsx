@@ -1,5 +1,6 @@
 "use client";
 
+import { useRoute } from "@/lib/useRoute";
 import { useBackStack } from "@/lib/useBackStack";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
@@ -34,6 +35,7 @@ import { fmtDateTime, fmtNum, PLAN_WINDOW_MS } from "@/lib/pricing";
 import { zoneCoords } from "@/lib/zones";
 import { roadKm } from "@/lib/geo";
 import type { Driver, Ride } from "@/lib/types";
+import { telHref, prettyPhone, intlPhone } from "@/lib/phone";
 
 const TaxiMap = dynamic(() => import("@/components/TaxiMap"), {
   ssr: false,
@@ -41,7 +43,7 @@ const TaxiMap = dynamic(() => import("@/components/TaxiMap"), {
 });
 
 const isToday = (ts: number) => new Date(ts).toDateString() === new Date().toDateString();
-const tel = (p: string) => `tel:${p.replace(/\s/g, "")}`;
+const tel = (p: string) => telHref(p);
 
 export default function ChauffeurPage() {
   const { t } = useT();
@@ -293,6 +295,7 @@ function Dashboard({ driver }: { driver: Driver }) {
   const focusPos = { lat: Math.round(myPos.lat * 1000) / 1000, lng: Math.round(myPos.lng * 1000) / 1000 };
   // Cible affichée sur la carte : le client à aller chercher (course en cours avant le départ, sinon la 1re demande).
   const target = active ? (active.status === "started" ? null : active.pickup) : (requests[0]?.pickup ?? null);
+  const route = useRoute(myPos, target, !!target);
 
   const [changePhoto, setChangePhoto] = useState<null | "taxi" | "face">(null);
   const band = (title: string, right?: React.ReactNode) => (
@@ -413,6 +416,7 @@ function Dashboard({ driver }: { driver: Driver }) {
           focus={target ? [focusPos, target] : [focusPos]}
           user={myPos}
           dest={target}
+          route={route}
           destLabel={target ? t("client") : undefined}
           drivers={[{ id: driver.id, lat: myPos.lat, lng: myPos.lng, label: driver.name, selected: true }]}
         />

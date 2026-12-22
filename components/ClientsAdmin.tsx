@@ -8,6 +8,7 @@ import { RenameBox } from "./RenameBox";
 import { badName } from "@/lib/names";
 import { AlphaRail, alphaOf, scrollToLetter } from "./AlphaRail";
 import { Fragment } from "react";
+import { telHref, prettyPhone, intlPhone } from "@/lib/phone";
 
 type Client = { id: string; name: string; phone: string; email: string; createdAt: number; blocked: boolean };
 type Agg = { total: number; done: number; cancelled: number; spent: number; last: number };
@@ -151,7 +152,7 @@ export function ClientsAdmin() {
           </div>
           <div className="flex flex-wrap gap-2">
             {open.phone && (
-              <a className="btn btn-sm border border-line bg-white" href={`tel:${open.phone}`}>
+              <a className="btn btn-sm border border-line bg-white" href={telHref(open.phone)}>
                 Appeler
               </a>
             )}
@@ -208,7 +209,7 @@ export function ClientsAdmin() {
                 Profil
               </button>
               {c.phone && (
-                <a className="btn btn-sm border border-line bg-white" href={`tel:${c.phone.startsWith("+") ? c.phone : `+${c.phone.replace(/\D/g, "")}`}`}>
+                <a className="btn btn-sm border border-line bg-white" href={telHref(c.phone)}>
                   Appeler
                 </a>
               )}

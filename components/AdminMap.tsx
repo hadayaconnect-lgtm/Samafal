@@ -7,6 +7,7 @@ import { DriverAvatar } from "./Avatar";
 import { useApp } from "@/lib/useApp";
 import type { LatLng } from "@/lib/geo";
 import { isLive } from "@/lib/live";
+import { telHref, prettyPhone, intlPhone } from "@/lib/phone";
 
 const TaxiMap = dynamic(() => import("@/components/TaxiMap"), {
   ssr: false,
@@ -136,7 +137,7 @@ export function AdminMap({ onProfile }: { onProfile: (id: string) => void }) {
                 <div className="mt-2 flex gap-2">
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => onProfile(r.d.id)}>Profil</button>
                   {r.d.phone && (
-                    <a className="btn btn-sm border border-line bg-white" href={`tel:${r.d.phone.startsWith("+") ? r.d.phone : `+${r.d.phone.replace(/\D/g, "")}`}`}>Appeler</a>
+                    <a className="btn btn-sm border border-line bg-white" href={telHref(r.d.phone)}>Appeler</a>
                   )}
                 </div>
               )}

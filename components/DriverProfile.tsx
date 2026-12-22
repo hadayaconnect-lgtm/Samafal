@@ -6,6 +6,7 @@ import { ClientStars, RatingBadge } from "./Rating";
 import { useT } from "./LangProvider";
 import { fmtNum } from "@/lib/pricing";
 import type { Comment, Driver, Ride } from "@/lib/types";
+import { telHref, prettyPhone, intlPhone } from "@/lib/phone";
 
 /** Profil complet d'un chauffeur côté administration : infos, chiffres, courses et avis. */
 export function DriverProfile({
@@ -87,7 +88,7 @@ export function DriverProfile({
 
         <div className="divide-y divide-line">
           <h3 className="pb-1 text-sm font-bold">{t("profile_info")}</h3>
-          {row(t("phone"), d.phone)}
+          {row(t("phone"), prettyPhone(d.phone))}
           {row(t("profile_plate"), `${d.plate} · ${d.vehicle}`)}
           {row(
             t("profile_wallets"),
@@ -110,7 +111,7 @@ export function DriverProfile({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <a className="btn btn-ghost btn-sm" href={`tel:${d.phone.replace(/\s/g, "")}`}>
+          <a className="btn btn-ghost btn-sm" href={telHref(d.phone)}>
             {t("profile_call")}
           </a>
           {actions}

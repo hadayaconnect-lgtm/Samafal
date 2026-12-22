@@ -22,6 +22,7 @@ import { RequestTaxiPhoto } from "@/components/RequestTaxiPhoto";
 import { useAct, useApp } from "@/lib/useApp";
 import { fmtNum } from "@/lib/pricing";
 import type { RideStatus } from "@/lib/types";
+import { telHref, prettyPhone, intlPhone } from "@/lib/phone";
 
 function InspectForm({ driverId, onDone }: { driverId: string; onDone: () => void }) {
   const { t } = useT();
@@ -346,12 +347,12 @@ function Dashboard() {
                               </button>
                             )}
                             {drv?.phone && (
-                              <a className="btn btn-ghost btn-sm border border-line" href={`tel:${drv.phone}`}>
+                              <a className="btn btn-ghost btn-sm border border-line" href={telHref(drv.phone)}>
                                 Appeler chauffeur
                               </a>
                             )}
                             {r.clientPhone && (
-                              <a className="btn btn-ghost btn-sm border border-line" href={`tel:${r.clientPhone}`}>
+                              <a className="btn btn-ghost btn-sm border border-line" href={telHref(r.clientPhone)}>
                                 Appeler client
                               </a>
                             )}
@@ -481,7 +482,7 @@ function Dashboard() {
                   {d.name}
                 </button>
                 <p className="truncate text-sm text-ink/70" dir="ltr">
-                  {d.vehicle} · {d.plate} · {d.phone}
+                  {d.vehicle} · {d.plate} · {prettyPhone(d.phone)}
                 </p>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {d.suspended ? (

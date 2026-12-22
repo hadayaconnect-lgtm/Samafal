@@ -1,5 +1,6 @@
 "use client";
 
+import { useRoute } from "@/lib/useRoute";
 import { useBackStack } from "@/lib/useBackStack";
 import { isLive } from "@/lib/live";
 import dynamic from "next/dynamic";
@@ -25,6 +26,7 @@ import { nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
 import { etaMin, roadKm, type LatLng } from "@/lib/geo";
 import { DEFAULT_OFFER, fmtDateTime, fmtNum, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, WALLET_OPERATORS } from "@/lib/pricing";
 import type { Driver, Payment, Ride } from "@/lib/types";
+import { telHref, prettyPhone, intlPhone } from "@/lib/phone";
 
 const TaxiMap = dynamic(() => import("@/components/TaxiMap"), {
   ssr: false,
@@ -41,7 +43,7 @@ function defaultParts(base: number): WhenParts {
   return { y: x.getFullYear(), m: x.getMonth() + 1, d: x.getDate(), h: x.getHours(), mi: x.getMinutes() };
 }
 
-const tel = (p: string) => `tel:${p.replace(/\s/g, "")}`;
+const tel = (p: string) => telHref(p);
 const plain = (p: LatLng): LatLng => ({ lat: p.lat, lng: p.lng });
 
 export default function ClientPage() {
@@ -226,6 +228,7 @@ function Client({ me }: { me: Profile }) {
   }, [app.ready, rideId]);
   const rideDriver = ride ? app.drivers.find((d) => d.id === ride.driverId) : undefined;
   const showRide = (tab === "home" || tab === "menu") && rideActive && ride !== undefined && rideDriver !== undefined;
+  const route = useRoute(rideDriver, ride?.pickup, showRide && (ride?.status === "accepted" || ride?.status === "arrived"));
 
   function locate() {
     if (!("geolocation" in navigator)) {
@@ -456,6 +459,7 @@ function Client({ me }: { me: Profile }) {
           userKind="client"
           userLabel={t(tab === "other" ? "pickup" : "you_label")}
           drivers={mapDrivers}
+          route={showRide ? route : null}
           onSelect={showRide ? undefined : (id) => { setSelectedId(id); setPeekId(id); }}
           bottomPad={sheetH + 16}
         />
