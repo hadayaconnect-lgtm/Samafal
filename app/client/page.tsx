@@ -1001,10 +1001,6 @@ function Client({ me }: { me: Profile }) {
                       <RatingDetails driver={sel.d} />
                     </>
                   )}
-                  {profileId && (() => {
-                    const pd = nearby.find((n) => n.d.id === profileId)?.d;
-                    return pd ? <DriverSheet driver={pd} onClose={() => setProfileId(null)} onChoose={() => { setSelectedId(pd.id); setProfileId(null); }} /> : null;
-                  })()}
                 </>
               )}
 
@@ -1036,6 +1032,10 @@ function Client({ me }: { me: Profile }) {
           </>
         )}
       </main>
+      {profileId && (() => {
+        const pd = nearby.find((n) => n.d.id === profileId)?.d;
+        return pd ? <DriverSheet driver={pd} onClose={() => setProfileId(null)} onChoose={() => { setSelectedId(pd.id); setProfileId(null); }} /> : null;
+      })()}
 
     </div>
   );
