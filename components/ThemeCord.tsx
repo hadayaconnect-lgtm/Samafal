@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { Theme } from "@/lib/theme";
 
-const REST = 40; // longueur de la corde au repos (px)
+const REST = 96; // longueur de la corde au repos (px)
 const PULL = 22; // étirement qui déclenche le changement
 
 /** Petite corde de lampe : on la tire (ou on la touche) pour passer du clair au sombre. */
@@ -22,7 +22,7 @@ export function ThemeCord({ theme, onToggle }: { theme: Theme; onToggle: () => v
   };
 
   return (
-    <div className="pointer-events-none absolute end-1 top-0 z-[60] flex flex-col items-center" style={{ width: 28 }}>
+    <div className="tb-sway pointer-events-none fixed end-[5px] top-0 z-[60] flex flex-col items-center" style={{ width: 28, animationPlayState: drag ? "paused" : "running" }}>
       <span
         aria-hidden="true"
         className="block w-[2px] rounded-full"

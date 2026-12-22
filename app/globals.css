@@ -348,3 +348,20 @@ a:focus-visible {
 .tb-dark .card {
   box-shadow: none;
 }
+
+html.tb-dark-page,
+html.tb-dark-page body {
+  background: #0e1512;
+}
+/* Corde de lampe : léger balancement, comme suspendue */
+@keyframes tb-sway {
+  0%, 100% { transform: rotate(2.2deg); }
+  50% { transform: rotate(-2.2deg); }
+}
+.tb-sway {
+  transform-origin: 50% 0;
+  animation: tb-sway 4.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-sway { animation: none; }
+}
