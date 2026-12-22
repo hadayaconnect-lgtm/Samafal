@@ -738,6 +738,7 @@ function Client({ me }: { me: Profile }) {
                         e.preventDefault();
                         setDestText(ghostFull.slice(0, 80));
                         setDestOpen(false);
+                        (e.currentTarget as HTMLInputElement).blur();
                       }
                     }}
                   />
@@ -755,6 +756,7 @@ function Client({ me }: { me: Profile }) {
                         onClick={() => {
                           setDestText(ghostFull!.slice(0, 80));
                           setDestOpen(false);
+                          document.getElementById("dest")?.blur();
                         }}
                       >
                         <CheckIcon className="h-5 w-5" />
@@ -776,6 +778,8 @@ function Client({ me }: { me: Profile }) {
                           onClick={() => {
                             setDestText(sg.value.slice(0, 80));
                             setDestOpen(false);
+                            // Ferme le clavier : sinon l'écran reste « petit » (clavier ouvert).
+                            document.getElementById("dest")?.blur();
                           }}
                         >
                           <PinIcon className="h-4 w-4 shrink-0 text-bad" />
