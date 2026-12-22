@@ -23,6 +23,8 @@ type Props = {
   bottomPad?: number;
   /** Affiche le bouton Plan / Satellite (réservé pour l'instant à l'administrateur). */
   satellite?: boolean;
+  /** Itinéraire sur les routes (tracé + temps et distance). */
+  route?: { coords: [number, number][]; km: number; min: number } | null;
 };
 
 const TAXI_SVG =
@@ -33,7 +35,7 @@ const PIN_SVG =
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
 
-export default function TaxiMap({ focus, user, dest, userLabel, userKind, destLabel, drivers, onSelect, bottomPad = 0, satellite = false }: Props) {
+export default function TaxiMap({ focus, user, dest, userLabel, userKind, destLabel, drivers, onSelect, bottomPad = 0, satellite = false, route = null }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -138,7 +140,16 @@ export default function TaxiMap({ focus, user, dest, userLabel, userKind, destLa
     const g = layer.current;
     if (!g) return;
     g.clearLayers();
-    if (user && dest) {
+    if (route && route.coords.length > 1) {
+      L.polyline(route.coords, { color: "#fff", weight: 9, opacity: 0.9, interactive: false }).addTo(g);
+      L.polyline(route.coords, { color: "#1f7ae0", weight: 5, opacity: 0.95, interactive: false }).addTo(g);
+      const mid = route.coords[Math.floor(route.coords.length / 2)];
+      const km = route.km < 1 ? `${Math.max(10, Math.round((route.km * 1000) / 10) * 10)} m` : `${route.km.toFixed(1)} km`;
+      L.marker(mid, {
+        icon: L.divIcon({ className: "", html: `<span class="tx-tag">${route.min} min · ${km}</span>`, iconSize: [0, 0] }),
+        interactive: false,
+      }).addTo(g);
+    } else if (user && dest) {
       L.polyline(
         [
           [user.lat, user.lng],
@@ -187,7 +198,7 @@ export default function TaxiMap({ focus, user, dest, userLabel, userKind, destLa
       marker.on("click", () => onSelectRef.current?.(d.id));
       marker.addTo(g);
     }
-  }, [drivers, user, dest, userLabel, userKind, destLabel]);
+  }, [drivers, user, dest, userLabel, userKind, destLabel, route]);
 
   return <div ref={el} dir="ltr" className="h-full w-full" />;
 }
