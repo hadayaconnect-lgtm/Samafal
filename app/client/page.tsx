@@ -1018,11 +1018,11 @@ function Client({ me }: { me: Profile }) {
               </div>
             ) : sel ? (
               <div className="sticky bottom-0 flex gap-3 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <button type="button" className="btn btn-ghost" onClick={() => setStep(1)} aria-label={t("btn_back")}>
-                  <ChevronIcon className="h-5 w-5 rotate-180 rtl:rotate-0" />
+                <button type="button" className="btn shrink-0 border-2 border-green-dark bg-white px-4 text-green-dark" onClick={() => setStep(1)} aria-label={t("btn_back")}>
+                  <ChevronIcon className="h-6 w-6 rotate-180 rtl:rotate-0" />
                 </button>
-                <a className="btn btn-ghost" href={tel(sel.d.phone)} aria-label={`${t("call")} ${sel.d.name}`}>
-                  <PhoneIcon className="h-5 w-5" />
+                <a className="btn shrink-0 border-2 border-green-dark bg-white px-4 text-green-dark" href={tel(sel.d.phone)} aria-label={`${t("call")} ${sel.d.name}`}>
+                  <PhoneIcon className="h-6 w-6" />
                 </a>
                 <button type="button" className="btn btn-taxi flex-1 justify-between disabled:opacity-70" disabled={booking} onClick={reserve}>
                   <span className="w-full text-center">{booking ? t("sending") : `${t(when === "later" ? "sched_book" : "book")} · ${fmtNum(price)} ${t("currency")}`}</span>
@@ -1030,7 +1030,7 @@ function Client({ me }: { me: Profile }) {
               </div>
             ) : (
               <div className="sticky bottom-0 flex gap-3 border-t border-line bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <button type="button" className="btn btn-ghost flex-1" onClick={() => setStep(1)}>{t("btn_back")}</button>
+                <button type="button" className="btn flex-1 border-2 border-green-dark bg-white text-green-dark" onClick={() => setStep(1)}>{t("btn_back")}</button>
               </div>
             )}
           </>
@@ -1225,7 +1225,7 @@ function DriverSheet({ driver: d, onClose, onChoose }: { driver: Driver; onClose
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose} role="dialog" aria-modal="true" aria-label={d.name}>
       <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-4" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }} onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="btn btn-ghost btn-sm w-fit" onClick={onClose}>← {t("taxi_back")}</button>
+        <button type="button" className="btn btn-sm w-fit border-2 border-green-dark bg-white font-bold text-green-dark" onClick={onClose}>← {t("taxi_back")}</button>
         <div className="mt-2 grid justify-items-center gap-1 text-center">
           <DriverAvatar driver={d} size={72} />
           <p className="text-lg font-bold">{d.name}</p>
