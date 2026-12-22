@@ -392,3 +392,8 @@ html.tb-dark-page body {
   background-color: #1e7a50;
   color: #fff;
 }
+
+/* Client : on descend Plan/Satellite pour laisser la place à l'ampoule de la corde */
+.tb-cord-right .leaflet-top.leaflet-right {
+  margin-top: 46px;
+}

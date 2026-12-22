@@ -3,11 +3,10 @@
 import { useRef, useState } from "react";
 import type { Theme } from "@/lib/theme";
 
-const REST = 96; // longueur de la corde au repos (px)
 const PULL = 22; // étirement qui déclenche le changement
 
 /** Petite corde de lampe : on la tire (ou on la touche) pour passer du clair au sombre. */
-export function ThemeCord({ theme, onToggle, side = "end" }: { theme: Theme; onToggle: () => void; side?: "start" | "end" }) {
+export function ThemeCord({ theme, onToggle, side = "end", length = 96 }: { theme: Theme; onToggle: () => void; side?: "start" | "end"; length?: number }) {
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
   const dark = theme === "dark";
@@ -27,7 +26,7 @@ export function ThemeCord({ theme, onToggle, side = "end" }: { theme: Theme; onT
         aria-hidden="true"
         className="block w-[2px] rounded-full"
         style={{
-          height: REST + drag,
+          height: length + drag,
           background: dark ? "#8a998f" : "#6b7a70",
           transition: drag ? "none" : "height 0.35s cubic-bezier(.3,1.8,.5,1)",
         }}

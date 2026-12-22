@@ -514,8 +514,8 @@ function Client({ me }: { me: Profile }) {
   const focus: LatLng[] = [plain(startPt), ...(focusDriver ? [plain(focusDriver)] : [])];
 
   return (
-    <div className={`relative h-dvh overflow-hidden bg-mist text-ink ${theme === "dark" ? "tb-dark" : ""}`}>
-      <ThemeCord theme={theme} onToggle={toggleTheme} side="start" />
+    <div className={`tb-cord-right relative h-dvh overflow-hidden bg-mist text-ink ${theme === "dark" ? "tb-dark" : ""}`}>
+      <ThemeCord theme={theme} onToggle={toggleTheme} length={62} />
       <div className="absolute inset-0 isolate">
         <TaxiMap
           satellite
