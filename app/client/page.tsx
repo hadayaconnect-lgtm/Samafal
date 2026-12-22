@@ -122,6 +122,39 @@ function Client({ me }: { me: Profile }) {
 
   const sheetRef = useRef<HTMLElement>(null);
   const [sheetH, setSheetH] = useState(320);
+  // Panneau du bas déplaçable au doigt : 3 positions (bas, milieu, haut).
+  const [snap, setSnap] = useState<"low" | "mid" | "high">("mid");
+  const [dragH, setDragH] = useState<number | null>(null);
+  const dragRef = useRef<{ y: number; h: number } | null>(null);
+  const LOW_H = 150;
+  const vh = () => (typeof window === "undefined" ? 800 : window.innerHeight);
+  function sheetDown(e: React.PointerEvent<HTMLDivElement>) {
+    const el = sheetRef.current;
+    if (!el) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { y: e.clientY, h: el.offsetHeight };
+    setDragH(el.offsetHeight);
+  }
+  function sheetMove(e: React.PointerEvent<HTMLDivElement>) {
+    const d = dragRef.current;
+    if (!d) return;
+    setDragH(Math.max(LOW_H - 30, Math.min(vh() * 0.88, d.h + (d.y - e.clientY))));
+  }
+  function sheetUp(e: React.PointerEvent<HTMLDivElement>) {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (!d) return;
+    const moved = d.y - e.clientY;
+    const cur = Math.max(LOW_H - 30, Math.min(vh() * 0.88, d.h + moved));
+    const midH = Math.min(sheetRef.current?.scrollHeight ?? vh() * 0.6, vh() * 0.6);
+    const pts: [typeof snap, number][] = [["low", LOW_H], ["mid", midH], ["high", vh() * 0.88]];
+    // Un petit geste suffit : on pousse vers la position suivante dans le sens du doigt.
+    const biased = cur + Math.sign(moved) * Math.min(Math.abs(moved), 60) * 0.5;
+    const best = pts.reduce((a, b) => (Math.abs(b[1] - biased) < Math.abs(a[1] - biased) ? b : a));
+    setSnap(best[0]);
+    setDragH(null);
+  }
+  const sheetMax = snap === "low" ? `${LOW_H}px` : snap === "high" ? "88dvh" : undefined;
 
   useEffect(() => {
     try {
@@ -140,6 +173,11 @@ function Client({ me }: { me: Profile }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  useEffect(() => {
+    setSnap(peekId ? "low" : (cur) => (cur === "low" ? "mid" : cur));
+  }, [peekId]);
+  useEffect(() => setSnap("mid"), [tab, step]);
 
   function saveRideId(id: string | null) {
     setRideId(id);
@@ -476,34 +514,29 @@ function Client({ me }: { me: Profile }) {
         return (
           <div className="absolute inset-x-3 z-30 mx-auto max-w-xl rounded-2xl border border-line bg-white p-3 shadow-[0_8px_28px_rgba(11,58,38,0.25)]" style={{ bottom: sheetH + 12 }}>
             <button type="button" aria-label={t("taxi_back")} className="absolute end-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-bad text-2xl font-bold leading-none text-white shadow-md" onClick={() => setPeekId(null)}>×</button>
-            <div className="grid grid-cols-2 gap-2 pe-8">
+            <div className="flex items-center gap-2 pe-10">
               {d.faceUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={d.faceUrl} alt={d.name} className="h-24 w-full rounded-xl object-cover" />
+                <img src={d.faceUrl} alt={d.name} className="h-[72px] w-[72px] shrink-0 rounded-xl object-cover" />
               ) : (
-                <div className="flex h-24 items-center justify-center rounded-xl bg-mist"><DriverAvatar driver={d} size={56} /></div>
+                <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-xl bg-mist"><DriverAvatar driver={d} size={48} /></div>
               )}
               {d.photoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={d.photoUrl} alt={t("taxi_photo")} className="h-24 w-full rounded-xl object-cover" />
+                <img src={d.photoUrl} alt={t("taxi_photo")} className="h-[72px] w-[104px] shrink-0 rounded-xl object-cover" />
               ) : (
-                <div className="h-24 rounded-xl bg-mist" />
+                <div className="h-[72px] w-[104px] shrink-0 rounded-xl bg-mist" />
               )}
-            </div>
-            <div className="mt-2 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate font-bold">{d.name}</p>
-                <p className="truncate text-sm text-ink/70" dir="ltr">{d.vehicle} · {d.plate}</p>
-                <span className="flex flex-wrap items-center gap-x-3">
-                  <RatingBadge rating={d.rating} inspected={d.inspection !== null} />
-                  <ClientStars rating={d.clientRating} count={d.clientRatings} />
-                </span>
-              </div>
-              <div className="shrink-0 text-end" dir="ltr">
-                <p className="text-xl font-bold leading-none tabular-nums">{etaMin(km)} min</p>
-                <p className="mt-1 text-xs text-ink/60">{km < 1 ? `${Math.max(5, Math.round((km * 1000) / 5) * 5)} m` : `${km.toFixed(1)} km`}</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-bold leading-tight">{d.name}</p>
+                <p className="truncate text-xs text-ink/70" dir="ltr">{d.vehicle} · {d.plate}</p>
+                <p className="mt-0.5 text-lg font-bold leading-none tabular-nums" dir="ltr">{etaMin(km)} min <span className="text-xs font-normal text-ink/60">{km < 1 ? `${Math.max(5, Math.round((km * 1000) / 5) * 5)} m` : `${km.toFixed(1)} km`}</span></p>
               </div>
             </div>
+            <span className="mt-1 flex flex-wrap items-center gap-x-3">
+              <RatingBadge rating={d.rating} inspected={d.inspection !== null} />
+              <ClientStars rating={d.clientRating} count={d.clientRatings} />
+            </span>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button type="button" className="btn btn-sm border border-line bg-white" onClick={() => { setProfileId(d.id); setPeekId(null); }}>{t("taxi_view_profile")}</button>
               <button type="button" className="btn btn-primary btn-sm" onClick={() => { setSelectedId(d.id); setPeekId(null); }}>{t("taxi_choose")}</button>
@@ -514,12 +547,26 @@ function Client({ me }: { me: Profile }) {
 
       <main
         ref={sheetRef}
-        style={{ bottom: 0, paddingBottom: "env(safe-area-inset-bottom)" }}
-        className={`absolute inset-x-0 z-20 mx-auto ${typing ? "max-h-[88dvh]" : "max-h-[60dvh]"} max-w-xl overflow-x-hidden overflow-y-auto rounded-t-[2rem] bg-white shadow-[0_-14px_40px_rgba(11,58,38,0.20)]`}
+        style={{
+          bottom: 0,
+          paddingBottom: "env(safe-area-inset-bottom)",
+          ...(dragH !== null ? { height: dragH, maxHeight: dragH } : sheetMax ? { maxHeight: sheetMax } : { maxHeight: typing ? "88dvh" : "60dvh" }),
+        }}
+        className={`absolute inset-x-0 z-20 mx-auto max-w-xl overflow-x-hidden overflow-y-auto rounded-t-[2rem] bg-white shadow-[0_-14px_40px_rgba(11,58,38,0.20)] ${dragH === null ? "transition-[max-height] duration-200" : ""}`}
       >
-        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
+        <div
+          className="sticky top-0 z-20 -mb-2 flex h-7 cursor-grab touch-none items-center justify-center bg-white"
+          role="button"
+          aria-label="Déplacer le panneau"
+          onPointerDown={sheetDown}
+          onPointerMove={sheetMove}
+          onPointerUp={sheetUp}
+          onPointerCancel={sheetUp}
+        >
+          <div className="h-1.5 w-12 rounded-full bg-line" aria-hidden="true" />
+        </div>
         {tab !== "menu" && !showRide && (step === 1 || tab === "history" || tab === "profile") && (
-          <div className="sticky top-0 z-10">
+          <div className="sticky top-7 z-10">
             <div className="flex items-center gap-3 bg-ink px-4 py-3 text-white">
               <button type="button" aria-label={t("btn_back")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-taxi text-[#2b1f00]" onClick={() => setTab("menu")}>
                 <ChevronIcon className="h-5 w-5 rotate-180 rtl:rotate-0" />
@@ -667,7 +714,7 @@ function Client({ me }: { me: Profile }) {
                     </div>
                   )}
                 </div>
-                <div className="sticky top-0 z-10 grid gap-1 bg-white py-1">
+                <div className="sticky top-7 z-10 grid gap-1 bg-white py-1">
                   <label htmlFor="dest" className="flex items-center gap-2 text-sm font-semibold">
                     <span className="h-3 w-3 shrink-0 rotate-45 rounded-[2px] bg-bad" aria-hidden="true" />
                     {mode === "sambil" ? t("sambil_to") : t("destination")}
