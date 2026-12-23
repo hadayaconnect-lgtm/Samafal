@@ -92,6 +92,7 @@ export const ar: Partial<Record<Key, string>> = {
   gps_error: "تعذّر تحديد الموقع. فعّل الموقع ثم أعد المحاولة.",
   destination: "الوجهة",
   taxis_nearby: "سيارات الأجرة المتاحة بالقرب منك",
+  declined_tag: "رفض",
   plan_pick: "اختر سائقك",
   plan_search: "ابحث بالاسم أو اللوحة",
   plan_top: "الأعلى تقييمًا",

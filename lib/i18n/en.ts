@@ -184,6 +184,7 @@ export const en: Partial<Record<Key, string>> = {
   gps_error: "Location not found. Turn on location and try again.",
   destination: "Destination",
   taxis_nearby: "Taxis available near you",
+  declined_tag: "Declined",
   plan_pick: "Choose your driver",
   plan_search: "Search by name or plate",
   plan_top: "Top rated",

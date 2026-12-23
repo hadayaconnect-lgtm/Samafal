@@ -92,6 +92,7 @@ export const so: Partial<Record<Key, string>> = {
   gps_error: "Goobta lama helin. Daar GPS-ka oo mar kale isku day.",
   destination: "Meesha aad u socoto",
   taxis_nearby: "Taksiyada diyaarka ah ee kuu dhow",
+  declined_tag: "Wuu diiday",
   plan_pick: "Dooro darawalkaaga",
   plan_search: "Ka raadi magac ama taarikada",
   plan_top: "Kuwa ugu heerka sarreeya",

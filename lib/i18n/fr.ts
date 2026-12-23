@@ -179,6 +179,7 @@ export const fr = {
   gps_error: "Position introuvable. Activez la localisation puis réessayez.",
   destination: "Destination",
   taxis_nearby: "Taxis disponibles près de vous",
+  declined_tag: "A refusé",
   plan_pick: "Choisissez votre chauffeur",
   plan_search: "Rechercher un nom ou une plaque",
   plan_top: "Mieux notés",

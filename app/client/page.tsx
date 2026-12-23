@@ -225,14 +225,23 @@ function Client({ me }: { me: Profile }) {
     const id = setInterval(() => setLiveTick(Date.now()), 30000);
     return () => clearInterval(id);
   }, []);
+  // Un chauffeur qui vient de refuser une course de ce client passe en bas de la liste (30 minutes) :
+  // le système sélectionne d'abord le taxi suivant le plus proche.
+  const declinedIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const r of app.rides) {
+      if (r.status === "declined" && r.scheduledAt === null && liveTick - r.updatedAt < 30 * 60 * 1000) ids.add(r.driverId);
+    }
+    return ids;
+  }, [app.rides, liveTick]);
   const nearby = useMemo(
     () =>
       app.drivers
         .filter((d) => d.verified && !d.suspended && isLive(d, liveTick))
         .map((d) => ({ d, km: roadKm(pos, d) }))
-        .sort((a, b) => a.km - b.km),
+        .sort((a, b) => Number(declinedIds.has(a.d.id)) - Number(declinedIds.has(b.d.id)) || a.km - b.km),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [app.drivers, pos.lat, pos.lng, liveTick],
+    [app.drivers, pos.lat, pos.lng, liveTick, declinedIds],
   );
 
   // Course planifiée : on propose les chauffeurs vérifiés au choix du client (pas seulement les plus proches).
@@ -247,7 +256,7 @@ function Client({ me }: { me: Profile }) {
     [app.drivers, pos.lat, pos.lng],
   );
   const pool = when === "later" ? planDrivers : nearby;
-  const sel = pool.find((n) => n.d.id === selectedId) ?? (when === "later" ? undefined : nearby[0]);
+  const sel = pool.find((n) => n.d.id === selectedId) ?? (when === "later" ? undefined : nearby.find((n) => !declinedIds.has(n.d.id)) ?? nearby[0]);
   const shown = useMemo(() => {
     if (when !== "later") return nearby.slice(0, 6);
     const q = planQ.trim().toLowerCase();
@@ -1021,7 +1030,12 @@ function Client({ me }: { me: Profile }) {
                           >
                             <DriverAvatar driver={d} />
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate font-semibold">{d.name}</span>
+                              <span className="block truncate font-semibold">
+                                {d.name}
+                                {when !== "later" && declinedIds.has(d.id) && (
+                                  <span className="ms-2 rounded-full bg-bad/10 px-2 py-0.5 text-xs font-bold text-bad">{t("declined_tag")}</span>
+                                )}
+                              </span>
                               <span className="block truncate text-sm text-ink/70" dir="ltr">
                                 {d.vehicle} · {d.plate}
                               </span>
