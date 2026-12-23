@@ -397,3 +397,47 @@ html.tb-dark-page body {
 .tb-cord-right .leaflet-top.leaflet-right {
   margin-top: 46px;
 }
+
+/* Barre de navigation « en verre » (admin) */
+.nav-glass {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 28px rgba(11, 58, 38, 0.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+.nav-glass-ind {
+  transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.nav-glass-dot {
+  position: absolute;
+  top: 6px;
+  width: 50px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--color-taxi);
+}
+.nav-glass-glow {
+  position: absolute;
+  top: -1px;
+  width: 30px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-taxi);
+}
+.nav-glass-off { color: rgba(11, 58, 38, 0.62); }
+.nav-glass-on { color: #0b3a26; }
+.tb-dark .nav-glass {
+  background: rgba(30, 42, 37, 0.62);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+.tb-dark .nav-glass-dot {
+  background: rgba(245, 182, 23, 0.18);
+  border: 1px solid rgba(245, 182, 23, 0.5);
+}
+.tb-dark .nav-glass-off { color: #9fb0a5; }
+.tb-dark .nav-glass-on { color: #f5b617; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-glass-ind { transition: none; }
+}

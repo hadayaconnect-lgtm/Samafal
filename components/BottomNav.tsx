@@ -14,7 +14,43 @@ export type NavTab<T extends string> = { id: T; label: string; icon: ReactNode }
 /** Hauteur de la barre (utile pour décaler le contenu). */
 export const NAV_H = "calc(4.5rem + env(safe-area-inset-bottom))";
 
-export function BottomNav<T extends string>({ tabs, active, onChange }: { tabs: NavTab<T>[]; active: T; onChange: (id: T) => void }) {
+export function BottomNav<T extends string>({ tabs, active, onChange, glass = false }: { tabs: NavTab<T>[]; active: T; onChange: (id: T) => void; glass?: boolean }) {
+  if (glass) {
+    // Barre flottante « en verre » : fond translucide, pastille jaune qui glisse d'un onglet à l'autre.
+    const idx = Math.max(0, tabs.findIndex((tb) => tb.id === active));
+    const w = 100 / tabs.length;
+    return (
+      <nav
+        aria-label="Navigation"
+        className="nav-glass fixed inset-x-3 z-30 mx-auto flex max-w-xl items-stretch rounded-full"
+        style={{ height: 64, bottom: "calc(8px + env(safe-area-inset-bottom))" }}
+      >
+        <span
+          aria-hidden="true"
+          className="nav-glass-ind pointer-events-none absolute inset-y-0 start-0 flex justify-center"
+          style={{ width: `${w}%`, transform: `translateX(${idx * 100}%)` }}
+        >
+          <span className="nav-glass-glow" />
+          <span className="nav-glass-dot" />
+        </span>
+        {tabs.map((tb) => {
+          const on = tb.id === active;
+          return (
+            <button
+              key={tb.id}
+              type="button"
+              aria-current={on ? "page" : undefined}
+              onClick={() => onChange(tb.id)}
+              className={`relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${on ? "nav-glass-on font-bold" : "nav-glass-off"}`}
+            >
+              <span className="grid h-7 w-12 place-items-center">{tb.icon}</span>
+              {tb.label}
+            </button>
+          );
+        })}
+      </nav>
+    );
+  }
   return (
     <nav
       aria-label="Navigation"

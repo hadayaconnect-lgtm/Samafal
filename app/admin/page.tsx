@@ -163,6 +163,7 @@ function Dashboard() {
 
   const nav = (
     <BottomNav
+      glass
       active={tab}
       onChange={setTab}
       tabs={[
