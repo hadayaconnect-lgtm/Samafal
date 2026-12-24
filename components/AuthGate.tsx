@@ -10,6 +10,7 @@ import {
   setMySpace,
   type Space,
   normalizePhone,
+  phoneInUse,
   SPACE_KEY,
   sendCode,
   sendEmailCode,
@@ -103,7 +104,7 @@ export function AuthGate({
   let body: ReactNode;
   if (loading || (session && !profile)) body = <p className="p-4">{t("loading")}</p>;
   else if (!session || !profile) body = <Login methods={role === "union" ? ["email"] : methods} simple={role === "union"} />;
-  else if (role !== "union" && (!profile.full_name || badName(profile.full_name) || !profile.phone)) body = <NameStep profile={profile} onSave={saveName} />;
+  else if (role !== "union" && (!profile.full_name || badName(profile.full_name) || !profile.phone)) body = <NameStep profile={profile} onSave={saveName} warnDup={role === "client"} />;
   else if (role !== "union" && space && mySpace && mySpace !== space) body = <p className="p-4">{t("loading")}</p>;
   else if (role === "union" && profile.role !== "union") {
     body = (
@@ -372,7 +373,7 @@ function CodeLogin({ mode, simple }: { mode: "phone" | "email"; simple?: boolean
   );
 }
 
-function NameStep({ profile, onSave }: { profile: Profile; onSave: (n: string, phone?: string) => Promise<void> }) {
+function NameStep({ profile, onSave, warnDup }: { profile: Profile; onSave: (n: string, phone?: string) => Promise<void>; warnDup?: boolean }) {
   const { t } = useT();
   const needName = !profile.full_name || badName(profile.full_name);
   const needPhone = !profile.phone;
@@ -381,6 +382,22 @@ function NameStep({ profile, onSave }: { profile: Profile; onSave: (n: string, p
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const phone = normalizePhone(phoneInput);
+  const [dup, setDup] = useState(false);
+  // Avertit (sans bloquer) quand le numéro est déjà utilisé par un autre compte.
+  useEffect(() => {
+    setDup(false);
+    if (!warnDup || !needPhone || !phone) return;
+    let live = true;
+    const id = setTimeout(() => {
+      void phoneInUse(phone).then((v) => {
+        if (live) setDup(v);
+      });
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(id);
+    };
+  }, [phone, warnDup, needPhone]);
   const nameLooksBad = badName(name);
   const ready = (!needName || (name.trim().length >= 2 && !nameLooksBad)) && (!needPhone || phone !== null);
   return (
@@ -431,6 +448,11 @@ function NameStep({ profile, onSave }: { profile: Profile; onSave: (n: string, p
             />
           </div>
           <p className="mt-1 text-xs text-ink/60">{t("auth_contact_phone_hint")}</p>
+          {dup && (
+            <p role="status" className="mt-2 rounded-xl border border-taxi bg-taxi/20 p-3 text-sm">
+              {t("phone_dup_warn")}
+            </p>
+          )}
         </div>
       )}
       {error && <p className="text-sm text-bad">{error}</p>}

@@ -93,6 +93,7 @@ export const so: Partial<Record<Key, string>> = {
   destination: "Meesha aad u socoto",
   taxis_nearby: "Taksiyada diyaarka ah ee kuu dhow",
   declined_tag: "Wuu diiday",
+  phone_dup_warn: "Lambarkan horay ayaa loogu isticmaalay koonto kale. Waad sii wadi kartaa haddii uu yahay taleefanka qof qoyskaaga ah.",
   theme_on: "Habka mugdiga waa shidan yahay",
   theme_off: "Habka mugdiga waa dansan yahay",
   plan_pick: "Dooro darawalkaaga",

@@ -180,6 +180,7 @@ export const fr = {
   destination: "Destination",
   taxis_nearby: "Taxis disponibles près de vous",
   declined_tag: "A refusé",
+  phone_dup_warn: "Ce numéro est déjà utilisé par un autre compte. Vous pouvez continuer si c'est le téléphone d'un proche.",
   theme_on: "Mode sombre activé",
   theme_off: "Mode sombre désactivé",
   plan_pick: "Choisissez votre chauffeur",

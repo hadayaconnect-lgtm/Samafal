@@ -25,6 +25,16 @@ export function normalizePhone(input: string): string | null {
   return "+" + d;
 }
 
+/** Vrai si ce numéro est déjà enregistré sur un autre compte (fonction Supabase phone_in_use). En cas d'erreur : faux, on ne gêne personne. */
+export async function phoneInUse(phone: string): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.rpc("phone_in_use", { p_phone: phone });
+    return !error && data === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function sendCode(phone: string) {
   const { error } = await supabase.auth.signInWithOtp({ phone });
   if (error) throw new Error(`${error.status ?? ""} ${error.message}`.trim());

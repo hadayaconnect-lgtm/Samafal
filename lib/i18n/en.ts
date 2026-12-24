@@ -185,6 +185,7 @@ export const en: Partial<Record<Key, string>> = {
   destination: "Destination",
   taxis_nearby: "Taxis available near you",
   declined_tag: "Declined",
+  phone_dup_warn: "This number is already used by another account. You can continue if it is a relative's phone.",
   theme_on: "Dark mode on",
   theme_off: "Dark mode off",
   plan_pick: "Choose your driver",

@@ -93,6 +93,7 @@ export const ar: Partial<Record<Key, string>> = {
   destination: "الوجهة",
   taxis_nearby: "سيارات الأجرة المتاحة بالقرب منك",
   declined_tag: "رفض",
+  phone_dup_warn: "هذا الرقم مستخدم بالفعل في حساب آخر. يمكنك المتابعة إذا كان هاتف أحد أقاربك.",
   theme_on: "الوضع الداكن مفعّل",
   theme_off: "الوضع الداكن متوقف",
   plan_pick: "اختر سائقك",
