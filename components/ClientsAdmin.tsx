@@ -76,6 +76,7 @@ export function ClientsAdmin() {
   const realName = (c: Client) => (c.name && !badName(c.name) ? c.name : "");
   const label = (c: Client) => realName(c) || c.phone || c.email || "Client";
 
+  const live = useMemo(() => (clients ?? []).filter((c) => c.name.trim() !== "Compte supprimé"), [clients]);
   const deleted = useMemo(() => (clients ?? []).filter((c) => c.name.trim() === "Compte supprimé"), [clients]);
   const sorted = useMemo(() => {
     if (!clients) return [];
@@ -226,10 +227,10 @@ export function ClientsAdmin() {
     <section className="grid gap-3">
       <h1 className="text-xl font-bold">Tableau de bord clients</h1>
       <div className="grid grid-cols-2 gap-2">
-        {stat("Clients", clients.length)}
-        {stat("Nouveaux (7 j)", clients.filter((c) => now - c.createdAt < 7 * DAY).length)}
-        {stat("Actifs (30 j)", clients.filter((c) => (aggs.get(c.id)?.last ?? 0) > now - 30 * DAY).length)}
-        {stat("Bloqués", clients.filter((c) => c.blocked).length)}
+        {stat("Clients", live.length)}
+        {stat("Nouveaux (7 j)", live.filter((c) => now - c.createdAt < 7 * DAY).length)}
+        {stat("Actifs (30 j)", live.filter((c) => (aggs.get(c.id)?.last ?? 0) > now - 30 * DAY).length)}
+        {stat("Bloqués", live.filter((c) => c.blocked).length)}
       </div>
       <input
         className="field"
