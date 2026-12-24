@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useT } from "./LangProvider";
 import type { Theme } from "@/lib/theme";
 
 const PULL = 22; // étirement qui déclenche le changement
@@ -10,6 +11,19 @@ export function ThemeCord({ theme, onToggle, side = "end", length = 96 }: { them
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
   const dark = theme === "dark";
+  const { t } = useT();
+  const [tip, setTip] = useState(false);
+  const first = useRef(true);
+  // Étiquette de 2 secondes à chaque changement de mode (pas au chargement).
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setTip(true);
+    const id = setTimeout(() => setTip(false), 2000);
+    return () => clearTimeout(id);
+  }, [dark]);
 
   const up = () => {
     if (start.current === null) return;
@@ -31,6 +45,15 @@ export function ThemeCord({ theme, onToggle, side = "end", length = 96 }: { them
           transition: drag ? "none" : "height 0.35s cubic-bezier(.3,1.8,.5,1)",
         }}
       />
+      {tip && (
+        <span
+          role="status"
+          className="pointer-events-none absolute end-full me-2 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold shadow-md"
+          style={{ top: length + drag - 4, background: dark ? "#f5b617" : "#0e3b2a", color: dark ? "#0e3b2a" : "#fff" }}
+        >
+          {dark ? t("theme_on") : t("theme_off")}
+        </span>
+      )}
       <button
         type="button"
         role="switch"

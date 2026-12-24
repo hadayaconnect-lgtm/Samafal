@@ -185,6 +185,8 @@ export const en: Partial<Record<Key, string>> = {
   destination: "Destination",
   taxis_nearby: "Taxis available near you",
   declined_tag: "Declined",
+  theme_on: "Dark mode on",
+  theme_off: "Dark mode off",
   plan_pick: "Choose your driver",
   plan_search: "Search by name or plate",
   plan_top: "Top rated",

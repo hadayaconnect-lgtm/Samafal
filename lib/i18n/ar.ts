@@ -93,6 +93,8 @@ export const ar: Partial<Record<Key, string>> = {
   destination: "الوجهة",
   taxis_nearby: "سيارات الأجرة المتاحة بالقرب منك",
   declined_tag: "رفض",
+  theme_on: "الوضع الداكن مفعّل",
+  theme_off: "الوضع الداكن متوقف",
   plan_pick: "اختر سائقك",
   plan_search: "ابحث بالاسم أو اللوحة",
   plan_top: "الأعلى تقييمًا",

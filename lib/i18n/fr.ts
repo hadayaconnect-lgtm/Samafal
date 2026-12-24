@@ -180,6 +180,8 @@ export const fr = {
   destination: "Destination",
   taxis_nearby: "Taxis disponibles près de vous",
   declined_tag: "A refusé",
+  theme_on: "Mode sombre activé",
+  theme_off: "Mode sombre désactivé",
   plan_pick: "Choisissez votre chauffeur",
   plan_search: "Rechercher un nom ou une plaque",
   plan_top: "Mieux notés",
