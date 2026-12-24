@@ -145,7 +145,7 @@ export const ar: Partial<Record<Key, string>> = {
   i_paid: "لقد دفعت",
   paid_claimed: "تم الإبلاغ عن الدفع. يجب أن يؤكده السائق.",
   paid_confirmed: "تم تأكيد الدفع. شكرًا!",
-  new_ride: "رحلة جديدة",
+  new_ride: "العودة إلى الرئيسية",
 
   driver_title: "فضاء السائق",
   who_are_you: "من أنت؟",

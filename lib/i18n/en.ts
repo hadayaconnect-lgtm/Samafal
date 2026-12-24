@@ -248,7 +248,7 @@ export const en: Partial<Record<Key, string>> = {
   i_paid: "I paid",
   paid_claimed: "Payment reported. The driver needs to confirm it.",
   paid_confirmed: "Payment confirmed. Thank you!",
-  new_ride: "New ride",
+  new_ride: "Back to home",
 
   driver_title: "Driver area",
   who_are_you: "Who are you?",

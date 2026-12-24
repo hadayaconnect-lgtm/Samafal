@@ -243,7 +243,7 @@ export const fr = {
   i_paid: "J'ai payé",
   paid_claimed: "Paiement annoncé. Le chauffeur doit le confirmer.",
   paid_confirmed: "Paiement confirmé. Merci !",
-  new_ride: "Nouvelle course",
+  new_ride: "Retour à l'accueil",
 
   driver_title: "Espace chauffeur",
   who_are_you: "Qui êtes-vous ?",

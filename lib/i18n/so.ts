@@ -145,7 +145,7 @@ export const so: Partial<Record<Key, string>> = {
   i_paid: "Waan bixiyay",
   paid_claimed: "Bixinta waa la sheegay. Darawalku waa inuu xaqiijiyaa.",
   paid_confirmed: "Bixinta waa la xaqiijiyay. Mahadsanid!",
-  new_ride: "Safar cusub",
+  new_ride: "Ku laabo bogga hore",
 
   driver_title: "Goobta darawalka",
   who_are_you: "Yaad tahay?",
