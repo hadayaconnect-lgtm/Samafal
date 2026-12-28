@@ -306,6 +306,8 @@ export const so: Partial<Record<Key, string>> = {
   offer_more: "Kordhi qiimaha",
   offer_hint: "Macaamiishu inta badan waxay bixiyaan 500 ilaa 1000 FDJ. Darawalku wuu aqbalaa ama wuu diidaa.",
   offer_from_client: "Qiimaha macmiilku soo jeediyay",
+  from_label: "Ka bilaabid",
+  to_label: "Meesha loo socdo",
   route_to_client: "Jidka loo maro macmiilka",
   route_to_dest: "Jidka loo maro meesha loo socdo",
   home_zero: "App bilaash ah: eber komishan, eber kharash qarsoon",

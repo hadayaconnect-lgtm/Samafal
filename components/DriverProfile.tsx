@@ -1,5 +1,6 @@
 "use client";
 
+import { RouteFromTo } from "./RouteFromTo";
 import { useState } from "react";
 import { DriverAvatar } from "./Avatar";
 import { ClientStars, RatingBadge } from "./Rating";
@@ -126,9 +127,7 @@ export function DriverProfile({
           list.map((r) => (
             <div key={r.id} className="card flex items-start justify-between gap-3 p-3 text-sm">
               <span className="min-w-0">
-                <span className="block break-words font-semibold">
-                  {r.pickupText || t(`zone_${r.pickupZone}`)} → {r.destText || t(`zone_${r.destZone}`)}
-                </span>
+                <RouteFromTo size="sm" className="mb-1" from={r.pickupText || t(`zone_${r.pickupZone}`)} to={r.destText || t(`zone_${r.destZone}`)} />
                 <span className="block text-xs text-ink/60">
                   {r.clientName} · {new Date(r.createdAt).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · {t(r.payment === "mobile" ? "pay_mobile" : "pay_cash")}
                 </span>

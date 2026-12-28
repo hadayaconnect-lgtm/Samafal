@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DriverAvatar } from "@/components/Avatar";
 import { CheckIcon, ChevronIcon, PhoneIcon, PinIcon } from "@/components/Icons";
+import { RouteFromTo } from "@/components/RouteFromTo";
 import { TopBar } from "@/components/TopBar";
 import { ThemeCord } from "@/components/ThemeCord";
 import { useTheme, useThemePage } from "@/lib/theme";
@@ -662,9 +663,7 @@ function Client({ me }: { me: Profile }) {
                   return (
                     <div key={r.id} className="card grid gap-2 border-2 border-taxi p-3">
                       <p className="font-bold">{t("sched_for", { date: fmtDateTime(r.scheduledAt ?? 0, lang) })}</p>
-                      <p className="text-sm">
-                        {r.pickupText || t(`zone_${r.pickupZone}`)} → {r.destText || t(`zone_${r.destZone}`)}
-                      </p>
+                      <RouteFromTo size="sm" from={r.pickupText || t(`zone_${r.pickupZone}`)} to={r.destText || t(`zone_${r.destZone}`)} />
                       <p className="text-sm text-ink/70">
                         {drv?.name} · {fmtNum(r.price)} {t("currency")}
                       </p>
@@ -945,7 +944,10 @@ function Client({ me }: { me: Profile }) {
               ) : (
                 <>
                   <p className="text-sm font-bold text-ink/60">{t("step_2")}</p>
-                  <p className="rounded-2xl border-2 border-green-dark bg-green-soft px-4 py-3 text-lg font-extrabold leading-snug text-green-dark">{fromText.trim() || "…"} → {destText.trim() || "…"} · {t(payment === "cash" ? "pay_cash" : "pay_mobile")}</p>
+                  <div className="grid gap-3 rounded-2xl border-2 border-green-dark bg-green-soft px-4 py-3 text-green-dark">
+                    <RouteFromTo from={fromText.trim() || "…"} to={destText.trim() || "…"} />
+                    <p className="border-t border-green-dark/20 pt-2 text-sm font-semibold">{t(payment === "cash" ? "pay_cash" : "pay_mobile")}</p>
+                  </div>
                   <section aria-label={t("offer_label")}>
                     <span className="label">{t("offer_label")}</span>
                     <div className="flex items-center gap-3">
@@ -1158,10 +1160,8 @@ function RidePanel({ ride, driver, onDone }: { ride: Ride; driver: Driver; onDon
       {ride.kind === "sambil" && (
         <span className="w-full rounded-lg bg-green-soft px-2 py-1 text-sm font-bold text-green-dark">📦 {t("sambil_tag")} · {ride.parcel}</span>
       )}
-      <strong>{ride.pickupText || t(`zone_${ride.pickupZone}`)}</strong>
-      <ChevronIcon className="h-4 w-4 text-ink/50 rtl:-scale-x-100" />
-      <strong>{ride.destText || t(`zone_${ride.destZone}`)}</strong>
-      <span className="ms-auto font-bold tabular-nums">{priceTxt} {t("currency")}</span>
+      <RouteFromTo className="w-full" from={ride.pickupText || t(`zone_${ride.pickupZone}`)} to={ride.destText || t(`zone_${ride.destZone}`)} />
+      <span className="ms-auto mt-2 text-lg font-bold tabular-nums">{priceTxt} {t("currency")}</span>
     </p>
   );
 

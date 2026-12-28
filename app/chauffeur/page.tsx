@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { Avatar, DriverAvatar } from "@/components/Avatar";
 import { DriverForm } from "@/components/DriverForm";
 import { PhotoPicker } from "@/components/PhotoPicker";
-import { ChevronIcon, PhoneIcon } from "@/components/Icons";
+import { PhoneIcon } from "@/components/Icons";
+import { RouteFromTo } from "@/components/RouteFromTo";
 import { PI } from "@/components/ProfileIcons";
 import { ClientStars } from "@/components/Rating";
 import { HowButton } from "@/components/HowItWorks";
@@ -156,10 +157,8 @@ function RideLine({ ride }: { ride: Ride }) {
       {ride.kind === "sambil" && (
         <span className="w-full rounded-lg bg-green-soft px-2 py-1 text-sm font-bold text-green-dark">📦 {t("sambil_tag")} · {ride.parcel}</span>
       )}
-      <strong>{ride.pickupText || t(`zone_${ride.pickupZone}`)}</strong>
-      <ChevronIcon className="h-4 w-4 text-ink/50 rtl:-scale-x-100" />
-      <strong>{ride.destText || t(`zone_${ride.destZone}`)}</strong>
-      <span className="ms-auto text-base font-bold tabular-nums">
+      <RouteFromTo className="w-full" size="sm" from={ride.pickupText || t(`zone_${ride.pickupZone}`)} to={ride.destText || t(`zone_${ride.destZone}`)} />
+      <span className="ms-auto mt-2 text-base font-bold tabular-nums">
         {fmtNum(ride.price)} {t("currency")}
       </span>
       <span className="chip w-full sm:w-auto">{t(ride.payment === "cash" ? "pay_cash" : "pay_mobile")}{ride.payOperator ? ` · ${ride.payOperator}` : ""}</span>
@@ -605,13 +604,7 @@ function Dashboard({ driver }: { driver: Driver }) {
                     <span className="rounded-lg bg-green-soft px-2 py-1 text-sm font-bold text-green-dark">{t("sambil_tag")} · {r.parcel}</span>
                   )}
                 </div>
-                <div>
-                  <p className="text-xl font-extrabold leading-snug">{r.pickupText || t(`zone_${r.pickupZone}`)}</p>
-                  <p className="mt-0.5 flex items-center gap-1 text-ink/70">
-                    <ChevronIcon className="h-4 w-4 shrink-0 rtl:-scale-x-100" />
-                    <span className="min-w-0 truncate">{r.destText || t(`zone_${r.destZone}`)}</span>
-                  </p>
-                </div>
+                <RouteFromTo from={r.pickupText || t(`zone_${r.pickupZone}`)} to={r.destText || t(`zone_${r.destZone}`)} />
                 <div className="flex items-end justify-between gap-2">
                   <span className="text-sm text-ink/70">
                     {t(r.payment === "cash" ? "pay_cash" : "pay_mobile")}{r.payOperator ? ` · ${r.payOperator}` : ""}

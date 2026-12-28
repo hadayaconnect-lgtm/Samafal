@@ -1,5 +1,6 @@
 "use client";
 
+import { RouteFromTo } from "@/components/RouteFromTo";
 import { useBackStack } from "@/lib/useBackStack";
 import { Fragment, useEffect, useState } from "react";
 import { AdminStats } from "@/components/AdminStats";
@@ -339,9 +340,8 @@ function Dashboard() {
                       <div key={r.id} className="grid gap-2">
                         {header && <p className="mt-1 text-xs font-bold capitalize text-ink/60">{day}</p>}
                         <div className="card grid gap-2 p-3 text-xs">
-                          <span className="font-semibold break-words">
-                            {r.clientName} · {r.pickupText || t(`zone_${r.pickupZone}`)} → {r.destText || t(`zone_${r.destZone}`)}
-                          </span>
+                          <span className="font-semibold break-words">{r.clientName}</span>
+                          <RouteFromTo size="sm" from={r.pickupText || t(`zone_${r.pickupZone}`)} to={r.destText || t(`zone_${r.destZone}`)} />
                           <div className="flex items-center gap-2">
                             {drv && <DriverAvatar driver={drv} size={36} />}
                             <div className="min-w-0 flex-1">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronIcon } from "./Icons";
+import { RouteFromTo } from "./RouteFromTo";
 import { StarsStatic } from "./Rating";
 import { useT } from "./LangProvider";
 import { fmtNum } from "@/lib/pricing";
@@ -151,13 +152,9 @@ export function RideHistory({ rides, mode, limit = 30 }: { rides: Ride[]; mode: 
           return (
             <li key={r.id} className="card grid gap-1 p-3 text-sm">
               {r.kind === "sambil" && <p className="text-xs font-bold text-green-dark">📦 {t("sambil_tag")} · {r.parcel}</p>}
-              <p className="flex flex-wrap items-center gap-x-2">
-                <strong>{r.pickupText || t(`zone_${r.pickupZone}`)}</strong>
-                <ChevronIcon className="h-3.5 w-3.5 text-ink/50 rtl:-scale-x-100" />
-                <strong>{r.destText || t(`zone_${r.destZone}`)}</strong>
-                <span className="ms-auto font-bold tabular-nums">
-                  {fmtNum(r.price)} {t("currency")}
-                </span>
+              <RouteFromTo size="sm" from={r.pickupText || t(`zone_${r.pickupZone}`)} to={r.destText || t(`zone_${r.destZone}`)} />
+              <p className="text-end font-bold tabular-nums">
+                {fmtNum(r.price)} {t("currency")}
               </p>
               <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs text-ink/70">
                 <span dir="auto">

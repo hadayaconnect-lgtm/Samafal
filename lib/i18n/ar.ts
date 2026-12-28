@@ -314,6 +314,8 @@ export const ar: Partial<Record<Key, string>> = {
   offer_more: "رفع السعر",
   offer_hint: "يدفع الزبائن غالبًا بين 500 و1000 فرنك. يقبل السائق أو يرفض.",
   offer_from_client: "السعر المقترح من الزبون",
+  from_label: "الانطلاق",
+  to_label: "الوجهة",
   route_to_client: "الطريق إلى الزبون",
   route_to_dest: "الطريق إلى الوجهة",
   ride_arrived: "وصل",
