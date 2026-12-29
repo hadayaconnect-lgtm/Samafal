@@ -207,7 +207,7 @@ export const en: Partial<Record<Key, string>> = {
   offer_low_body: "For {km} km, drivers will probably decline your ride.",
   offer_low_zone: "Drivers will probably decline your ride.",
   offer_low_fix: "Set {p} FDJ",
-  offer_hint: "Customers often pay between 500 and 1000 FDJ. The driver accepts or declines.",
+  offer_hint: "The driver accepts or declines.",
   offer_from_client: "Price offered by the customer",
   from_label: "From",
   to_label: "To",

@@ -202,7 +202,7 @@ export const fr = {
   offer_low_body: "Pour {km} km, votre course sera probablement refusée par les chauffeurs.",
   offer_low_zone: "Votre course sera probablement refusée par les chauffeurs.",
   offer_low_fix: "Mettre {p} FDJ",
-  offer_hint: "Les clients paient souvent entre 500 et 1000 FDJ. Le chauffeur accepte ou refuse.",
+  offer_hint: "Le chauffeur accepte ou refuse.",
   offer_from_client: "Prix proposé par le client",
   from_label: "Départ",
   to_label: "Destination",

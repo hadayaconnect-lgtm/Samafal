@@ -309,7 +309,7 @@ export const so: Partial<Record<Key, string>> = {
   offer_low_body: "{km} km awgeed, darawaladu way diidi karaan codsigaaga.",
   offer_low_zone: "Darawaladu waxay u badan tahay inay diidaan codsigaaga.",
   offer_low_fix: "Dhig {p} FDJ",
-  offer_hint: "Macaamiishu inta badan waxay bixiyaan 500 ilaa 1000 FDJ. Darawalku wuu aqbalaa ama wuu diidaa.",
+  offer_hint: "Darawalku wuu aqbalaa ama wuu diidaa.",
   offer_from_client: "Qiimaha macmiilku soo jeediyay",
   from_label: "Ka bilaabid",
   to_label: "Meesha loo socdo",
