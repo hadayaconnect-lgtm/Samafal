@@ -343,7 +343,7 @@ function Dashboard() {
                           <span className="font-semibold break-words">{r.clientName}</span>
                           <RouteFromTo size="sm" from={r.pickupText || t(`zone_${r.pickupZone}`)} to={r.destText || t(`zone_${r.destZone}`)} />
                           <div className="flex items-center gap-2">
-                            {drv && <DriverAvatar driver={drv} size={36} />}
+                            {drv && <DriverAvatar driver={drv} size={36} zoom />}
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-semibold">{drv?.name ?? "Chauffeur supprimé"}</p>
                               <p className="text-ink/60 tabular-nums">

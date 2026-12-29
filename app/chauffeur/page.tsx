@@ -333,7 +333,7 @@ function Dashboard({ driver }: { driver: Driver }) {
         {band(t("nav_profile"))}
         <div className="grid justify-items-center gap-1 py-2 text-center">
           <div className="relative rounded-full ring-4 ring-taxi">
-            <DriverAvatar driver={driver} size={96} />
+            <DriverAvatar driver={driver} size={96} zoom />
             <button
               type="button"
               aria-label={t("face_photo_change")}

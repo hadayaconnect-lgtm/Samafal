@@ -1,3 +1,5 @@
+import { ZoomPhoto } from "@/components/ZoomPhoto";
+
 /** Pastille avec les initiales d'une personne, ou la photo (du taxi) si elle existe. */
 export function Avatar({ name, size = 40, src }: { name: string; size?: number; src?: string | null }) {
   if (src) {
@@ -22,11 +24,11 @@ export function Avatar({ name, size = 40, src }: { name: string; size?: number; 
 }
 
 /** Visage du chauffeur en grand, avec une petite vignette de son taxi. Sans visage, la photo du taxi sert d'avatar. */
-export function DriverAvatar({ driver, size = 40 }: { driver: { name: string; photoUrl: string | null; faceUrl: string | null }; size?: number }) {
+export function DriverAvatar({ driver, size = 40, zoom = false }: { driver: { name: string; photoUrl: string | null; faceUrl: string | null }; size?: number; zoom?: boolean }) {
   const main = driver.faceUrl ?? driver.photoUrl;
   const thumb = driver.faceUrl && driver.photoUrl ? driver.photoUrl : null;
   const t = Math.round(size * 0.5);
-  return (
+  const body = (
     <span className="relative inline-block shrink-0" style={{ width: size, height: size }}>
       <Avatar name={driver.name} size={size} src={main} />
       {thumb && (
@@ -42,4 +44,5 @@ export function DriverAvatar({ driver, size = 40 }: { driver: { name: string; ph
       )}
     </span>
   );
+  return zoom ? <ZoomPhoto driver={driver}>{body}</ZoomPhoto> : body;
 }

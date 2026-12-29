@@ -56,7 +56,7 @@ export function DriverProfile({
 
       <div className="card grid gap-4 p-4">
         <div className="flex items-center gap-3">
-          <DriverAvatar driver={d} size={56} />
+          <DriverAvatar driver={d} size={56} zoom />
           <div className="min-w-0 flex-1">
             <p className="truncate text-lg font-bold">{d.name}</p>
             <p className="text-xs text-ink/60">

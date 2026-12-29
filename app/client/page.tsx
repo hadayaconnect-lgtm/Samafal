@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DriverAvatar } from "@/components/Avatar";
 import { CheckIcon, ChevronIcon, PhoneIcon, PinIcon } from "@/components/Icons";
 import { RouteFromTo } from "@/components/RouteFromTo";
+import { ZoomPhoto } from "@/components/ZoomPhoto";
 import { TopBar } from "@/components/TopBar";
 import { ThemeCord } from "@/components/ThemeCord";
 import { useTheme, useThemePage } from "@/lib/theme";
@@ -554,7 +555,7 @@ function Client({ me }: { me: Profile }) {
             <div className="flex items-center gap-2 pe-10">
               {d.faceUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={d.faceUrl} alt={d.name} className="h-[72px] w-[72px] shrink-0 rounded-xl object-cover" />
+                <ZoomPhoto driver={d}><img src={d.faceUrl} alt={d.name} className="h-[72px] w-[72px] shrink-0 rounded-xl object-cover" /></ZoomPhoto>
               ) : (
                 <div className="flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-xl bg-mist"><DriverAvatar driver={d} size={48} /></div>
               )}
@@ -1140,7 +1141,7 @@ function RidePanel({ ride, driver, onDone }: { ride: Ride; driver: Driver; onDon
 
   const header = (
     <div className="flex items-center gap-3">
-      <DriverAvatar driver={driver} size={48} />
+      <DriverAvatar driver={driver} size={48} zoom />
       <div className="min-w-0 flex-1">
         <p className="truncate text-lg font-bold">{driver.name}</p>
         <p className="truncate text-sm text-ink/70" dir="ltr">{driver.vehicle} · {driver.plate}</p>
@@ -1295,7 +1296,7 @@ function DriverSheet({ driver: d, onClose, onChoose }: { driver: Driver; onClose
       <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-4" style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }} onClick={(e) => e.stopPropagation()}>
         <button type="button" className="btn btn-sm w-fit border-2 border-green-dark bg-white font-bold text-green-dark" onClick={onClose}>← {t("taxi_back")}</button>
         <div className="mt-2 grid justify-items-center gap-1 text-center">
-          <DriverAvatar driver={d} size={72} />
+          <DriverAvatar driver={d} size={72} zoom />
           <p className="text-lg font-bold">{d.name}</p>
           <p className="text-sm text-ink/70" dir="ltr">{d.vehicle} · {d.plate}</p>
           <span className="flex items-center gap-1 text-xs font-semibold text-green-dark"><CheckIcon className="h-3.5 w-3.5" />{t("verified")}</span>
