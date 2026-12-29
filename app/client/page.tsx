@@ -28,7 +28,7 @@ import { geocodePlace, localPlaces, searchPlaces } from "@/lib/places";
 import { loadAddrs, type SavedAddr } from "@/lib/saved-addresses";
 import { nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
 import { etaMin, roadKm, type LatLng } from "@/lib/geo";
-import { DEFAULT_OFFER, fmtDateTime, fmtNum, isLowOffer, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, suggestedOffer, WALLET_OPERATORS } from "@/lib/pricing";
+import { DEFAULT_OFFER, fmtDateTime, fmtNum, isLowOffer, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, suggestedOffer, WALLET_OPERATORS, zoneMinOffer } from "@/lib/pricing";
 import type { Driver, Payment, Ride } from "@/lib/types";
 import { telHref, prettyPhone, intlPhone } from "@/lib/phone";
 
@@ -239,7 +239,8 @@ function Client({ me }: { me: Profile }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [destText]);
   const tripKm = destPt ? roadKm(pos, destPt) : null;
-  const lowOffer = tripKm !== null && isLowOffer(price, tripKm);
+  const zoneMin = zoneMinOffer(fromText, destText);
+  const lowOffer = isLowOffer(price, tripKm, zoneMin);
 
   // Les taxis dont la position est ancienne (appli fermée) ne sont pas proposés : la course ne leur arriverait pas.
   const [liveTick, setLiveTick] = useState(() => Date.now());
@@ -1009,14 +1010,14 @@ function Client({ me }: { me: Profile }) {
                     {tripKm !== null && tripKm >= 1 && (
                       <p className="mt-2 text-center text-sm font-semibold text-ink/70">{t("dist_about", { km: Math.round(tripKm) })}</p>
                     )}
-                    {lowOffer && tripKm !== null && (
+                    {lowOffer && (
                       <div className="mt-3 flex items-start gap-2 rounded-2xl border border-taxi bg-taxi/20 p-3" role="alert">
                         <span aria-hidden="true" className="text-xl leading-none">⚠️</span>
                         <div className="min-w-0">
                           <p className="font-bold">{t("offer_low_title")}</p>
-                          <p className="text-sm">{t("offer_low_body", { km: Math.round(tripKm) })}</p>
-                          <button type="button" className="btn btn-ghost btn-sm mt-2" onClick={() => setPriceText(String(suggestedOffer(tripKm)))}>
-                            {t("offer_low_fix", { p: fmtNum(suggestedOffer(tripKm)) })}
+                          <p className="text-sm">{zoneMin > 0 && price < zoneMin ? t("offer_low_zone", { min: fmtNum(zoneMin) }) : t("offer_low_body", { km: Math.round(tripKm ?? 0) })}</p>
+                          <button type="button" className="btn btn-ghost btn-sm mt-2" onClick={() => setPriceText(String(suggestedOffer(tripKm ?? 0, zoneMin)))}>
+                            {t("offer_low_fix", { p: fmtNum(suggestedOffer(tripKm ?? 0, zoneMin)) })}
                           </button>
                         </div>
                       </div>

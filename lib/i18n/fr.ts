@@ -200,6 +200,7 @@ export const fr = {
   dist_about: "environ {km} km",
   offer_low_title: "Prix trop bas pour ce trajet",
   offer_low_body: "Pour {km} km, votre course sera probablement refusée par les chauffeurs.",
+  offer_low_zone: "Pour ce trajet (Balbala ou PK), le prix minimum est de {min} FDJ. En dessous, votre course sera probablement refusée.",
   offer_low_fix: "Mettre {p} FDJ",
   offer_hint: "Les clients paient souvent entre 500 et 1000 FDJ. Le chauffeur accepte ou refuse.",
   offer_from_client: "Prix proposé par le client",
