@@ -4,11 +4,9 @@ export const MAX_OFFER = 20000;
 export const OFFER_STEP = 100;
 export const DEFAULT_OFFER = 500;
 
-/** Minimum selon la zone : Balbala = 1000 FDJ ; PK (PK12, PK13, PK25…) = plus de 1000 FDJ, donc 1100 au moins. Ailleurs : 0 (pas de minimum de zone). */
+/** Minimum de zone : Balbala = 1000 FDJ. Ailleurs (PK compris) : 0, seul le prix au km s'applique. */
 const BALBALA_RE = /balbala/i;
-const PK_RE = /\bpk\s*-?\s*\d+/i;
-export const zoneMinOffer = (from: string, to: string) =>
-  PK_RE.test(from) || PK_RE.test(to) ? 1100 : BALBALA_RE.test(from) || BALBALA_RE.test(to) ? 1000 : 0;
+export const zoneMinOffer = (from: string, to: string) => (BALBALA_RE.test(from) || BALBALA_RE.test(to) ? 1000 : 0);
 
 /** Prix conseillé selon la distance par la route : 500 FDJ jusqu'à 3 km, puis + 100 FDJ par km (jamais sous le minimum de zone). */
 export const suggestedOffer = (km: number, zoneMin = 0) =>
