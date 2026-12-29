@@ -4,6 +4,12 @@ export const MAX_OFFER = 20000;
 export const OFFER_STEP = 100;
 export const DEFAULT_OFFER = 500;
 
+/** Prix conseillé selon la distance par la route : 500 FDJ jusqu'à 3 km, puis + 100 FDJ par km. */
+export const suggestedOffer = (km: number) =>
+  Math.min(MAX_OFFER, Math.max(MIN_OFFER, Math.round((500 + Math.max(0, km - 3) * 100) / OFFER_STEP) * OFFER_STEP));
+/** En dessous de 70 % du prix conseillé, la course sera probablement refusée : on prévient le client. */
+export const isLowOffer = (offer: number, km: number) => offer < suggestedOffer(km) * 0.7;
+
 /** Portefeuilles mobile money acceptés (même liste dans la base : migration-operateurs.sql). */
 export const WALLET_OPERATORS = ["D-Money", "Waafi", "CAC Pay", "Sabapay", "Dahab Plus", "Eximpay", "BCI-Pay"];
 

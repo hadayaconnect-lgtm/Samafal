@@ -28,7 +28,7 @@ import { geocodePlace, localPlaces, searchPlaces } from "@/lib/places";
 import { loadAddrs, type SavedAddr } from "@/lib/saved-addresses";
 import { nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
 import { etaMin, roadKm, type LatLng } from "@/lib/geo";
-import { DEFAULT_OFFER, fmtDateTime, fmtNum, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, WALLET_OPERATORS } from "@/lib/pricing";
+import { DEFAULT_OFFER, fmtDateTime, fmtNum, isLowOffer, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, suggestedOffer, WALLET_OPERATORS } from "@/lib/pricing";
 import type { Driver, Payment, Ride } from "@/lib/types";
 import { telHref, prettyPhone, intlPhone } from "@/lib/phone";
 
@@ -121,6 +121,8 @@ function Client({ me }: { me: Profile }) {
     ? Math.min(MAX_OFFER, Math.max(MIN_OFFER, Math.round(typedPrice / OFFER_STEP) * OFFER_STEP))
     : MIN_OFFER;
   const setPrice = (fn: (p: number) => number) => setPriceText(String(fn(price)));
+  // Distance estimée jusqu'à la destination (adresse tapée, géocodée) : sert à prévenir d'un prix trop bas.
+  const [destPt, setDestPt] = useState<LatLng | null>(null);
   const [rideId, setRideId] = useState<string | null>(null);
   const [tab, setTab] = useState<"menu" | "home" | "plan" | "other" | "history" | "profile">("menu");
   useBackStack(tab !== "menu" ? 1 : 0, () => setTab("menu"));
@@ -220,6 +222,24 @@ function Client({ me }: { me: Profile }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, fromText]);
+
+  useEffect(() => {
+    if (destText.trim().length < 3) {
+      setDestPt(null);
+      return;
+    }
+    const ac = new AbortController();
+    const id = setTimeout(() => {
+      void geocodePlace(destText.trim(), base, ac.signal).then(setDestPt);
+    }, 700);
+    return () => {
+      clearTimeout(id);
+      ac.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [destText]);
+  const tripKm = destPt ? roadKm(pos, destPt) : null;
+  const lowOffer = tripKm !== null && isLowOffer(price, tripKm);
 
   // Les taxis dont la position est ancienne (appli fermée) ne sont pas proposés : la course ne leur arriverait pas.
   const [liveTick, setLiveTick] = useState(() => Date.now());
@@ -986,6 +1006,21 @@ function Client({ me }: { me: Profile }) {
                         +
                       </button>
                     </div>
+                    {tripKm !== null && tripKm >= 1 && (
+                      <p className="mt-2 text-center text-sm font-semibold text-ink/70">{t("dist_about", { km: Math.round(tripKm) })}</p>
+                    )}
+                    {lowOffer && tripKm !== null && (
+                      <div className="mt-3 flex items-start gap-2 rounded-2xl border border-taxi bg-taxi/20 p-3" role="alert">
+                        <span aria-hidden="true" className="text-xl leading-none">⚠️</span>
+                        <div className="min-w-0">
+                          <p className="font-bold">{t("offer_low_title")}</p>
+                          <p className="text-sm">{t("offer_low_body", { km: Math.round(tripKm) })}</p>
+                          <button type="button" className="btn btn-ghost btn-sm mt-2" onClick={() => setPriceText(String(suggestedOffer(tripKm)))}>
+                            {t("offer_low_fix", { p: fmtNum(suggestedOffer(tripKm)) })}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                     <p className="mt-2 text-center text-xs text-ink/60">{t("offer_hint")}</p>
                   </section>
               <section>
