@@ -988,7 +988,7 @@ function Client({ me }: { me: Profile }) {
                           inputMode="numeric"
                           pattern="[0-9]*"
                           enterKeyHint="done"
-                          className={`w-36 rounded-2xl bg-white px-2 py-2 text-center text-4xl font-extrabold tabular-nums outline-none ${lowOffer ? "border-[3px] border-bad text-bad focus:border-bad" : "border-2 border-green-dark text-green-dark focus:border-brand"}`}
+                          className={`${lowOffer ? "w-32" : "w-36"} rounded-2xl bg-white px-2 py-2 text-center text-4xl font-extrabold tabular-nums outline-none ${lowOffer ? "border-[3px] border-bad text-bad focus:border-bad" : "border-2 border-green-dark text-green-dark focus:border-brand"}`}
                           aria-label={t("offer_label")}
                           value={priceText}
                           onFocus={(e) => e.currentTarget.select()}
@@ -996,6 +996,7 @@ function Client({ me }: { me: Profile }) {
                           onBlur={() => setPriceText(String(price))}
                         />
                         <span className="text-xl font-extrabold">{t("currency")}</span>
+                        {lowOffer && <span aria-hidden="true" className="text-3xl leading-none">⚠️</span>}
                       </div>
                       <button
                         type="button"
@@ -1012,7 +1013,6 @@ function Client({ me }: { me: Profile }) {
                     )}
                     {lowOffer && (
                       <div className="mt-3 flex items-center gap-3 rounded-2xl bg-bad p-4 text-white" role="alert">
-                        <span aria-hidden="true" className="text-4xl leading-none">⚠️</span>
                         <div className="min-w-0">
                           <p className="text-lg font-extrabold leading-tight">{t("offer_low_title")}</p>
                           <p className="mt-1 text-base leading-snug">{zoneMin > 0 && price < zoneMin ? t("offer_low_zone") : t("offer_low_body", { km: Math.round(tripKm ?? 0) })}</p>
