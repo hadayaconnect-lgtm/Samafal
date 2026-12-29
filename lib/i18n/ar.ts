@@ -315,7 +315,7 @@ export const ar: Partial<Record<Key, string>> = {
   dist_about: "حوالي {km} كم",
   offer_low_title: "السعر منخفض جدًا لهذه الرحلة",
   offer_low_body: "لمسافة {km} كم، سيرفض السائقون طلبك على الأرجح.",
-  offer_low_zone: "لبلبلة، الحد الأدنى للسعر {min} فرنك. أقل من ذلك سيُرفض طلبك على الأرجح.",
+  offer_low_zone: "سيرفض السائقون طلبك على الأرجح.",
   offer_low_fix: "ضع {p} فرنك",
   offer_hint: "يدفع الزبائن غالبًا بين 500 و1000 فرنك. يقبل السائق أو يرفض.",
   offer_from_client: "السعر المقترح من الزبون",

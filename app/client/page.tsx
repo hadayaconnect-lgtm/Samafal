@@ -28,7 +28,7 @@ import { geocodePlace, localPlaces, searchPlaces } from "@/lib/places";
 import { loadAddrs, type SavedAddr } from "@/lib/saved-addresses";
 import { nearestZone, zoneCoords, type ZoneId } from "@/lib/zones";
 import { etaMin, roadKm, type LatLng } from "@/lib/geo";
-import { DEFAULT_OFFER, fmtDateTime, fmtNum, isLowOffer, MAX_OFFER, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, suggestedOffer, WALLET_OPERATORS, zoneMinOffer } from "@/lib/pricing";
+import { DEFAULT_OFFER, fmtDateTime, fmtNum, isLowOffer, MAX_OFFER, pkKm, MIN_LEAD_MS, MIN_OFFER, OFFER_STEP, PLAN_WINDOW_MS, WALLET_OPERATORS, zoneMinOffer } from "@/lib/pricing";
 import type { Driver, Payment, Ride } from "@/lib/types";
 import { telHref, prettyPhone, intlPhone } from "@/lib/phone";
 
@@ -238,7 +238,7 @@ function Client({ me }: { me: Profile }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [destText]);
-  const tripKm = destPt ? roadKm(pos, destPt) : null;
+  const tripKm = pkKm(fromText, destText) ?? (destPt ? roadKm(pos, destPt) : null);
   const zoneMin = zoneMinOffer(fromText, destText);
   const lowOffer = isLowOffer(price, tripKm, zoneMin);
 
@@ -1015,10 +1015,7 @@ function Client({ me }: { me: Profile }) {
                         <span aria-hidden="true" className="text-xl leading-none">⚠️</span>
                         <div className="min-w-0">
                           <p className="font-bold">{t("offer_low_title")}</p>
-                          <p className="text-sm">{zoneMin > 0 && price < zoneMin ? t("offer_low_zone", { min: fmtNum(zoneMin) }) : t("offer_low_body", { km: Math.round(tripKm ?? 0) })}</p>
-                          <button type="button" className="btn btn-ghost btn-sm mt-2" onClick={() => setPriceText(String(suggestedOffer(tripKm ?? 0, zoneMin)))}>
-                            {t("offer_low_fix", { p: fmtNum(suggestedOffer(tripKm ?? 0, zoneMin)) })}
-                          </button>
+                          <p className="text-sm">{zoneMin > 0 && price < zoneMin ? t("offer_low_zone") : t("offer_low_body", { km: Math.round(tripKm ?? 0) })}</p>
                         </div>
                       </div>
                     )}

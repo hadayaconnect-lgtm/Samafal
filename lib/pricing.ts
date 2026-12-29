@@ -8,6 +8,16 @@ export const DEFAULT_OFFER = 500;
 const BALBALA_RE = /balbala/i;
 export const zoneMinOffer = (from: string, to: string) => (BALBALA_RE.test(from) || BALBALA_RE.test(to) ? 1000 : 0);
 
+/** Distance lue dans le nom d'un PK (PK25 = environ 25 km depuis la ville) ; entre deux PK, l'écart. Null si aucun PK. */
+const PK_RE = /\bpk\s*-?\s*(\d+)/i;
+export const pkKm = (from: string, to: string): number | null => {
+  const a = PK_RE.exec(from);
+  const b = PK_RE.exec(to);
+  if (a && b) return Math.abs(parseInt(a[1], 10) - parseInt(b[1], 10));
+  const m = a ?? b;
+  return m ? parseInt(m[1], 10) : null;
+};
+
 /** Prix conseillé selon la distance par la route : 500 FDJ jusqu'à 3 km, puis + 100 FDJ par km (jamais sous le minimum de zone). */
 export const suggestedOffer = (km: number, zoneMin = 0) =>
   Math.min(MAX_OFFER, Math.max(zoneMin, MIN_OFFER, Math.round((500 + Math.max(0, km - 3) * 100) / OFFER_STEP) * OFFER_STEP));
